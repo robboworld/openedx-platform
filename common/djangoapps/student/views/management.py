@@ -86,6 +86,7 @@ from common.djangoapps.student.models import (  # lint-amnesty, pylint: disable=
     create_comments_service_user,
     email_exists_or_retired
 )
+from common.djangoapps.student.robbo_activation import activation_required, activation_required_message
 from common.djangoapps.student.signals import REFUND_ORDER
 from common.djangoapps.util.db import outer_atomic
 from common.djangoapps.util.json_request import JsonResponse
@@ -416,6 +417,10 @@ def change_enrollment(request, check_access=True):
                 course_id
             )
             return HttpResponseBadRequest(_("Course id is invalid"))
+
+        # Robbo: enrolling oneself needs a confirmed email.
+        if activation_required(user):
+            return HttpResponseBadRequest(activation_required_message())
 
         # Record the user's email opt-in preference
         if settings.FEATURES.get('ENABLE_MKTG_EMAIL_OPT_IN'):

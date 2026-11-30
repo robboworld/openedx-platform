@@ -17,6 +17,9 @@ try:
 except ImportError:
     def _robbo_course_image(url):
         return url
+from common.djangoapps.student.robbo_activation import activation_required as _robbo_activation_required
+from common.djangoapps.student.robbo_activation import activation_required_message as _robbo_activation_message
+from lms.djangoapps.courseware.robbo_catalog import get_activation_resend as _robbo_activation_resend
 try:
     from lms.djangoapps.courseware.robbo_catalog import course_org_display_name as _robbo_course_org
 except ImportError:
@@ -62,6 +65,7 @@ except ImportError:
   </script>
 
   <script src="${static.url('js/course_info.js')}"></script>
+  <script src="${static.url('js/robbo_resend_activation.js')}" defer></script>
 </%block>
 
 <%block name="pagetitle">${course.display_name_with_default}</%block>
@@ -127,6 +131,12 @@ except ImportError:
             <strong>${_("View Course")}</strong>
             </a>
           %endif
+        %elif _robbo_activation_required(user):
+          <span class="register disabled">${_("Enroll Now")}</span>
+          <div class="robbo-about-activation">
+            <p class="robbo-about-activation__text">${_robbo_activation_message()}</p>
+            <%include file="_robbo_resend_activation.html" args="resend=_robbo_activation_resend(user)" />
+          </div>
         %else:
           <%
             if ecommerce_checkout:

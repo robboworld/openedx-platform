@@ -59,6 +59,30 @@ msgstr "Личный кабинет"
 msgid "Confirm your email to start learning"
 msgstr "Подтвердите email, чтобы начать обучение"
 
+#: common/djangoapps/student/robbo_activation.py
+msgid "Confirm your email first: the link is in the message we sent when you registered."
+msgstr "Сначала подтвердите почту: ссылка — в письме, которое мы отправили при регистрации."
+
+#: lms/djangoapps/courseware/robbo_catalog.py
+msgid "Send the email again"
+msgstr "Отправить письмо ещё раз"
+
+#: lms/djangoapps/courseware/robbo_catalog.py
+msgid "Sending…"
+msgstr "Отправляем…"
+
+#: lms/djangoapps/courseware/robbo_catalog.py
+msgid "Email sent to {email}. It usually arrives within a couple of minutes."
+msgstr "Письмо отправлено на {email}. Обычно оно приходит за пару минут."
+
+#: lms/djangoapps/courseware/robbo_catalog.py
+msgid "Could not send the email. Try again in a minute."
+msgstr "Не получилось отправить письмо. Попробуйте ещё раз через минуту."
+
+#: themes/robbo-theme/lms/templates/courseware/_robbo_course_card.html
+msgid "Confirm your email to enroll"
+msgstr "Подтвердите почту, чтобы записаться"
+
 msgid "Learner, you earned a certificate!"
 msgstr "Слушатель, вы получили сертификат!"
 

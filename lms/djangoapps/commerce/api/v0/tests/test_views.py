@@ -134,6 +134,12 @@ class BasketsViewTests(UserMixin, ModuleStoreTestCase):
         self.user.save()
         response = self._post_to_view()
 
+        # Robbo: enrolling oneself needs a confirmed email (upstream enrolls inactive users too).
+        if not user_is_active:
+            assert response.status_code == 403
+            assert not CourseEnrollment.is_enrolled(self.user, self.course.id)
+            return
+
         # Validate the response content
         assert response.status_code == 200
         msg = Messages.ENROLL_DIRECTLY.format(

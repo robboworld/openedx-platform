@@ -1,0 +1,16 @@
+<%page args="resend" expression_filter="h"/>
+## Copyright (C) 2026 Robbo <https://robbo.ru>, SPDX-License-Identifier: AGPL-3.0-only. See NOTICE at repository root.
+## Sends the activation email once more: js/robbo_resend_activation.js; data — robbo_catalog.get_activation_resend.
+<div class="robbo-resend-activation">
+  <button
+    type="button"
+    class="robbo-resend-activation__btn"
+    data-robbo-resend-activation
+    data-url="${resend['url']}"
+    data-label="${resend['label']}"
+    data-sending="${resend['sending']}"
+    data-sent="${resend['sent']}"
+    data-error="${resend['error']}"
+  >${resend['label']}</button>
+  <span class="robbo-resend-activation__status" role="status"></span>
+</div>

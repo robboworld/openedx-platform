@@ -50,6 +50,7 @@ from xmodule.contentstore.django import contentstore
 from xmodule.exceptions import NotFoundError
 
 from common.djangoapps.student.models import CourseEnrollment
+from common.djangoapps.student.robbo_activation import activation_required
 from common.djangoapps.student.roles import GlobalStaff
 
 log = logging.getLogger(__name__)
@@ -244,6 +245,21 @@ def get_robbo_courses_account_banners(request) -> Dict[str, Any]:
         'top_title': _('Activate your account!'),
         'top_body': top_body,
         'featured_line': _('Activation required for full access'),
+        'resend': get_activation_resend(user),
+        'enroll_blocked': activation_required(user),
+    }
+
+
+def get_activation_resend(user) -> Dict[str, str]:
+    """Button that sends the activation email once more (``_robbo_resend_activation.html``)."""
+    return {
+        'url': reverse('send_account_activation_email'),
+        'label': _('Send the email again'),
+        'sending': _('Sending…'),
+        'sent': _('Email sent to {email}. It usually arrives within a couple of minutes.').format(
+            email=user.email,
+        ),
+        'error': _('Could not send the email. Try again in a minute.'),
     }
 
 
@@ -540,18 +556,19 @@ def build_robbo_catalog_course_cards(
             'is_image_placeholder': is_image_placeholder,
             'about_url': about_url,
             'cta_url': cta_url,
-            'cta_label': _('Start learning'),
+            'cta_label': _('Enroll Now'),
         }
         card.update(_course_card_meta(course))
 
-        if user is not None and user.is_authenticated and user.is_active:
+        # Robbo: accounts without a confirmed email have their courses too, they only cannot enroll.
+        if user is not None and user.is_authenticated:
             if CourseEnrollment.is_enrolled(user, course.id):
                 card['is_enrolled'] = True
                 card['cta_label'] = _('Continue learning')
                 progress_percent = _enrolled_course_progress_percent(user, course.id)
                 if progress_percent is not None and progress_percent > 0:
                     card['progress_percent'] = progress_percent
-            else:
+            elif not activation_required(user):
                 card['cta_enroll'] = True
                 card['change_enrollment_url'] = reverse('change_enrollment')
 
@@ -643,9 +660,7 @@ def _guest_card_teaser(text: str, max_len: int = 96) -> str:
     snippet = _normalize_guest_course_description(text)
     if not snippet:
         return ''
-    if len(snippet) > max_len:
-        return snippet[: max_len - 1].rstrip() + '…'
-    return snippet
+    return _ellipsize(snippet, max_len)
 
 
 _GUEST_COURSE_DESC_BOILERPLATE = (
@@ -774,12 +789,26 @@ def get_course_excerpt_from_overview(course) -> str:
     return _html_to_snippet(str(details.overview), max_len=500)
 
 
+def _ellipsize(text: str, max_len: int) -> str:
+    """Cut at a word boundary; no «.…» when the cut falls on the end of a sentence."""
+    if len(text) <= max_len:
+        return text
+    cut = text[:max_len]
+    if ' ' in cut:
+        cut = cut.rsplit(' ', 1)[0]
+    return cut.rstrip(' .,;:!?…–—-') + '…'
+
+
 def _html_to_snippet(html: str, max_len: int) -> str:
+    """
+    Plain text of the overview without its section headings: «About This Course» read as the first
+    words of the description on the card.
+    """
     import re  # pylint: disable=import-outside-toplevel
     from html import unescape  # pylint: disable=import-outside-toplevel
 
-    text = re.sub(r'<[^>]+>', ' ', html)
-    text = unescape(' '.join(text.split()))
-    if len(text) > max_len:
-        return text[: max_len - 1].rstrip() + '…'
-    return text
+    def plain(markup):
+        return unescape(' '.join(re.sub(r'<[^>]+>', ' ', markup).split()))
+
+    body = re.sub(r'<h([1-6])\b[^>]*>.*?</h\1\s*>', ' ', html, flags=re.IGNORECASE | re.DOTALL)
+    return _ellipsize(plain(body) or plain(html), max_len)

@@ -4,17 +4,19 @@
 import logging
 from urllib.parse import urljoin
 
+from django.urls import reverse
 from edx_rest_framework_extensions.auth.jwt.authentication import JwtAuthentication
 from opaque_keys import InvalidKeyError
 from opaque_keys.edx.keys import CourseKey
 from requests.exceptions import HTTPError
 from rest_framework.permissions import IsAuthenticated
-from rest_framework.status import HTTP_406_NOT_ACCEPTABLE, HTTP_409_CONFLICT
+from rest_framework.status import HTTP_403_FORBIDDEN, HTTP_406_NOT_ACCEPTABLE, HTTP_409_CONFLICT
 from rest_framework.views import APIView
 
 from common.djangoapps.course_modes.models import CourseMode
 from common.djangoapps.entitlements.models import CourseEntitlement
 from common.djangoapps.student.models import CourseEnrollment
+from common.djangoapps.student.robbo_activation import activation_required, activation_required_message
 from common.djangoapps.util.json_request import JsonResponse
 from lms.djangoapps.courseware import courses
 from openedx.core.djangoapps.commerce.utils import get_ecommerce_api_base_url, get_ecommerce_api_client
@@ -97,6 +99,14 @@ class BasketsView(APIView):
 
         if embargo_response:
             return embargo_response
+
+        # Robbo: enrolling oneself needs a confirmed email. The page that enrolls after sign-in
+        # (enrollment.js) goes to user_message_url: the about page says what to do.
+        if activation_required(user):
+            return JsonResponse({
+                'detail': activation_required_message(),
+                'user_message_url': reverse('about_course', args=[str(course_key)]),
+            }, status=HTTP_403_FORBIDDEN)
 
         # Don't do anything if an enrollment already exists
         course_id = str(course_key)

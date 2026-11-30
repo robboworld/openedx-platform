@@ -29,6 +29,7 @@ from rest_framework.views import APIView  # lint-amnesty, pylint: disable=wrong-
 from common.djangoapps.course_modes.models import CourseMode
 from common.djangoapps.student.auth import user_has_role
 from common.djangoapps.student.models import CourseEnrollment, CourseEnrollmentAllowed, User
+from common.djangoapps.student.robbo_activation import activation_required, activation_required_message
 from common.djangoapps.student.roles import CourseStaffRole, GlobalStaff
 from common.djangoapps.util.disable_rate_limit import can_disable_rate_limit
 from openedx.core.djangoapps.cors_csrf.authentication import SessionAuthenticationCrossDomainCsrf
@@ -762,6 +763,15 @@ class EnrollmentListView(APIView, ApiKeyPermissionMixIn):
 
         if embargo_response:
             return embargo_response
+
+        # Robbo: enrolling oneself needs a confirmed email; leaving a course does not.
+        if (
+            request.data.get("is_active") is not False
+            and not has_api_key_permissions
+            and not GlobalStaff().has_user(request.user)
+            and activation_required(user)
+        ):
+            return Response(status=status.HTTP_403_FORBIDDEN, data={"message": activation_required_message()})
 
         try:
             is_active = request.data.get("is_active")

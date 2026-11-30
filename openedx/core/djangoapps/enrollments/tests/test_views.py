@@ -520,8 +520,8 @@ class EnrollmentTest(EnrollmentTestMixin, ModuleStoreTestCase, APITestCase, Ente
         self.user.is_active = False
         self.user.save()
 
-        # Enrollment should succeed, even though we haven't authenticated.
-        self.assert_enrollment_status()
+        # Robbo: enrolling oneself needs a confirmed email (upstream lets the enrollment through).
+        self.assert_enrollment_status(expected_status=status.HTTP_403_FORBIDDEN)
 
     def test_user_does_not_match_url(self):
         # Try to enroll a user that is not the authenticated user.
