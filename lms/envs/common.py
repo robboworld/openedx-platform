@@ -3254,6 +3254,7 @@ INSTALLED_APPS = [
     'lms.djangoapps.robbo_paid_content.apps.RobboPaidContentConfig',
     'lms.djangoapps.robbo_groups.apps.RobboGroupsConfig',
     'lms.djangoapps.robbo_errors.apps.RobboErrorsConfig',
+    'lms.djangoapps.robbo_unenroll.apps.RobboUnenrollConfig',
 
     # Credit courses
     'openedx.core.djangoapps.credit.apps.CreditConfig',

@@ -385,6 +385,7 @@ urlpatterns += [
     path('', include('lms.djangoapps.robbo_ora.urls', namespace='robbo_ora')),
     path('', include('lms.djangoapps.robbo_gradebook.urls', namespace='robbo_gradebook')),
     path('', include('lms.djangoapps.robbo_errors.urls', namespace='robbo_errors')),
+    path('', include('lms.djangoapps.robbo_unenroll.urls', namespace='robbo_unenroll')),
 
     re_path(r'^courses/?$', branding_views.courses, name='courses'),
 
