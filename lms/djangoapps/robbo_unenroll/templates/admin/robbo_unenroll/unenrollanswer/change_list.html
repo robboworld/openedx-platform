@@ -1,0 +1,16 @@
+{% extends "admin/change_list.html" %}
+{# Copyright (C) 2026 Robbo <https://robbo.ru>, SPDX-License-Identifier: AGPL-3.0-only. See NOTICE at repository root. #}
+
+{% block result_list %}
+  {% if robbo_totals %}
+    <table style="margin: 0 0 1.5rem">
+      <caption style="text-align: left">Причины по текущему отбору</caption>
+      <tbody>
+        {% for row in robbo_totals %}
+          <tr><th scope="row">{{ row.label }}</th><td>{{ row.total }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
