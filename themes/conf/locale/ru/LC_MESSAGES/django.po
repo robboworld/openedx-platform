@@ -59,6 +59,10 @@ msgstr "Личный кабинет"
 msgid "Confirm your email to start learning"
 msgstr "Подтвердите email, чтобы начать обучение"
 
+#: common/djangoapps/student/robbo_activation.py
+msgid "Confirm your email first: the link is in the message we sent when you registered."
+msgstr "Сначала подтвердите почту: ссылка — в письме, которое мы отправили при регистрации."
+
 msgid "Learner, you earned a certificate!"
 msgstr "Слушатель, вы получили сертификат!"
 

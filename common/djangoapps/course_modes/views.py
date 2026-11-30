@@ -41,6 +41,7 @@ from openedx.features.course_duration_limits.access import get_user_course_durat
 from openedx.features.course_experience import course_home_url
 from openedx.features.enterprise_support.api import enterprise_customer_for_request
 from common.djangoapps.student.models import CourseEnrollment
+from common.djangoapps.student.robbo_activation import activation_required
 from common.djangoapps.util.db import outer_atomic
 from xmodule.modulestore.django import modulestore  # lint-amnesty, pylint: disable=wrong-import-order
 
@@ -260,6 +261,11 @@ class ChooseModeView(View):
         """
         course_key = CourseKey.from_string(course_id)
         user = request.user
+
+        # Robbo: enrolling oneself needs a confirmed email; the about page says what to do. A learner
+        # somebody else enrolled may still choose another mode.
+        if activation_required(user) and not CourseEnrollment.is_enrolled(user, course_key):
+            return redirect(reverse('about_course', args=[course_id]))
 
         # This is a bit redundant with logic in student.views.change_enrollment,
         # but I don't really have the time to refactor it more nicely and test.

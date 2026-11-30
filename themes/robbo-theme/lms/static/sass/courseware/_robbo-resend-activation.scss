@@ -1,0 +1,85 @@
+// Copyright (C) 2026 Robbo <https://robbo.ru>
+// SPDX-License-Identifier: AGPL-3.0-only
+// Part of the Robbo Open edX distribution (robbo-theme). See NOTICE at repository root.
+
+// «Отправить письмо ещё раз»: activation banner of /courses and the course about page.
+.robbo-resend-activation {
+  --robbo-resend-accent: #00af41;
+  --robbo-resend-accent-dark: #007a2d;
+  --robbo-resend-hover-bg: #ecfdf3;
+  --robbo-resend-text: #111827;
+  --robbo-resend-error: #b91c1c;
+
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  min-width: 0;
+}
+
+// Outlined: the filled style stays for course CTAs.
+.robbo-resend-activation__btn {
+  background: #fff;
+  border: 1px solid var(--robbo-resend-accent);
+  border-radius: 23px;
+  box-shadow: none;
+  color: var(--robbo-resend-accent-dark);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: normal;
+  line-height: 1.3;
+  min-height: 2.75rem;
+  padding: 0.5rem 1.25rem;
+  text-shadow: none;
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    background: var(--robbo-resend-hover-bg);
+    border-color: var(--robbo-resend-accent-dark);
+    box-shadow: none;
+    color: var(--robbo-resend-accent-dark);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--robbo-resend-accent);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    cursor: default;
+    opacity: 0.6;
+  }
+}
+
+.robbo-resend-activation__status {
+  color: var(--robbo-resend-text);
+  flex: 1 1 14rem;
+  font-size: 0.875rem;
+  line-height: 1.4;
+  min-width: 0;
+
+  &:empty {
+    display: none;
+  }
+
+  &[data-state='error'] {
+    color: var(--robbo-resend-error);
+  }
+}
+
+// About page: the reason next to the disabled button.
+.robbo-about-activation {
+  display: flex;
+  flex: 1 1 18rem;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.robbo-about-activation__text {
+  font-size: 1rem;
+  line-height: 1.45;
+  margin: 0;
+  max-width: 60ch;
+}

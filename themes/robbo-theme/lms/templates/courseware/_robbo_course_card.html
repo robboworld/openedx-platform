@@ -30,7 +30,13 @@
   <div class="robbo-courses-catalog__stub-body">
     <div class="robbo-courses-catalog__stub-copy">
       <div class="robbo-courses-catalog__stub-copy-main">
-        <h3 id="robbo-course-title-${card_index}" class="robbo-courses-catalog__stub-title">${course_card['title']}</h3>
+        <h3 id="robbo-course-title-${card_index}" class="robbo-courses-catalog__stub-title">
+          % if course_card.get('about_url'):
+            <a class="robbo-courses-catalog__stub-title-link" href="${course_card['about_url']}">${course_card['title']}</a>
+          % else:
+            ${course_card['title']}
+          % endif
+        </h3>
         % if has_course_status:
           <div class="robbo-courses-catalog__course-status">
             % if has_course_meta:
@@ -114,15 +120,16 @@
     </div>
     <div class="robbo-courses-catalog__stub-footer">
       <div class="robbo-courses-catalog__stub-footer-actions">
-        % if account and account.get('mode') == 'inactive':
+        % if account and account.get('enroll_blocked') and not course_card.get('is_enrolled'):
           <span
             class="robbo-courses-catalog__btn robbo-courses-catalog__btn--primary robbo-courses-catalog__btn--disabled"
             role="button"
             aria-disabled="true"
-            title="Подтвердите email, чтобы начать обучение"
+            aria-describedby="robbo-course-cta-hint-${card_index}"
           >
             ${course_card['cta_label']}
           </span>
+          <p id="robbo-course-cta-hint-${card_index}" class="robbo-courses-catalog__cta-hint">Подтвердите почту, чтобы записаться</p>
         % elif course_card.get('cta_enroll'):
           <a
             class="robbo-courses-catalog__btn robbo-courses-catalog__btn--primary robbo-courses-catalog__course-cta--enroll"

@@ -24,6 +24,7 @@ from rest_framework.response import Response  # lint-amnesty, pylint: disable=wr
 
 from common.djangoapps.course_modes.models import CourseMode
 from common.djangoapps.student.models import CourseEnrollment
+from common.djangoapps.student.robbo_activation import activation_required, activation_required_message
 from common.djangoapps.util.views import expose_header
 from lms.djangoapps.course_goals.api import (
     add_course_goal,
@@ -296,6 +297,10 @@ class OutlineTabView(RetrieveAPIView):
             elif CourseEnrollment.objects.is_course_full(course_overview):
                 enroll_alert['can_enroll'] = False
                 enroll_alert['extra_text'] = _('Course is full')
+            # Robbo: enrolling oneself needs a confirmed email.
+            elif activation_required(request.user):
+                enroll_alert['can_enroll'] = False
+                enroll_alert['extra_text'] = activation_required_message()
 
         # Sometimes there are sequences returned by Course Blocks that we
         # don't actually want to show to the user, such as when a sequence is

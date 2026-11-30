@@ -49,6 +49,7 @@ from xmodule.contentstore.django import contentstore
 from xmodule.exceptions import NotFoundError
 
 from common.djangoapps.student.models import CourseEnrollment
+from common.djangoapps.student.robbo_activation import activation_required
 from common.djangoapps.student.roles import GlobalStaff
 
 log = logging.getLogger(__name__)
@@ -233,6 +234,19 @@ def get_robbo_courses_account_banners(request) -> Dict[str, Any]:
         'top_title': 'Активируйте свою учётную запись!',
         'top_body': top_body,
         'featured_line': 'Требуется активация для полного доступа',
+        'resend': get_activation_resend(user),
+        'enroll_blocked': activation_required(user),
+    }
+
+
+def get_activation_resend(user) -> Dict[str, str]:
+    """Button that sends the activation email once more (``_robbo_resend_activation.html``)."""
+    return {
+        'url': reverse('send_account_activation_email'),
+        'label': 'Отправить письмо ещё раз',
+        'sending': 'Отправляем…',
+        'sent': f'Письмо отправлено на {user.email}. Обычно оно приходит за пару минут.',
+        'error': 'Не получилось отправить письмо. Попробуйте ещё раз через минуту.',
     }
 
 
@@ -503,14 +517,13 @@ def build_robbo_catalog_course_cards(
 
     cards: List[Dict[str, Any]] = []
     user = getattr(request, 'user', None) if request else None
-    is_active_user = (
-        not as_new_learner and user is not None and user.is_authenticated and user.is_active
-    )
+    # Robbo: accounts without a confirmed email have their courses too, they only cannot enroll.
+    is_learner = not as_new_learner and user is not None and user.is_authenticated
 
     enrolled_ids = set()
     progress_by_course: Dict[Any, Optional[Dict[str, int]]] = {}
     progress_pending = set()
-    if is_active_user and courses_list:
+    if is_learner and courses_list:
         enrolled_ids = set(
             CourseEnrollment.objects.filter(
                 user=user, is_active=True, course_id__in=[course.id for course in courses_list],
@@ -544,11 +557,11 @@ def build_robbo_catalog_course_cards(
             'is_image_placeholder': is_image_placeholder,
             'about_url': about_url,
             'cta_url': cta_url,
-            'cta_label': 'Начать обучение',
+            'cta_label': 'Записаться',
         }
         card.update(_course_card_meta(course))
 
-        if is_active_user:
+        if is_learner:
             if course.id in enrolled_ids:
                 card['is_enrolled'] = True
                 card['cta_label'] = 'Продолжить обучение'
@@ -557,7 +570,7 @@ def build_robbo_catalog_course_cards(
                     card['progress_percent'] = progress['percent']
                 elif course.id in progress_pending:
                     card['progress_pending'] = True
-            else:
+            elif not activation_required(user):
                 card['cta_enroll'] = True
                 card['change_enrollment_url'] = reverse('change_enrollment')
 
@@ -649,9 +662,7 @@ def _guest_card_teaser(text: str, max_len: int = 96) -> str:
     snippet = _normalize_guest_course_description(text)
     if not snippet:
         return ''
-    if len(snippet) > max_len:
-        return snippet[: max_len - 1].rstrip() + '…'
-    return snippet
+    return _ellipsize(snippet, max_len)
 
 
 _GUEST_COURSE_DESC_BOILERPLATE = (
@@ -761,7 +772,7 @@ def get_course_excerpt_from_overview(course) -> str:
     ~13 About items) and caches the snippet until the course is republished.
     """
     modified = getattr(course, 'modified', None)
-    cache_key = 'robbo:catalog_excerpt:v1:' + hashlib.md5(
+    cache_key = 'robbo:catalog_excerpt:v2:' + hashlib.md5(
         f'{course.id}|{modified.isoformat() if modified else "-"}'.encode('utf-8')
     ).hexdigest()
     cached = cache.get(cache_key)
@@ -777,12 +788,26 @@ def get_course_excerpt_from_overview(course) -> str:
     return snippet
 
 
+def _ellipsize(text: str, max_len: int) -> str:
+    """Cut at a word boundary; no «.…» when the cut falls on the end of a sentence."""
+    if len(text) <= max_len:
+        return text
+    cut = text[:max_len]
+    if ' ' in cut:
+        cut = cut.rsplit(' ', 1)[0]
+    return cut.rstrip(' .,;:!?…–—-') + '…'
+
+
 def _html_to_snippet(html: str, max_len: int) -> str:
+    """
+    Plain text of the overview without its section headings: «Об этом курсе» read as the first
+    words of the description on the card.
+    """
     import re  # pylint: disable=import-outside-toplevel
     from html import unescape  # pylint: disable=import-outside-toplevel
 
-    text = re.sub(r'<[^>]+>', ' ', html)
-    text = unescape(' '.join(text.split()))
-    if len(text) > max_len:
-        return text[: max_len - 1].rstrip() + '…'
-    return text
+    def plain(markup):
+        return unescape(' '.join(re.sub(r'<[^>]+>', ' ', markup).split()))
+
+    body = re.sub(r'<h([1-6])\b[^>]*>.*?</h\1\s*>', ' ', html, flags=re.IGNORECASE | re.DOTALL)
+    return _ellipsize(plain(body) or plain(html), max_len)

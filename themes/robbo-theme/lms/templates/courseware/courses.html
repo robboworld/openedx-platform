@@ -127,6 +127,7 @@
 
 <%block name="js_extra">
   <script type="text/javascript" src="${static.url('js/robbo_courses_catalog.js')}" defer></script>
+  <script type="text/javascript" src="${static.url('js/robbo_resend_activation.js')}" defer></script>
 </%block>
 
 <%block name="headextra">
@@ -296,6 +297,9 @@
               ${robbo_account['top_body']|n, decode.utf8}
             % endif
           </p>
+          % if robbo_account.get('resend'):
+            <%include file="_robbo_resend_activation.html" args="resend=robbo_account['resend']" />
+          % endif
         </div>
       </div>
     % endif
