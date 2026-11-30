@@ -9,6 +9,7 @@ from importlib import import_module
 import importlib.resources as resources
 import gettext
 import logging
+import threading
 
 import re  # lint-amnesty, pylint: disable=wrong-import-order
 
@@ -368,6 +369,53 @@ def clear_existing_modulestores():
     _MIXED_MODULESTORE = None
 
 
+class _PlatformCatalogFallback(gettext.NullTranslations):
+    """
+    Robbo: the last link of an XBlock catalog's fallback chain, the platform and theme catalogs.
+
+    xblock.utils' ``{% trans %}`` (``ProxyTransNode.merge_translation``) merges the i18n service into Django's
+    global translation, and ``DjangoTranslation.merge()`` copies this fallback into it too. Plain
+    ``django.utils.translation`` as the fallback then became a fallback of itself: every msgid missing from the
+    ru catalog recursed until RecursionError, and the process kept failing until restart (online, November 2026).
+    So a nested call returns the untranslated text, and nothing is chained after this link: every render merges
+    one more fallback, and ``add_fallback()`` is recursive.
+    """
+    _local = threading.local()
+
+    def _platform(self, name, *args):
+        """Translate with Django, or return ``None`` when this is already a nested call."""
+        if getattr(self._local, 'busy', False):
+            return None
+        self._local.busy = True
+        try:
+            return getattr(django.utils.translation, name)(*args)
+        finally:
+            self._local.busy = False
+
+    def add_fallback(self, fallback):
+        """Nothing goes after the platform catalogs."""
+
+    def gettext(self, message):
+        translated = self._platform('gettext', message)
+        return message if translated is None else translated
+
+    def ngettext(self, msgid1, msgid2, n):
+        translated = self._platform('ngettext', msgid1, msgid2, n)
+        if translated is None:
+            return msgid1 if n == 1 else msgid2
+        return translated
+
+    def pgettext(self, context, message):
+        translated = self._platform('pgettext', context, message)
+        return message if translated is None else translated
+
+    def npgettext(self, context, msgid1, msgid2, n):
+        translated = self._platform('npgettext', context, msgid1, msgid2, n)
+        if translated is None:
+            return msgid1 if n == 1 else msgid2
+        return translated
+
+
 class XBlockI18nService:
     """
     Implement the XBlock runtime "i18n" service.
@@ -404,7 +452,7 @@ class XBlockI18nService:
                     # Robbo: strings missing from the XBlock catalog (the Atlas ru catalog of drag_and_drop_v2
                     # has no plurals) come from the platform and theme catalogs instead of staying in English.
                     if isinstance(self.translator, gettext.NullTranslations):
-                        self.translator.add_fallback(django.utils.translation)
+                        self.translator.add_fallback(_PlatformCatalogFallback())
                 except OSError:
                     # Fall back to the default Django translator if the XBlock translator is not found.
                     pass

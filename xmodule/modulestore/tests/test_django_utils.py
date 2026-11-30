@@ -6,6 +6,8 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 import django.utils.translation
+from django.utils.translation import trans_real
+from xblock.utils.templatetags.i18n import ProxyTransNode
 
 from xmodule.modulestore.django import XBlockI18nService
 
@@ -67,6 +69,33 @@ def test_i18n_service_missing_string_falls_back_to_django(mock_modern_xblock):
             assert i18n_service.ngettext('{n} missing item', '{n} missing items', 2) == 'from django'
 
     mock_ngettext.assert_called_once_with('{n} missing item', '{n} missing items', 2)
+
+
+@patch.object(trans_real, '_default', None)
+@patch.object(trans_real, '_translations', {})
+def test_i18n_service_merged_by_xblock_trans_tag_does_not_recurse(mock_modern_xblock):
+    """
+    Robbo: xblock.utils' {% trans %} merges the i18n service, fallback included, into Django's global translation.
+
+    With django.utils.translation itself as the fallback, from the second render on Django's gettext called itself
+    for every msgid missing from the catalog and raised RecursionError.
+    """
+    block = mock_modern_xblock['modern_xblock']
+    node = ProxyTransNode(None)
+
+    with django.utils.translation.override('tr'):
+        i18n_service = XBlockI18nService(block)
+        for _ in range(3):
+            with node.merge_translation({'_i18n_service': i18n_service}):
+                pass
+
+        assert django.utils.translation.gettext('Robbo missing msgid') == 'Robbo missing msgid'
+        assert django.utils.translation.ngettext('{n} robbo item', '{n} robbo items', 2) == '{n} robbo items'
+        assert django.utils.translation.pgettext('robbo', 'Robbo missing msgid') == 'Robbo missing msgid'
+        assert i18n_service.gettext('Robbo missing msgid') == 'Robbo missing msgid'
+        assert i18n_service.ngettext('{n} robbo item', '{n} robbo items', 1) == '{n} robbo item'
+
+
 @patch('xmodule.modulestore.django.get_xblock_root_module_name', return_value='drag_and_drop_v2')
 def test_js_catalog_prefers_bundled_robbo_locale(_mock_module_name, tmp_path):
     """
