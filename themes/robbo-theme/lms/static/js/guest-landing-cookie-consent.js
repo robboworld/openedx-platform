@@ -18,6 +18,14 @@
     return;
   }
 
+  // Высота баннера — отступ под футером (`_guest-landing.scss`): контакты не прячутся под баннером.
+  function reserveSpace() {
+    document.body.style.setProperty(
+      '--robbo-cookie-consent-space',
+      (root.hasAttribute('hidden') ? 0 : root.offsetHeight) + 'px'
+    );
+  }
+
   try {
     if (window.localStorage.getItem(STORAGE_KEY) === 'true') {
       root.setAttribute('hidden', '');
@@ -25,6 +33,10 @@
   } catch (e) {
     // storage недоступен — оставляем баннер видимым
   }
+
+  reserveSpace();
+  window.addEventListener('resize', reserveSpace);
+  window.addEventListener('load', reserveSpace);
 
   if (!btn) {
     return;
@@ -37,5 +49,6 @@
       // скрываем только на текущем визите
     }
     root.setAttribute('hidden', '');
+    reserveSpace();
   });
 }());
