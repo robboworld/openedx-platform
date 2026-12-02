@@ -1233,26 +1233,31 @@
       transform: scale(1.02);
     }
 
+    // The ring goes around the visible picture, not around its whole 4:3 slot (see .stub-img).
     &:focus-visible {
-      border-radius: var(--robbo-cat-stub-img-radius);
-      outline: 2px solid rgba(0, 177, 64, 0.45);
-      outline-offset: 2px;
+      outline: none;
+
+      .robbo-courses-catalog__stub-media.is-placeholder,
+      .robbo-courses-catalog__stub-media:not(.is-placeholder) > .robbo-courses-catalog__stub-img {
+        outline: 2px solid rgba(0, 177, 64, 0.45);
+        outline-offset: 2px;
+      }
     }
   }
 
   // Override global `.stub-media` absolute lane (notify stubs) — course image lives in the link box.
+  // The box is the 4:3 slot of the cover: it keeps the card the same size for any cover.
   .robbo-courses-catalog__stub-media {
     background: transparent;
-    border-radius: var(--robbo-cat-stub-img-radius);
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
-    overflow: hidden;
 
     &.is-placeholder {
       align-items: center;
       background: linear-gradient(145deg, #f8fafc 0%, #eef2f7 100%);
+      border-radius: var(--robbo-cat-stub-img-radius);
       box-shadow: inset 0 0 0 1px rgba(15, 23, 42, 0.06);
       display: flex;
       justify-content: center;
+      overflow: hidden;
 
       .robbo-courses-catalog__stub-img {
         height: auto;
@@ -1292,6 +1297,10 @@
     }
   }
 
+  // The cover keeps its own proportions from 16:9 to 4:3 at the slot width, top-aligned: a 4:3 cover
+  // fills the slot, a 16:9 one is shown whole and lower (min-height 75% of the 4:3 slot = 16:9).
+  // Wider pictures are cut at the sides to 16:9, taller ones at the bottom to 4:3. Studio shows the
+  // same in its card preview (authoring course-card-preview, getCatalogFrameRatio).
   .robbo-courses-catalog__stub-img {
     height: 100%;
     mix-blend-mode: normal;
@@ -1310,6 +1319,15 @@
       margin-left: 0;
       max-height: none;
     }
+  }
+
+  .robbo-courses-catalog__stub-media:not(.is-placeholder) > .robbo-courses-catalog__stub-img {
+    border-radius: var(--robbo-cat-stub-img-radius);
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+    display: block;
+    height: auto;
+    max-height: 100%;
+    min-height: 75%;
   }
 
   >.robbo-courses-catalog__stub-body {
