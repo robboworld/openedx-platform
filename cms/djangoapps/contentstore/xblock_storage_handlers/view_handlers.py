@@ -179,6 +179,9 @@ def handle_xblock(request, usage_key_string=None):
             accept_header = request.META.get("HTTP_ACCEPT", "application/json")
 
             if "application/json" in accept_header:
+                # Robbo: a deleted (or never existing) block is 404, not a 500 with a traceback in the log.
+                if not modulestore().has_item(usage_key) and usage_key.block_type not in CREATE_IF_NOT_FOUND:
+                    return JsonResponse({"error": "Item not found"}, status=404)
                 fields = request.GET.get("fields", "").split(",")
                 if "graderType" in fields:
                     # right now can't combine output of this w/ output of get_block_info, but worthy goal
