@@ -7913,3 +7913,71 @@ msgstr "Ширина материала на странице. Пусто — в
 
 msgid "Height of the SCORM area in pixels. The classic package size, shown without margins, is 960 × 600."
 msgstr "Высота материала на странице (пусто — 450). Если включено «Подгонять под экран учащегося», вместе с шириной задаёт пропорции. Для отдельного окна — высота окна (пусто — 800). Многие пакеты сделаны под 960 × 600."
+
+# STL viewer XBlock (robbo-stlviewer, тип stl_viewer): название в «Дополнительно» и у нового блока, поле редактора.
+msgid "STL model viewer"
+msgstr "Просмотр 3D-модели (STL)"
+
+msgid "The name of this component in the course editor."
+msgstr "Так компонент называется в редакторе курса."
+
+# Стандартная форма настроек XBlock (xblock.utils studio_edit.html): подпись кнопки ↺ для экранного чтеца.
+msgid "Clear Value"
+msgstr "Сбросить значение"
+
+# STL viewer XBlock: тексты для учащегося. Контекст «stl viewer», чтобы короткие слова не задели такие же строки платформы.
+msgctxt "stl viewer"
+msgid "Drop an STL file here or click to choose one"
+msgstr "Перетащите сюда файл STL или нажмите, чтобы выбрать его"
+
+msgctxt "stl viewer"
+msgid "The model opens only in your browser and is not uploaded to the course."
+msgstr "Модель откроется только у вас в браузере, в курс она не загружается."
+
+msgctxt "stl viewer"
+msgid "Opening the model…"
+msgstr "Открываем модель…"
+
+msgctxt "stl viewer"
+msgid "Could not open this file. Choose a 3D model in STL format."
+msgstr "Не получилось открыть файл. Выберите 3D-модель в формате STL."
+
+msgctxt "stl viewer"
+msgid "3D model. Drag to turn it, scroll to zoom."
+msgstr "3D-модель. Потяните, чтобы повернуть, прокрутите, чтобы приблизить."
+
+msgctxt "stl viewer"
+msgid "Settings"
+msgstr "Настройки"
+
+msgctxt "stl viewer"
+msgid "Hide settings"
+msgstr "Скрыть настройки"
+
+msgctxt "stl viewer"
+msgid "Choose another file"
+msgstr "Выбрать другой файл"
+
+msgctxt "stl viewer"
+msgid "Light"
+msgstr "Свет"
+
+msgctxt "stl viewer"
+msgid "Color"
+msgstr "Цвет"
+
+msgctxt "stl viewer"
+msgid "Glow"
+msgstr "Свечение"
+
+msgctxt "stl viewer"
+msgid "Roughness"
+msgstr "Матовость"
+
+msgctxt "stl viewer"
+msgid "Metalness"
+msgstr "Металл"
+
+msgctxt "stl viewer"
+msgid "Wireframe"
+msgstr "Каркас"
