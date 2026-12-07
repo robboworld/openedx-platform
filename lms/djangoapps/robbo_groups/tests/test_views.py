@@ -3,8 +3,9 @@
 #
 # Part of the Robbo Open edX distribution (course groups). See NOTICE at repository root.
 
-"""Tests for group invite links: the /join/<code> page and the instructor dashboard API."""
+"""Tests for group invite links: the /join/<code> page and the instructor dashboard API; the default group."""
 
+import json
 from unittest.mock import patch
 from urllib.parse import parse_qs, urlparse
 
@@ -17,7 +18,12 @@ from common.djangoapps.student.tests.factories import TEST_PASSWORD, StaffFactor
 from lms.djangoapps.robbo_groups import api
 from lms.djangoapps.robbo_groups.models import GroupInvite
 from lms.djangoapps.robbo_groups.views import JOIN_INTENT_SESSION_KEY
-from openedx.core.djangoapps.course_groups.cohorts import add_cohort, add_user_to_cohort
+from openedx.core.djangoapps.course_groups.cohorts import (
+    DEFAULT_COHORT_NAME,
+    add_cohort,
+    add_user_to_cohort,
+    get_cohort,
+)
 from openedx.core.djangoapps.course_groups.models import CohortMembership, CourseCohort, CourseUserGroup
 from openedx.core.djangoapps.course_groups.signals.signals import COHORT_MEMBERSHIP_UPDATED
 from openedx.core.djangoapps.course_groups.tests.helpers import config_course_cohorts
@@ -460,3 +466,73 @@ class CohortDeleteApiTests(GroupInviteTestCase):
 
         assert response.json() == {'deleted': 'Default Group', 'new_groups': ['Everyone else']}
         self.assert_in_group(self.enrolled, second, CourseMode.HONOR)
+
+
+@skip_unless_lms
+class DefaultGroupTests(ModuleStoreTestCase):
+    """«Группы» → «Добавить группу»: the «Default Group» comes with the teacher's group."""
+
+    def setUp(self):
+        super().setUp()
+        self.course = CourseFactory.create(display_name='Robotics 101')
+        self.course_key = self.course.id
+        config_course_cohorts(self.course, is_cohorted=True)
+        self.staff = StaffFactory(course_key=self.course_key)
+        self.client.login(username=self.staff.username, password=TEST_PASSWORD)
+        self.url = reverse('cohorts', kwargs={'course_key_string': str(self.course_key)})
+
+    def create(self, name, assignment_type=CourseCohort.MANUAL, url=None, expected_status=200):
+        response = self.client.post(
+            url or self.url, data=json.dumps({'name': name, 'assignment_type': assignment_type}),
+            content_type='application/json',
+        )
+        assert response.status_code == expected_status
+        return response.json()
+
+    def automatic_groups(self):
+        return sorted(CourseCohort.objects.filter(
+            course_user_group__course_id=self.course_key, assignment_type=CourseCohort.RANDOM,
+        ).values_list('course_user_group__name', flat=True))
+
+    def test_manual_group_brings_the_default_group(self):
+        assert self.create('Class Five-B')['name'] == 'Class Five-B'
+
+        assert self.automatic_groups() == [DEFAULT_COHORT_NAME]
+        listed = {cohort['name']: cohort['assignment_type'] for cohort in self.client.get(self.url).json()['cohorts']}
+        assert listed == {'Class Five-B': CourseCohort.MANUAL, DEFAULT_COHORT_NAME: CourseCohort.RANDOM}
+
+    def test_next_groups_add_no_other_default_group(self):
+        self.create('Class Five-B')
+        self.create('Class Six-A')
+
+        assert self.automatic_groups() == [DEFAULT_COHORT_NAME]
+
+    def test_automatic_group_of_the_teacher_is_enough(self):
+        self.create('Everyone else', CourseCohort.RANDOM)
+        self.create('Class Five-B')
+
+        assert self.automatic_groups() == ['Everyone else']
+
+    def test_group_that_was_not_created_brings_nothing(self):
+        add_cohort(self.course_key, 'Class Five-B', CourseCohort.MANUAL)
+
+        self.create('Class Five-B', expected_status=400)
+
+        assert not self.automatic_groups()
+
+    def test_learner_goes_to_the_default_group(self):
+        self.create('Class Five-B')
+        learner = UserFactory()
+        CourseEnrollment.enroll(learner, self.course_key)
+
+        assert get_cohort(learner, self.course_key).name == DEFAULT_COHORT_NAME
+        assert self.automatic_groups() == [DEFAULT_COHORT_NAME]
+
+    def test_cohorts_rest_api(self):
+        admin = UserFactory(is_staff=True)
+        self.client.login(username=admin.username, password=TEST_PASSWORD)
+        url = reverse('api_cohorts:cohort_handler', kwargs={'course_key_string': str(self.course_key)})
+
+        assert self.create('Class Five-B', url=url)['name'] == 'Class Five-B'
+
+        assert self.automatic_groups() == [DEFAULT_COHORT_NAME]
