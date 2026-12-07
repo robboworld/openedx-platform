@@ -6,7 +6,7 @@
 """
 Invite links of course groups: issue, replace, switch on and off; join a group by its link.
 Members of a group for the «Группы» tab: list and search them, take one out of the group or the course;
-delete a group.
+delete a group. The «Default Group», created along with the teacher's group.
 """
 
 import logging
@@ -14,7 +14,7 @@ import logging
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ObjectDoesNotExist
 from django.core.paginator import EmptyPage, Paginator
-from django.db import transaction
+from django.db import IntegrityError, transaction
 from django.db.models import Q
 
 from common.djangoapps.course_modes.models import CourseMode
@@ -22,6 +22,7 @@ from common.djangoapps.student.models import CourseEnrollment, EnrollmentNotAllo
 from openedx.core.djangoapps.course_groups.cohorts import (
     add_user_to_cohort,
     get_cohort,
+    get_random_cohort,
     is_last_random_cohort,
     remove_user_from_cohort,
 )
@@ -57,6 +58,28 @@ class DefaultGroup(Exception):
     The only automatic group of the course is not deleted: everyone not placed elsewhere goes there, and
     without it Open edX would create a new «Default Group» at once (its type can't be changed either).
     """
+
+
+def ensure_default_group(course_key):
+    """
+    The «Default Group» of the course, created along with a group the teacher adds, not on the first visit of
+    a learner who is in no group (what Open edX does): the teacher sees it in «Группы» right away. Learners
+    go there just the same. Nothing is created if the course has an automatic group already: learners go to
+    the automatic groups at random, and one more would take a share of them.
+
+    Returns the created group, or None.
+    """
+    if CourseCohort.objects.filter(
+        course_user_group__course_id=course_key, assignment_type=CourseCohort.RANDOM,
+    ).exists():
+        return None
+    try:
+        with transaction.atomic():
+            cohort = get_random_cohort(course_key)
+    except IntegrityError:
+        return None  # created by a parallel request
+    log.info('robbo_groups: created the default cohort %s in %s', cohort.id, course_key)
+    return cohort
 
 
 def get_invite(cohort):

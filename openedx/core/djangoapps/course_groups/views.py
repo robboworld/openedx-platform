@@ -25,6 +25,7 @@ from rest_framework.response import Response
 from rest_framework.serializers import Serializer
 
 from lms.djangoapps.courseware.courses import get_course, get_course_with_access
+from lms.djangoapps.robbo_groups import api as robbo_groups_api
 from common.djangoapps.edxmako.shortcuts import render_to_response
 from openedx.core.djangoapps.course_groups.models import (
     CohortAssignmentNotAllowed,
@@ -214,6 +215,8 @@ def cohort_handler(request, course_key_string, cohort_id=None):
                 cohort = cohorts.add_cohort(course_key, name, assignment_type)
             except ValueError as err:
                 return JsonResponse({"error": str(err)}, 400)
+            # Robbo: the «Default Group» comes with the teacher's group, not on a learner's first visit.
+            robbo_groups_api.ensure_default_group(course_key)
 
         group_id = request.json.get('group_id')
         if group_id is not None:
@@ -547,8 +550,10 @@ class CohortHandler(DeveloperErrorViewMixin, APIPermissions):
             raise self.api_error(status.HTTP_400_BAD_REQUEST,
                                  '"assignment_type" must be specified to create cohort.',
                                  'missing-assignment-type')
-        return _get_cohort_response(
-            cohorts.add_cohort(course_key, name, assignment_type), course)
+        cohort = cohorts.add_cohort(course_key, name, assignment_type)
+        # Robbo: the «Default Group» comes with the new group, as in cohort_handler.
+        robbo_groups_api.ensure_default_group(course_key)
+        return _get_cohort_response(cohort, course)
 
     def patch(self, request, course_key_string, cohort_id=None):
         """
