@@ -16,7 +16,12 @@ $robbo-groups-fail: #c32d3a;
 $robbo-groups-radius: 12px;
 $robbo-groups-radius-sm: 8px;
 $robbo-groups-control-height: 44px;
-$robbo-groups-focus-ring: 0 0 0 3px rgba($robbo-brand-green, 0.35);
+
+// /join buttons: the Paragon `.btn` of the MFEs (sign-in, «Мои курсы», Account) with the Robbo brand
+// override (paragon-brand-robbo.css, MFE _robbo-paragon-focus.scss), measured on the rendered pages.
+$robbo-join-button-radius: 0.375rem; // --pgn-size-border-radius-base
+$robbo-join-button-hover: mix(#000000, $robbo-ui-primary, 8%); // Paragon .btn-primary:hover
+$robbo-join-button-focus-ring: 0 0 0 0.2rem rgba($robbo-ui-primary-dark, 0.45);
 
 // ==== /join/<code> ====
 
@@ -166,7 +171,6 @@ $robbo-groups-focus-ring: 0 0 0 3px rgba($robbo-brand-green, 0.35);
 
   > form {
     display: flex;
-    flex: 1 1 12rem;
     margin: 0;
   }
 }
@@ -179,6 +183,10 @@ $robbo-groups-focus-ring: 0 0 0 3px rgba($robbo-brand-green, 0.35);
   @media (min-width: 768px) {
     padding: 2.5rem 3rem;
   }
+}
+
+.robbo-join-card--message .robbo-join-card__actions {
+  justify-content: center;
 }
 
 .robbo-join-page .robbo-join-card--message .robbo-join-card__title {
@@ -200,25 +208,26 @@ $robbo-groups-focus-ring: 0 0 0 3px rgba($robbo-brand-green, 0.35);
   color: $robbo-groups-warn;
 }
 
-// Pills like the catalog «Записаться» (_robbo-courses-catalog.scss); the page prefix beats
-// legacy LMS `button` gradients and Bootstrap `a` colours.
+// Like the MFE buttons: --primary = `.btn-primary`, --secondary = `.btn-outline-primary`, as wide as
+// the text. The page prefix beats legacy LMS `button` gradients and Bootstrap `a` colours.
 .robbo-join-page .robbo-join-button {
   display: inline-flex;
-  flex: 1 1 12rem;
+  flex: 0 1 auto;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
-  min-height: 48px;
+  min-height: $robbo-groups-control-height;
+  max-width: 100%;
   margin: 0;
-  padding: 0.5rem 1.5rem;
-  border: 2px solid $robbo-ui-primary;
-  border-radius: 24px;
+  padding: 0.5625rem 1rem;
+  border: 1px solid $robbo-ui-primary;
+  border-radius: $robbo-join-button-radius;
   background-image: none;
   box-shadow: none;
   font-family: $robbo-font-body;
-  font-size: 1rem;
-  font-weight: 700;
-  line-height: 1.2;
+  font-size: 1.125rem;
+  font-weight: 400;
+  line-height: 1.3333;
   letter-spacing: normal;
   text-align: center;
   text-decoration: none;
@@ -226,15 +235,12 @@ $robbo-groups-focus-ring: 0 0 0 3px rgba($robbo-brand-green, 0.35);
   text-transform: none;
   white-space: normal;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease-in-out, border-color 0.15s ease-in-out, color 0.15s ease-in-out,
+    box-shadow 0.15s ease-in-out;
 
   &:focus-visible {
     outline: none;
-    box-shadow: $robbo-groups-focus-ring;
-  }
-
-  &:active {
-    transform: translateY(1px);
+    box-shadow: $robbo-join-button-focus-ring;
   }
 }
 
@@ -247,9 +253,9 @@ $robbo-groups-focus-ring: 0 0 0 3px rgba($robbo-brand-green, 0.35);
   }
 
   &:hover,
-  &:focus-visible {
-    border-color: $robbo-ui-primary-dark;
-    background-color: $robbo-ui-primary-dark;
+  &:active {
+    border-color: $robbo-join-button-hover;
+    background-color: $robbo-join-button-hover;
     color: $robbo-brand-white;
   }
 }
@@ -258,14 +264,18 @@ $robbo-groups-focus-ring: 0 0 0 3px rgba($robbo-brand-green, 0.35);
   &,
   &:link,
   &:visited {
-    background-color: $robbo-brand-white;
-    color: $robbo-ui-primary-dark;
+    background-color: transparent;
+    color: $robbo-ui-primary;
   }
 
   &:hover,
+  &:active {
+    background-color: $robbo-ui-primary;
+    color: $robbo-brand-white;
+  }
+
   &:focus-visible {
-    background-color: $robbo-ui-primary-light;
-    color: $robbo-ui-primary-dark;
+    border-color: $robbo-ui-primary-dark;
   }
 }
 
