@@ -41,6 +41,7 @@ from lms.djangoapps.bulk_email.api import is_bulk_email_feature_enabled
 from lms.djangoapps.bulk_email.models_api import is_bulk_email_disabled_for_course
 from lms.djangoapps.certificates import api as certs_api
 from lms.djangoapps.robbo_certificates import readiness as robbo_readiness
+from lms.djangoapps.robbo_course_history.views import dashboard_section as robbo_course_history_section
 from lms.djangoapps.certificates.data import CertificateStatuses
 from lms.djangoapps.certificates.models import (
     CertificateGenerationConfiguration,
@@ -240,6 +241,11 @@ def instructor_dashboard_2(request, course_id):  # lint-amnesty, pylint: disable
     ]
     if len(openassessment_blocks) > 0 and access['staff']:
         sections.append(_section_open_response_assessment(request, course, openassessment_blocks, access))
+
+    # Robbo: who changed what in the course (lms/djangoapps/robbo_course_history); platform staff and superusers only
+    robbo_history_section = robbo_course_history_section(request, course_key)
+    if robbo_history_section is not None:
+        sections.append(robbo_history_section)
 
     disable_buttons = not CourseEnrollment.objects.is_small_course(course_key)
 

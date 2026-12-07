@@ -1,0 +1,53 @@
+{% comment %}
+Copyright (C) 2026 Robbo <https://robbo.ru>
+SPDX-License-Identifier: AGPL-3.0-only
+Part of the Robbo Open edX distribution (course history). See NOTICE at repository root.
+
+Styles of the history table, shared by the page (Django admin look) and the instructor dashboard tab
+(LMS theme). Colours come from the page: the theme's --robbo-* tokens, the admin's own variables.
+On narrow screens every row becomes a card with the column names as captions.
+{% endcomment %}
+<style>
+.robbo-course-history {
+  --robbo-ch-gap: 0.75rem;
+  --robbo-ch-quiet: var(--robbo-grey, var(--body-quiet-color, GrayText));
+  --robbo-ch-line: var(--hairline-color, var(--robbo-grey, currentColor));
+}
+.robbo-course-history__table { width: 100%; border-collapse: collapse; }
+.robbo-course-history__table th,
+.robbo-course-history__table td { padding: 0.5rem; vertical-align: top; text-align: start; overflow-wrap: anywhere; }
+.robbo-course-history__table td { border-bottom: 1px solid var(--robbo-ch-line); }
+.robbo-course-history__table .robbo-course-history__when { width: 9.5rem; }
+.robbo-course-history__table .robbo-course-history__who { width: 12rem; }
+.robbo-course-history__table .nowrap { white-space: nowrap; }
+.robbo-course-history__quiet { color: var(--robbo-ch-quiet); font-size: 0.875em; }
+.robbo-course-history__lines,
+.robbo-course-history__links { margin: 0; padding: 0; }
+.robbo-course-history__lines li,
+.robbo-course-history__links li { list-style: none; padding: 0; }
+.robbo-course-history__lines li + li { margin-top: 0.25rem; }
+.robbo-course-history__people summary { cursor: pointer; }
+.robbo-course-history__filters { display: flex; flex-wrap: wrap; gap: var(--robbo-ch-gap); align-items: end; margin-bottom: 1rem; }
+.robbo-course-history__filters label { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.robbo-course-history__filters input,
+.robbo-course-history__filters select { max-width: 100%; min-height: 2.25rem; }
+.robbo-course-history__links { display: flex; flex-wrap: wrap; gap: var(--robbo-ch-gap); margin-bottom: 1rem; }
+.robbo-course-history a:focus-visible,
+.robbo-course-history summary:focus-visible,
+.robbo-course-history input:focus-visible,
+.robbo-course-history select:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+
+@media (max-width: 768px) {
+  .robbo-course-history__table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .robbo-course-history__table,
+  .robbo-course-history__table tbody,
+  .robbo-course-history__table tr,
+  .robbo-course-history__table td { display: block; width: auto; }
+  .robbo-course-history__table td { padding: 0.25rem 0; border-bottom: 0; }
+  .robbo-course-history__table tbody tr { border-bottom: 1px solid var(--robbo-ch-line); }
+  .robbo-course-history__table td::before {
+    content: attr(data-label); display: block; color: var(--robbo-ch-quiet); font-size: 0.8125em;
+  }
+  .robbo-course-history__table tr { padding: 0.5rem 0; }
+}
+</style>

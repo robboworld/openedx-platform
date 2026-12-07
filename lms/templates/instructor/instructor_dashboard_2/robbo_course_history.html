@@ -1,0 +1,9 @@
+## Copyright (C) 2026 Robbo <https://robbo.ru>
+## SPDX-License-Identifier: AGPL-3.0-only
+## Part of the Robbo Open edX distribution (course history). See NOTICE at repository root.
+##
+## «История курса» tab: the latest actions on the course, rendered by the Django template
+## robbo_course_history/_tab.html (lms/djangoapps/robbo_course_history/views.py, dashboard_section).
+<%page args="section_data" expression_filter="h"/>
+<%! from openedx.core.djangolib.markup import HTML %>
+${HTML(section_data['robbo_html'])}

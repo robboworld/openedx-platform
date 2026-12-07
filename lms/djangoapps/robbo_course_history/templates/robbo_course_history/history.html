@@ -1,0 +1,81 @@
+{% extends "admin/base_site.html" %}
+{% comment %}
+Copyright (C) 2026 Robbo <https://robbo.ru>
+SPDX-License-Identifier: AGPL-3.0-only
+Part of the Robbo Open edX distribution (course history). See NOTICE at repository root.
+
+The course history page (views.history): one course, or all courses when course_key is empty.
+Uses the Django admin look (its CSS) without being part of admin, like the error journal. The header
+has no way into the admin: the branding leads to the history of all courses, not to /admin/.
+{% endcomment %}
+
+{% block title %}{{ title }}{% endblock %}
+{% block branding %}<h1 id="site-name"><a href="{{ all_url }}">История курсов</a></h1>{% endblock %}
+{% block userlinks %}<a href="/">На сайт</a> / <a href="{% url 'logout' %}">Выйти</a>{% endblock %}
+{% block extrastyle %}{{ block.super }}{% include "robbo_course_history/_style.html" %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main" class="robbo-course-history">
+  <ul class="robbo-course-history__links">
+    {% if course_key %}
+      <li><span class="robbo-course-history__quiet">{{ course_key }}</span></li>
+      {% if studio_url %}<li><a href="{{ studio_url }}">Курс в Студии</a></li>{% endif %}
+      {% if dashboard_url %}<li><a href="{{ dashboard_url }}">Панель преподавателя</a></li>{% endif %}
+      <li><a href="{{ all_url }}">История всех курсов</a></li>
+    {% endif %}
+  </ul>
+  {% if course_key and not course_exists %}
+    <p>Курса с таким ключом сейчас нет: возможно, он удалён. Его история сохранилась.</p>
+  {% endif %}
+
+  <form class="robbo-course-history__filters" method="get" action="">
+    {% if not course_key %}
+      <label>Курс
+        <input type="text" name="course" value="{{ filters.course }}" size="28" placeholder="Часть ключа курса">
+      </label>
+    {% endif %}
+    <label>Раздел
+      <select name="category">
+        <option value="">Все</option>
+        {% for code, name in categories %}
+          <option value="{{ code }}"{% if filters.category == code %} selected{% endif %}>{{ name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>Логин или почта
+      <input type="text" name="person" value="{{ filters.person }}" size="24" placeholder="Кто сделал или кого касается">
+    </label>
+    <label>С
+      <input type="date" name="from" value="{{ filters.from }}">
+    </label>
+    <label>По
+      <input type="date" name="to" value="{{ filters.to }}">
+    </label>
+    <div>
+      <input type="submit" value="Показать">
+      {% if filtered %}<a href="?">Сбросить</a>{% endif %}
+    </div>
+  </form>
+
+  <p class="help">
+    Время — московское. Повторные правки одного и того же объекта одним человеком за 10 минут собраны
+    в одну строку. История ведётся с момента установки этой функции; более ранних действий в ней нет.
+  </p>
+
+  {% if rows %}
+    <div class="results">
+      {% include "robbo_course_history/_rows.html" %}
+    </div>
+    {% if page.paginator.num_pages > 1 %}
+      <p class="paginator">
+        {% if page.has_previous %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.previous_page_number }}">← Новее</a>{% endif %}
+        Страница {{ page.number }} из {{ page.paginator.num_pages }} · всего строк: {{ page.paginator.count }}
+        {% if page.has_next %}<a href="?{{ query }}{% if query %}&amp;{% endif %}page={{ page.next_page_number }}">Старше →</a>{% endif %}
+      </p>
+    {% endif %}
+  {% else %}
+    <p>{% if filtered %}Ничего не найдено. Измените условия.{% else %}Пока в истории ничего нет.{% endif %}</p>
+  {% endif %}
+</div>
+{% endblock %}

@@ -970,6 +970,10 @@ MIDDLEWARE = [
 
     'edx_rest_framework_extensions.auth.jwt.middleware.EnsureJWTAuthSettingsMiddleware',
 
+    # Robbo: actions on courses go to the course history (lms/djangoapps/robbo_course_history); after the
+    # authentication middleware, so that it knows who acted.
+    'lms.djangoapps.robbo_course_history.middleware.CourseHistoryMiddleware',
+
     # Handles automatically storing user ids in django-simple-history tables when possible.
     'simple_history.middleware.HistoryRequestMiddleware',
 
@@ -1766,6 +1770,8 @@ INSTALLED_APPS = [
     'lms.djangoapps.robbo_groups.apps.RobboGroupsConfig',
     # Robbo: Studio errors go to the same error journal as the LMS ones
     'lms.djangoapps.robbo_errors.apps.RobboErrorsConfig',
+    # Robbo: Studio edits go to the course history shown in the LMS (lms/djangoapps/robbo_course_history)
+    'lms.djangoapps.robbo_course_history.apps.RobboCourseHistoryConfig',
     'completion',
 
     # System Wide Roles
