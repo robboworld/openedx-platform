@@ -88,6 +88,7 @@ from ..course_group_config import (
 )
 from ..course_info_model import delete_course_update, get_course_updates, update_course_updates
 from ..courseware_index import CoursewareSearchIndexer, SearchIndexingError
+from ..robbo_new_course_modules import clean_new_course_modules
 from ..tasks import rerun_course as rerun_course_task
 from ..toggles import (
     default_enable_flexible_peer_openassessments,
@@ -917,6 +918,10 @@ def _create_or_rerun_course(request):
                 'destination_course_key': str(destination_course_key)
             })
         else:
+            # Robbo: components ticked in the «New course» form go straight to «Advanced Module List».
+            advanced_modules = clean_new_course_modules(request.user, request.json.get('advanced_modules'))
+            if advanced_modules:
+                fields['advanced_modules'] = advanced_modules
             try:
                 new_course = create_new_course(request.user, org, course, run, fields)
                 return JsonResponse({

@@ -1,6 +1,7 @@
 """
 Unit tests for home page view.
 """
+# Modifications Copyright (C) 2026 Robbo. See NOTICE at repository root.
 import ddt
 import pytz
 from collections import OrderedDict
@@ -16,6 +17,7 @@ from openedx.core.djangoapps.content.course_overviews.tests.factories import Cou
 
 
 @ddt.ddt
+@override_settings(ROBBO_NEW_COURSE_MODULES=())  # Robbo: the offer depends on installed blocks, tested apart
 class HomePageViewTest(CourseTestCase):
     """
     Tests for HomePageCoursesView.
@@ -44,6 +46,7 @@ class HomePageViewTest(CourseTestCase):
             "taxonomy_list_mfe_url": 'http://course-authoring-mfe/taxonomies',
             "request_course_creator_url": "/request_course_creator",
             "rerun_creator_status": True,
+            "robbo_new_course_modules": [],
             "show_new_library_button": True,
             "show_new_library_v2_button": True,
             "split_studio_home": False,

@@ -1,6 +1,7 @@
 """
 API Serializers for course home
 """
+# Modifications Copyright (C) 2026 Robbo. See NOTICE at repository root.
 
 from rest_framework import serializers
 
@@ -41,6 +42,12 @@ class LibraryTabSerializer(serializers.Serializer):
     libraries = LibraryViewSerializer(many=True, required=False, allow_null=True)
 
 
+class RobboNewCourseModuleSerializer(serializers.Serializer):
+    """Robbo: an extra component the «New course» form offers to tick (robbo_new_course_modules.py)"""
+    type = serializers.CharField()
+    display_name = serializers.CharField()
+
+
 class StudioHomeSerializer(serializers.Serializer):
     """Serializer for Studio home"""
     allow_course_reruns = serializers.BooleanField()
@@ -68,6 +75,7 @@ class StudioHomeSerializer(serializers.Serializer):
     taxonomy_list_mfe_url = serializers.CharField()
     request_course_creator_url = serializers.CharField()
     rerun_creator_status = serializers.BooleanField()
+    robbo_new_course_modules = RobboNewCourseModuleSerializer(many=True, required=False)
     show_new_library_button = serializers.BooleanField()
     show_new_library_v2_button = serializers.BooleanField()
     split_studio_home = serializers.BooleanField()
