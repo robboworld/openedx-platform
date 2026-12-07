@@ -7627,3 +7627,471 @@ msgstr "Металл"
 msgctxt "stl viewer"
 msgid "Wireframe"
 msgstr "Каркас"
+
+# Robbo paint XBlock (robbo_paint, robboworld/robbo-paint): component name and Studio form
+msgid "Drawing"
+msgstr "Рисование"
+
+msgid "Maximum picture width"
+msgstr "Наибольшая ширина картинки"
+
+msgid "A picture that the learner puts under the drawing is stored at most this many pixels wide; a larger one is scaled down. Smaller pictures keep saved drawings small. From 100 to 2000."
+msgstr "Картинка, которую учащийся подкладывает под рисунок, сохраняется шириной не больше этого числа пикселей, бо́льшая уменьшается. Чем меньше число, тем меньше места занимает сохранённый рисунок. От 100 до 2000."
+
+# Robbo paint XBlock: learner view (pgettext context «robbo paint»)
+msgctxt "robbo paint"
+msgid "Drawing tools"
+msgstr "Инструменты рисования"
+
+msgctxt "robbo paint"
+msgid "Drawing area"
+msgstr "Область рисования"
+
+msgctxt "robbo paint"
+msgid "Pencil"
+msgstr "Карандаш"
+
+msgctxt "robbo paint"
+msgid "Line"
+msgstr "Линия"
+
+msgctxt "robbo paint"
+msgid "Arrow"
+msgstr "Стрелка"
+
+msgctxt "robbo paint"
+msgid "Rectangle"
+msgstr "Прямоугольник"
+
+msgctxt "robbo paint"
+msgid "Circle"
+msgstr "Круг"
+
+msgctxt "robbo paint"
+msgid "Triangle"
+msgstr "Треугольник"
+
+msgctxt "robbo paint"
+msgid "Rectangle with a caption"
+msgstr "Прямоугольник с подписью"
+
+msgctxt "robbo paint"
+msgid "Caption"
+msgstr "Подпись"
+
+msgctxt "robbo paint"
+msgid "Select and move"
+msgstr "Выбрать и двигать"
+
+msgctxt "robbo paint"
+msgid "Move the canvas"
+msgstr "Двигать холст"
+
+msgctxt "robbo paint"
+msgid "Text"
+msgstr "Текст"
+
+msgctxt "robbo paint"
+msgid "Type the text"
+msgstr "Введите текст"
+
+msgctxt "robbo paint"
+msgid "Add"
+msgstr "Добавить"
+
+msgctxt "robbo paint"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "robbo paint"
+msgid "Line width"
+msgstr "Толщина линии"
+
+msgctxt "robbo paint"
+msgid "Line color"
+msgstr "Цвет линии"
+
+msgctxt "robbo paint"
+msgid "Fill"
+msgstr "Заливка"
+
+msgctxt "robbo paint"
+msgid "Fill color"
+msgstr "Цвет заливки"
+
+msgctxt "robbo paint"
+msgid "Background"
+msgstr "Фон"
+
+msgctxt "robbo paint"
+msgid "Background color"
+msgstr "Цвет фона"
+
+msgctxt "robbo paint"
+msgid "Picture"
+msgstr "Картинка"
+
+msgctxt "robbo paint"
+msgid "Put a picture under the drawing"
+msgstr "Подложить картинку под рисунок"
+
+msgctxt "robbo paint"
+msgid "Choose a picture: PNG, JPEG, GIF or WebP."
+msgstr "Выберите картинку в формате PNG, JPEG, GIF или WebP."
+
+msgctxt "robbo paint"
+msgid "The picture is too large. Choose a file up to {size} MB."
+msgstr "Картинка слишком большая. Выберите файл до {size} МБ."
+
+msgctxt "robbo paint"
+msgid "Could not open this picture. Choose another one."
+msgstr "Не получилось открыть картинку. Выберите другую."
+
+msgctxt "robbo paint"
+msgid "Undo"
+msgstr "Отменить"
+
+msgctxt "robbo paint"
+msgid "Redo"
+msgstr "Вернуть"
+
+msgctxt "robbo paint"
+msgid "Zoom in"
+msgstr "Увеличить"
+
+msgctxt "robbo paint"
+msgid "Zoom out"
+msgstr "Уменьшить"
+
+msgctxt "robbo paint"
+msgid "Actual size"
+msgstr "Исходный масштаб"
+
+msgctxt "robbo paint"
+msgid "Make a copy"
+msgstr "Сделать копию"
+
+msgctxt "robbo paint"
+msgid "Delete selected"
+msgstr "Удалить выбранное"
+
+msgctxt "robbo paint"
+msgid "Clear the canvas"
+msgstr "Очистить холст"
+
+msgctxt "robbo paint"
+msgid "Save"
+msgstr "Сохранить"
+
+msgctxt "robbo paint"
+msgid "Saving…"
+msgstr "Сохраняем…"
+
+msgctxt "robbo paint"
+msgid "Saved"
+msgstr "Сохранено"
+
+msgctxt "robbo paint"
+msgid "Changes are not saved"
+msgstr "Изменения не сохранены"
+
+msgctxt "robbo paint"
+msgid "Could not save the drawing. Check the connection and try again."
+msgstr "Не получилось сохранить рисунок. Проверьте подключение к интернету и попробуйте ещё раз."
+
+msgctxt "robbo paint"
+msgid "The drawing is too large to save (over {size} MB). Remove the picture or part of the drawing and try again."
+msgstr "Рисунок слишком большой, его не сохранить (больше {size} МБ). Уберите картинку или часть рисунка и попробуйте ещё раз."
+
+msgctxt "robbo paint"
+msgid "Could not open the saved drawing."
+msgstr "Не получилось открыть сохранённый рисунок."
+
+# Robbo correspondence table XBlock (cresp, robboworld/robbo-correspondence-table): component name
+msgid "Correspondence table"
+msgstr "Таблица соответствия"
+
+# Robbo correspondence table XBlock: learner view and Studio editor (pgettext context «correspondence table»)
+msgctxt "correspondence table"
+msgid "Cards"
+msgstr "Карточки"
+
+msgctxt "correspondence table"
+msgid "Drag each card into the table cell where it belongs."
+msgstr "Перетащите каждую карточку в подходящую клетку таблицы."
+
+msgctxt "correspondence table"
+msgid "All cards are in the table."
+msgstr "Все карточки в таблице."
+
+msgctxt "correspondence table"
+msgid "Table to fill in"
+msgstr "Таблица для заполнения"
+
+msgctxt "correspondence table"
+msgid "Empty cell"
+msgstr "Пустая клетка"
+
+msgctxt "correspondence table"
+msgid "No card goes here"
+msgstr "Сюда карточка не нужна"
+
+msgctxt "correspondence table"
+msgid "Correct"
+msgstr "Верно"
+
+msgctxt "correspondence table"
+msgid "Congratulations, everything is correct!"
+msgstr "Поздравляем, вы всё сделали верно!"
+
+msgctxt "correspondence table"
+msgid "Start over"
+msgstr "Начать заново"
+
+msgctxt "correspondence table"
+msgid "The cards are shuffled and back in the list above the table."
+msgstr "Карточки перемешаны и снова лежат над таблицей."
+
+msgctxt "correspondence table"
+msgid "There are no cards in this table yet."
+msgstr "В этой таблице пока нет карточек."
+
+msgctxt "correspondence table"
+msgid "Picture {number}"
+msgstr "Картинка {number}"
+
+msgctxt "correspondence table"
+msgid "card"
+msgstr "карточка"
+
+msgctxt "correspondence table"
+msgid "To pick up a card, press Space or Enter. Move it between the cells with the arrow keys; the list of cards is above the first row. Press Space or Enter again to put the card down, or Escape to cancel."
+msgstr "Чтобы взять карточку, нажмите пробел или Enter. Перемещайте её по клеткам стрелками; список карточек находится над первой строкой. Чтобы положить карточку, снова нажмите пробел или Enter, чтобы отменить — Escape."
+
+msgctxt "correspondence table"
+msgid "Picked up card: {card}."
+msgstr "Карточка взята: {card}."
+
+msgctxt "correspondence table"
+msgid "Cell: {row}, {column}."
+msgstr "Клетка: {row}, {column}."
+
+msgctxt "correspondence table"
+msgid "Cell: {row}, {column}. It holds the card: {other}."
+msgstr "Клетка: {row}, {column}. В ней карточка: {other}."
+
+msgctxt "correspondence table"
+msgid "Over the list of cards."
+msgstr "Над списком карточек."
+
+msgctxt "correspondence table"
+msgid "Not over a cell."
+msgstr "Не над клеткой."
+
+msgctxt "correspondence table"
+msgid "Put into the cell: {row}, {column}."
+msgstr "Карточка в клетке: {row}, {column}."
+
+msgctxt "correspondence table"
+msgid "Put back into the list of cards."
+msgstr "Карточка возвращена в список."
+
+msgctxt "correspondence table"
+msgid "Swapped places with the card: {other}."
+msgstr "Поменялась местами с карточкой: {other}."
+
+msgctxt "correspondence table"
+msgid "The card stays where it was."
+msgstr "Карточка осталась на месте."
+
+msgctxt "correspondence table"
+msgid "Moving cancelled. The card stays where it was."
+msgstr "Перемещение отменено, карточка осталась на месте."
+
+msgctxt "correspondence table"
+msgid "Save"
+msgstr "Сохранить"
+
+msgctxt "correspondence table"
+msgid "Cancel"
+msgstr "Отмена"
+
+msgctxt "correspondence table"
+msgid "Saving"
+msgstr "Сохранение"
+
+msgctxt "correspondence table"
+msgid "Every card goes into one cell of the table: its row and its column. Cards with the same row name make one row, cards with the same column name make one column; rows and columns go in the order they first appear in this list. Learners get the cards shuffled and drag them into the cells."
+msgstr "Каждая карточка лежит в своей клетке таблицы: на пересечении строки и столбца. Карточки с одинаковым названием строки образуют строку, с одинаковым названием столбца — столбец; строки и столбцы идут в том порядке, в котором впервые встречаются в списке. Учащиеся получают карточки вперемешку и перетаскивают их в клетки."
+
+msgctxt "correspondence table"
+msgid "Card {number}"
+msgstr "Карточка {number}"
+
+msgctxt "correspondence table"
+msgid "Row"
+msgstr "Строка"
+
+msgctxt "correspondence table"
+msgid "Column"
+msgstr "Столбец"
+
+msgctxt "correspondence table"
+msgid "Card type"
+msgstr "Тип карточки"
+
+msgctxt "correspondence table"
+msgid "Text"
+msgstr "Текст"
+
+msgctxt "correspondence table"
+msgid "Picture"
+msgstr "Картинка"
+
+msgctxt "correspondence table"
+msgid "Card text"
+msgstr "Текст карточки"
+
+msgctxt "correspondence table"
+msgid "Picture address"
+msgstr "Адрес картинки"
+
+msgctxt "correspondence table"
+msgid "A link that starts with https:// or http://, or a file uploaded to the course: /static/file-name.png"
+msgstr "Ссылка, которая начинается с https:// или http://, или файл, загруженный в курс: /static/имя-файла.png"
+
+msgctxt "correspondence table"
+msgid "Picture description"
+msgstr "Описание картинки"
+
+msgctxt "correspondence table"
+msgid "Screen readers read it out instead of the picture. Do not give away the answer in it."
+msgstr "Его прочитает программа экранного доступа вместо картинки. Не подсказывайте в нём ответ."
+
+msgctxt "correspondence table"
+msgid "The picture did not load. Check the address."
+msgstr "Картинка не загрузилась. Проверьте адрес."
+
+msgctxt "correspondence table"
+msgid "Move card {number} up"
+msgstr "Поднять карточку {number}"
+
+msgctxt "correspondence table"
+msgid "Move card {number} down"
+msgstr "Опустить карточку {number}"
+
+msgctxt "correspondence table"
+msgid "Delete card {number}"
+msgstr "Удалить карточку {number}"
+
+msgctxt "correspondence table"
+msgid "Add card"
+msgstr "Добавить карточку"
+
+msgctxt "correspondence table"
+msgid "There are no cards yet."
+msgstr "Карточек пока нет."
+
+msgctxt "correspondence table"
+msgid "Rows: {rows}. Columns: {columns}. Cards: {cards}."
+msgstr "Строк: {rows}. Столбцов: {columns}. Карточек: {cards}."
+
+msgctxt "correspondence table"
+msgid "Cells without a card: {count}. Learners see a dash in them."
+msgstr "Клеток без карточки: {count}. Учащиеся увидят в них прочерк."
+
+msgctxt "correspondence table"
+msgid "Fix the marked fields and save again."
+msgstr "Исправьте отмеченные поля и сохраните ещё раз."
+
+msgctxt "correspondence table"
+msgid "Could not save the table"
+msgstr "Не удалось сохранить таблицу"
+
+msgctxt "correspondence table"
+msgid "Check your connection and try again. If that does not help, reload the page."
+msgstr "Проверьте подключение к интернету и попробуйте ещё раз. Если не поможет, обновите страницу."
+
+msgctxt "correspondence table"
+msgid "Card {number}. {problem}"
+msgstr "Карточка {number}. {problem}"
+
+msgctxt "correspondence table"
+msgid "The row is empty."
+msgstr "Не указана строка."
+
+msgctxt "correspondence table"
+msgid "The column is empty."
+msgstr "Не указан столбец."
+
+msgctxt "correspondence table"
+msgid "The card text is empty."
+msgstr "Нет текста карточки."
+
+msgctxt "correspondence table"
+msgid "The picture address must start with https://, http://, /static/ or /asset-v1:."
+msgstr "Адрес картинки должен начинаться с https://, http://, /static/ или /asset-v1:."
+
+msgctxt "correspondence table"
+msgid "Too long: at most {max} characters."
+msgstr "Слишком длинно: не больше {max} символов."
+
+msgctxt "correspondence table"
+msgid "Unknown card type."
+msgstr "Неизвестный тип карточки."
+
+msgctxt "correspondence table"
+msgid "Card {first} is already in this cell. Change the row or the column."
+msgstr "В этой клетке уже есть карточка {first}. Измените строку или столбец."
+
+msgctxt "correspondence table"
+msgid "A table can have at most {max} cards."
+msgstr "В таблице может быть не больше {max} карточек."
+
+msgctxt "correspondence table"
+msgid "The card width must be a whole number from {min} to {max}."
+msgstr "Ширина карточки — целое число от {min} до {max}."
+
+msgctxt "correspondence table"
+msgid "The card height must be a whole number from {min} to {max}."
+msgstr "Высота карточки — целое число от {min} до {max}."
+
+msgctxt "correspondence table"
+msgid "The name is too long: at most {max} characters."
+msgstr "Название слишком длинное: не больше {max} символов."
+
+msgctxt "correspondence table"
+msgid "The editor sent data the block cannot read. Reload the page and try again."
+msgstr "Редактор отправил данные, которые блок не понимает. Обновите страницу и попробуйте ещё раз."
+
+msgctxt "correspondence table"
+msgid "You cannot edit this course."
+msgstr "У вас нет прав на изменение этого курса."
+
+msgctxt "correspondence table"
+msgid "The cards of this table could not be read, so learners see an empty table. Open the editor and add the cards again. Only the course team sees this message."
+msgstr "Не удалось прочитать карточки этой таблицы, поэтому учащиеся видят пустую таблицу. Откройте редактор и добавьте карточки заново. Это сообщение видит только команда курса."
+
+msgctxt "correspondence table"
+msgid "Cards not shown to learners: {count} of {total}. Open the editor to fix them. Only the course team sees this message."
+msgstr "Учащимся не показаны карточки: {count} из {total}. Откройте редактор, чтобы их исправить. Это сообщение видит только команда курса."
+
+msgctxt "correspondence table"
+msgid "Display Name"
+msgstr "Отображаемое название"
+
+msgctxt "correspondence table"
+msgid "The name of this component in the course editor."
+msgstr "Так компонент называется в редакторе курса."
+
+msgctxt "correspondence table"
+msgid "Card width, px"
+msgstr "Ширина карточки в пикселях"
+
+msgctxt "correspondence table"
+msgid "Card height, px"
+msgstr "Высота карточки в пикселях"
+
+msgctxt "correspondence table"
+msgid "A whole number from {min} to {max}. Cards and table cells get this size on the course page."
+msgstr "Целое число от {min} до {max}. Такого размера будут карточки и клетки таблицы на странице курса."
