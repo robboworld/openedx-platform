@@ -1,0 +1,56 @@
+{% comment %}
+Copyright (C) 2026 Robbo <https://robbo.ru>
+SPDX-License-Identifier: AGPL-3.0-only
+Part of the Robbo Open edX distribution (course history). See NOTICE at repository root.
+
+The history table: rows from display.rows(). show_course adds the course column (the page for all courses).
+{% endcomment %}
+<table class="robbo-course-history__table">
+  <thead>
+    <tr>
+      <th scope="col" class="robbo-course-history__when">Когда</th>
+      {% if show_course %}<th scope="col">Курс</th>{% endif %}
+      <th scope="col" class="robbo-course-history__who">Кто</th>
+      <th scope="col">Что сделано</th>
+      <th scope="col">Подробности</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for row in rows %}
+    <tr>
+      <td data-label="Когда" class="nowrap">
+        {{ row.updated|date:"d.m.Y H:i" }}
+        {% if row.count > 1 %}<br><span class="robbo-course-history__quiet">{{ row.count }} раз с {{ row.created|date:"H:i" }}</span>{% endif %}
+      </td>
+      {% if show_course %}
+      <td data-label="Курс"><a href="{% url 'robbo_course_history:course' row.course_key %}">{{ row.course_key }}</a></td>
+      {% endif %}
+      <td data-label="Кто">
+        {% if row.user %}
+          {{ row.user.username }}
+          {% if row.user.name %}<br><span class="robbo-course-history__quiet">{{ row.user.name }}</span>{% endif %}
+        {% else %}<span class="robbo-course-history__quiet">удалённый пользователь</span>{% endif %}
+      </td>
+      <td data-label="Что сделано">
+        {{ row.label }}{% if row.object_label %}: {{ row.object_label }}{% endif %}
+        {% if row.target %}<br>Кого касается: {{ row.target.username }}{% if row.target.email %} ({{ row.target.email }}){% endif %}{% endif %}
+        <br><span class="robbo-course-history__quiet">{{ row.category }} · {{ row.source }}</span>
+      </td>
+      <td data-label="Подробности">
+        {% if row.lines %}
+          <ul class="robbo-course-history__lines">
+            {% for line in row.lines %}<li>{{ line }}</li>{% endfor %}
+          </ul>
+        {% endif %}
+        {% if row.identifiers %}
+          <details class="robbo-course-history__people">
+            <summary>Кого касается: {{ row.identifiers|length|add:row.identifiers_more }}</summary>
+            {{ row.identifiers|join:", " }}{% if row.identifiers_more %} и ещё {{ row.identifiers_more }}{% endif %}
+          </details>
+        {% endif %}
+        {% if not row.lines and not row.identifiers %}<span class="robbo-course-history__quiet">—</span>{% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>

@@ -1,0 +1,26 @@
+{% comment %}
+Copyright (C) 2026 Robbo <https://robbo.ru>
+SPDX-License-Identifier: AGPL-3.0-only
+Part of the Robbo Open edX distribution (course history). See NOTICE at repository root.
+
+The «История курса» tab of the instructor dashboard (views.dashboard_section): the latest actions
+and a link to the page with filters. Shown to platform staff and superusers only.
+{% endcomment %}
+{% include "robbo_course_history/_style.html" %}
+<div class="robbo-course-history">
+  <p>
+    Кто и что менял в курсе: материалы и настройки в Студии, команду курса, запись учащихся, группы,
+    оценки и сертификаты. Эту вкладку видят только сотрудники платформы. Время — московское.
+  </p>
+  <ul class="robbo-course-history__links">
+    <li><a href="{{ full_url }}">Вся история с поиском</a></li>
+  </ul>
+  {% if rows %}
+    {% include "robbo_course_history/_rows.html" with show_course=False %}
+    {% if rows|length >= tab_rows %}
+      <p><a href="{{ full_url }}">Показаны последние {{ tab_rows }}. Вся история →</a></p>
+    {% endif %}
+  {% else %}
+    <p>Пока в истории ничего нет: она ведётся с момента установки этой функции.</p>
+  {% endif %}
+</div>
