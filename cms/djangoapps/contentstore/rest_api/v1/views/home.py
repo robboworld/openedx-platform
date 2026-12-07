@@ -1,4 +1,5 @@
 """ API Views for course home """
+# Modifications Copyright (C) 2026 Robbo. See NOTICE at repository root.
 
 import edx_api_doc_tools as apidocs
 from django.conf import settings
@@ -8,6 +9,7 @@ from rest_framework.views import APIView
 from organizations import api as org_api
 from openedx.core.lib.api.view_utils import view_auth_classes
 
+from ....robbo_new_course_modules import new_course_modules
 from ....utils import get_home_context, get_course_context, get_library_context
 from ..serializers import StudioHomeSerializer, CourseHomeTabSerializer, LibraryTabSerializer
 
@@ -66,6 +68,7 @@ class HomePageView(APIView):
             "library_authoring_mfe_url": "//localhost:3001/course/course-v1:edX+P315+2T2023",
             "request_course_creator_url": "/request_course_creator",
             "rerun_creator_status": true,
+            "robbo_new_course_modules": [{"type": "scorm", "display_name": "SCORM-пакет"}],
             "show_new_library_button": true,
             "show_new_library_v2_button": true,
             "split_studio_home": false,
@@ -93,6 +96,8 @@ class HomePageView(APIView):
             'tech_support_email': settings.TECH_SUPPORT_EMAIL,
             'platform_name': settings.PLATFORM_NAME,
             'user_is_active': request.user.is_active,
+            # Robbo: extra components the «New course» form offers to tick (robbo_new_course_modules.py).
+            'robbo_new_course_modules': new_course_modules(request.user),
         })
         serializer = StudioHomeSerializer(home_context)
         return Response(serializer.data)
