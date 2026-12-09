@@ -67,8 +67,9 @@ def send_discussion_email_notification(sender, user, post,
     send_message(post, current_site)
 
 
-@receiver(signals.comment_flagged)
-@receiver(signals.thread_flagged)
+# Robbo: not connected to comment_flagged / thread_flagged. Moderators learn about a report from the
+# `content_reported` notification below (bell, settings, email right away or in the digest); with this
+# ACE letter on as well they got two emails per report.
 def send_reported_content_email_notification(sender, user, post, **kwargs):
     """
     Sends email notification for reported content.
