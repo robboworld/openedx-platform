@@ -214,6 +214,14 @@ REGISTRATION_EXTRA_FIELDS['company'] = 'hidden'
 REGISTRATION_EXTRA_FIELDS['date_of_birth'] = 'hidden'
 """
 
+# Instructor dashboard «Участники» → «Регистрация и запись учащихся»: a CSV (email, username, name,
+# country) creates accounts with random passwords, enrolls them and, with «Уведомлять по почте», sends
+# the letter account_creation_and_enrollment (instructor/views/api.py, register_and_enroll_students).
+# These accounts skip the registration form, so its consent checkboxes are not collected.
+_PATCH_ROBBO_AUTOMATED_SIGNUPS = """
+FEATURES["ALLOW_AUTOMATED_SIGNUPS"] = True
+"""
+
 # Robbo default locale for LMS/CMS (see also tutor config LANGUAGE_CODE).
 _PATCH_ROBBO_LMS_LANGUAGE = """
 LANGUAGE_CODE = 'ru'
@@ -867,6 +875,8 @@ hooks.Filters.ENV_PATCHES.add_items(
         ("openedx-lms-production-settings", _PATCH_ROBBO_REGISTRATION_ANTI_SPAM),
         ("openedx-lms-development-settings", _PATCH_ROBBO_REGISTRATION_FIELDS),
         ("openedx-lms-production-settings", _PATCH_ROBBO_REGISTRATION_FIELDS),
+        ("openedx-lms-development-settings", _PATCH_ROBBO_AUTOMATED_SIGNUPS),
+        ("openedx-lms-production-settings", _PATCH_ROBBO_AUTOMATED_SIGNUPS),
         ("openedx-lms-development-settings", _PATCH_ROBBO_DEFAULT_SITE_THEME),
         ("openedx-lms-production-settings", _PATCH_ROBBO_DEFAULT_SITE_THEME),
         ("openedx-cms-development-settings", _PATCH_ROBBO_DEFAULT_SITE_THEME),
