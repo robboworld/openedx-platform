@@ -154,6 +154,14 @@ SUPPORT_SITE_LINK = "https://support.robbo.world/"
 ACTIVATION_EMAIL_SUPPORT_LINK = "https://support.robbo.world/"
 """
 
+# Studio «Запросить права автора курсов»: the request becomes `pending` and Studio mails this
+# address a link to /admin/course_creators/coursecreator/. Upstream default is '' — then
+# send_mail gets no recipients and drops the letter silently, nobody learns of the request.
+# The address is also the «напишите …» contact in the denied/revoked letters to the author.
+_PATCH_ROBBO_STUDIO_REQUEST_EMAIL = """
+FEATURES["STUDIO_REQUEST_EMAIL"] = "{{ ROBBO_STUDIO_REQUEST_EMAIL }}"
+"""
+
 # Keep unconfirmed-email prompts active across LMS/MFE flows.
 _PATCH_ROBBO_EMAIL_CONFIRMATION = """
 MARKETING_EMAILS_OPT_IN = True
@@ -780,6 +788,7 @@ hooks.Filters.CONFIG_DEFAULTS.add_items(
         ("ROBBO_LK_BACKEND_BASE", "http://localhost:8080"),
         ("ROBBO_ORA_GRADING_CSP", "enforce"),
         ("ROBBO_CSP_REPORT_URI", ""),
+        ("ROBBO_STUDIO_REQUEST_EMAIL", "{{ CONTACT_EMAIL }}"),
     ]
 )
 
@@ -826,6 +835,7 @@ hooks.Filters.ENV_PATCHES.add_items(
         ("openedx-lms-production-settings", _PATCH_ROBBO_LK_HANDOFF),
         ("openedx-lms-development-settings", _PATCH_ROBBO_SUPPORT),
         ("openedx-lms-production-settings", _PATCH_ROBBO_SUPPORT),
+        ("openedx-cms-common-settings", _PATCH_ROBBO_STUDIO_REQUEST_EMAIL),
         ("openedx-lms-development-settings", _PATCH_ROBBO_EMAIL_CONFIRMATION),
         ("openedx-lms-production-settings", _PATCH_ROBBO_EMAIL_CONFIRMATION),
         ("openedx-lms-development-settings", _PATCH_ROBBO_REGISTRATION_ANTI_SPAM),

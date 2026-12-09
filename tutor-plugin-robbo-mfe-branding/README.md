@@ -60,3 +60,8 @@ tutor local launch   # или: tutor dev restart mfe
   тогда берёт ядро и `light` из своего dist (`PARAGON_THEME.paragon.themeUrls`
   в `index.html`), вид тот же, что с CDN. Bind-mounted MFE —
   `PARAGON_THEME_URLS: None` (`openedx-lms-*-settings`)
+- **`openedx-cms-common-settings`**: `FEATURES["STUDIO_REQUEST_EMAIL"]` из
+  `ROBBO_STUDIO_REQUEST_EMAIL` (по умолчанию `CONTACT_EMAIL`). На этот адрес Studio
+  присылает заявку «Запросить права автора курсов» со ссылкой на
+  `/admin/course_creators/coursecreator/`; он же указан как контакт в письмах автору
+  об отказе и отзыве прав. Пустой адрес — заявка остаётся в `pending`, письмо не уходит
