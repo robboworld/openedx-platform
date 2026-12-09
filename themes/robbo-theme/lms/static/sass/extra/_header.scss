@@ -702,6 +702,16 @@ header.global-header .mobile-menu .mobile-nav-link .robbo-header-lk-locked {
     }
 }
 
+// Guest header buttons below `md`: same sizes as the guest landing topbar pair
+// (`--robbo-guest-topbar-btn-*` in _guest-landing.scss: tablets 32/18/16, phones 30/14/14).
+$robbo-guest-header-btn-height-narrow: 32px;
+$robbo-guest-header-btn-pad-x-narrow: 18px;
+$robbo-guest-header-btn-radius-narrow: 16px;
+$robbo-guest-header-btn-height-phone: 30px;
+$robbo-guest-header-btn-pad-x-phone: 14px;
+$robbo-guest-header-btn-radius-phone: 14px;
+$robbo-guest-header-btn-gap-narrow: 8px;
+
 @include media-breakpoint-down(md) {
     header.global-header .main-header.robbo-main-header {
         grid-template-columns: 1fr;
@@ -745,6 +755,55 @@ header.global-header .mobile-menu .mobile-nav-link .robbo-header-lk-locked {
             // Studio pill and user menu stay in `#mobile-menu`, as before.
             > :not(.robbo-header-whats-new):not(.robbo-header-notifications) {
                 display: none !important;
+            }
+        }
+    }
+
+    // Guests: «Вход» and «Регистрация» stay in the bar on phones, as on the guest landing
+    // (`.robbo-guest-topbar`); the hamburger would only repeat these two buttons.
+    header.global-header .main-header.robbo-main-header.robbo-main-header--guest {
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: 12px;
+
+        .robbo-main-header__leading {
+            grid-column: auto;
+        }
+
+        .hamburger-menu {
+            display: none !important;
+        }
+
+        .robbo-main-header__trailing {
+            display: flex !important;
+
+            > :not(.btn-holder) {
+                display: none !important;
+            }
+
+            .btn-holder {
+                gap: $robbo-guest-header-btn-gap-narrow;
+            }
+
+            .btn-holder .nav-item.hidden-mobile {
+                display: block;
+            }
+
+            // Phone size of the guest landing pair (`--robbo-guest-topbar-btn-*` there).
+            .sign-in-btn,
+            .register-btn {
+                display: inline-flex;
+                align-items: center;
+                height: $robbo-guest-header-btn-height-narrow;
+                min-height: $robbo-guest-header-btn-height-narrow;
+                padding: 0 $robbo-guest-header-btn-pad-x-narrow;
+                border-radius: $robbo-guest-header-btn-radius-narrow;
+
+                @include media-breakpoint-down(xs) {
+                    height: $robbo-guest-header-btn-height-phone;
+                    min-height: $robbo-guest-header-btn-height-phone;
+                    padding: 0 $robbo-guest-header-btn-pad-x-phone;
+                    border-radius: $robbo-guest-header-btn-radius-phone;
+                }
             }
         }
     }

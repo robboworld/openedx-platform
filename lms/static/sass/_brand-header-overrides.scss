@@ -1,3 +1,4 @@
+// Modifications Copyright (C) 2026 Robbo. See NOTICE at repository root.
 // Fork branding: must load AFTER @import 'lms/theme/extras' in _build-lms-v1.scss.
 // Indigo ships its own partials/lms/theme/_extras.scss first on the Sass include path,
 // so overrides must not live in that partial — use this file instead.
@@ -60,25 +61,38 @@ header.global-header {
   }
 
   .nav-links .secondary {
-    a.sign-in-btn {
+    // Guest pair = guest landing topbar (`.robbo-guest-topbar__btn--solid` / `--outline`):
+    // white pills, «Вход» black, «Регистрация» coal, same size and weight.
+    a.sign-in-btn,
+    a.register-btn {
       background-color: #fff !important;
-      color: $brand-header-green !important;
-      border-color: #fff !important;
+      font-size: 1rem !important;
+      font-weight: 400 !important;
 
-      &:hover {
-        background-color: rgba(255, 255, 255, 0.9) !important;
-        color: #008c34 !important;
+      &:hover,
+      &:focus {
+        background-color: #fff !important;
+        opacity: 0.94;
+      }
+    }
+
+    a.sign-in-btn {
+      color: #000 !important;
+      border: 1px solid transparent !important;
+
+      &:hover,
+      &:focus {
+        color: #000 !important;
       }
     }
 
     a.register-btn {
-      background-color: transparent !important;
-      color: #fff !important;
+      color: #333 !important;
       border: 1px solid #fff !important;
 
-      &:hover {
-        background-color: rgba(255, 255, 255, 0.15) !important;
-        color: #fff !important;
+      &:hover,
+      &:focus {
+        color: #333 !important;
       }
     }
 
