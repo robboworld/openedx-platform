@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n %}{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}{% autoescape off %}Прогресс по курсу «{{ course_title }}» сброшен{% endautoescape %}{% else %}{% load i18n %}
 {% autoescape off %}
 {% blocktrans trimmed %}The course {{ course_title }} has been reset !{% endblocktrans %}
-{% endautoescape %}
+{% endautoescape %}{% endif %}

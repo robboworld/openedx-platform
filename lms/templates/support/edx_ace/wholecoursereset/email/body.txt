@@ -1,8 +1,15 @@
-{% load i18n %}{% autoescape off %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}{% load i18n %}{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}{% autoescape off %}Здравствуйте{% if full_name %}, {{ full_name }}{% endif %}!
+
+Служба поддержки сбросила ваш прогресс по курсу «{{ course_title }}»: ответы и оценки обнулены.
+
+Курс можно пройти заново. Если в курсе есть сертификат, его можно будет получить после успешного прохождения.
+
+Команда {{ platform_name }}
+{% endautoescape %}{% else %}{% load i18n %}{% autoescape off %}
 {% blocktrans %}Hello {{full_name}}, {% endblocktrans %}
 {% blocktrans %}Your progress in course {{course_title}} has been reset on your behalf.{% endblocktrans %}
 {% blocktrans %}You will be able to re-attempt this course and earn a verified certificate upon successful completion.{% endblocktrans %}
 
 {% trans "Best," %}
 {% blocktrans %}The {{ platform_name }} Team {% endblocktrans %}
-{% endautoescape %}
+{% endautoescape %}{% endif %}

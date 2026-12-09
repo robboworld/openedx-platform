@@ -1,4 +1,21 @@
-{% load i18n %}{% autoescape off %}{% blocktrans %}Dear student,{% endblocktrans %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}{% load i18n %}{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}{% autoescape off %}Команда курса «{{ course_name }}» приглашает вас учиться на платформе {{ platform_name }}.
+
+{% if is_shib_course %}{% if auto_enroll %}Чтобы открыть курс, войдите на платформу: {{ course_url }}
+
+{% elif course_about_url is not None %}Чтобы начать, откройте страницу курса и запишитесь на него: {{ course_about_url }}
+
+{% endif %}{% else %}Сначала зарегистрируйтесь: {{ registration_url }}
+В форме регистрации укажите адрес {{ email_address }} — приглашение привязано к нему.
+
+{% if auto_enroll %}Когда вы подтвердите почту, курс сразу появится в разделе «Мои курсы».
+
+{% elif course_about_url is not None %}Когда вы подтвердите почту, запишитесь на курс на его странице: {{ course_about_url }}
+
+{% else %}Когда вы подтвердите почту, запишитесь на курс «{{ course_name }}».
+
+{% endif %}{% endif %}----
+Письмо отправлено автоматически с платформы {{ platform_name }} на адрес {{ email_address }}. Если вы не ждали этого письма, ничего делать не нужно.
+{% endautoescape %}{% else %}{% load i18n %}{% autoescape off %}{% blocktrans %}Dear student,{% endblocktrans %}
 
 {% blocktrans %}You have been invited to join {{ course_name }} at {{ site_name }} by a member of the course staff.{% endblocktrans %}
 {% if is_shib_course %}{% if auto_enroll %}{% blocktrans %}To access this course visit {{ course_url }} and login.{% endblocktrans %}
@@ -11,4 +28,4 @@
 {% else %}{% blocktrans %}You can then enroll in {{ course_name }}.{% endblocktrans %}
 {% endif %}
 {% endif %}----
-{% blocktrans %}This email was automatically sent from {{ site_name }} to {{ email_address }}{% endblocktrans %}{% endautoescape %}
+{% blocktrans %}This email was automatically sent from {{ site_name }} to {{ email_address }}{% endblocktrans %}{% endautoescape %}{% endif %}

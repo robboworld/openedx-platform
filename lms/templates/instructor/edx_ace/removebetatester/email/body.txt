@@ -1,8 +1,14 @@
-{% load i18n %}{% autoescape off %}{% blocktrans %}Dear {{ full_name }}{% endblocktrans %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}{% load i18n %}{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}{% autoescape off %}Здравствуйте{% if full_name %}, {{ full_name }}{% endif %}!
+
+Команда курса убрала вас из бета-тестеров курса «{{ course_name }}» на платформе {{ platform_name }}. Если вы записаны на курс, он останется в разделе «Мои курсы». На другие курсы это не влияет.
+
+----
+Письмо отправлено автоматически с платформы {{ platform_name }} на адрес {{ email_address }}.
+{% endautoescape %}{% else %}{% load i18n %}{% autoescape off %}{% blocktrans %}Dear {{ full_name }}{% endblocktrans %}
 
 {% blocktrans %}You have been removed as a beta tester for {{ course_name }} at {{ site_name }} by a member of the course staff. This course will remain on your dashboard, but you will no longer be part of the beta testing group.{% endblocktrans %}
 
 {% blocktrans %}Your other courses have not been affected.{% endblocktrans %}
 
 ----
-{% blocktrans %}This email was automatically sent from {{ site_name }} to {{ email_address }}{% endblocktrans %}{% endautoescape %}
+{% blocktrans %}This email was automatically sent from {{ site_name }} to {{ email_address }}{% endblocktrans %}{% endautoescape %}{% endif %}

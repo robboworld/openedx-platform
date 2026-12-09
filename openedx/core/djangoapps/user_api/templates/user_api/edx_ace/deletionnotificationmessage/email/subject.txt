@@ -1,5 +1,5 @@
-{% autoescape off %}
+{% load i18n %}{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}{% autoescape off %}Учётная запись {{ platform_name }} будет удалена{% endautoescape %}{% else %}{% autoescape off %}
 {% load i18n %}
 
 {% blocktrans %}Your Account Has Been Queued For Deletion{% endblocktrans %}
-{% endautoescape %}
+{% endautoescape %}{% endif %}

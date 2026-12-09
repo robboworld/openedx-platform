@@ -1,4 +1,16 @@
-{% load i18n %}{% autoescape off %}{% blocktrans %}Dear {{ full_name }}{% endblocktrans %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}{% load i18n %}{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}{% autoescape off %}Здравствуйте{% if full_name %}, {{ full_name }}{% endif %}!
+
+Команда курса «{{ course_name }}» пригласила вас в бета-тестеры этого курса на платформе {{ platform_name }}.
+
+{% if auto_enroll %}Вы уже записаны на курс: {{ course_url }}
+
+{% elif course_about_url is not None %}Чтобы начать, запишитесь на курс на его странице: {{ course_about_url }}
+
+{% else %}Чтобы начать, запишитесь на курс на платформе {{ platform_name }}: {{ course_url }}
+
+{% endif %}----
+Письмо отправлено автоматически с платформы {{ platform_name }} на адрес {{ email_address }}.
+{% endautoescape %}{% else %}{% load i18n %}{% autoescape off %}{% blocktrans %}Dear {{ full_name }}{% endblocktrans %}
 
 {% blocktrans %}You have been invited to be a beta tester for {{ course_name }} at {{ site_name }} by a member of the course staff.{% endblocktrans %}
 {% if auto_enroll %}
@@ -9,4 +21,4 @@
 {% blocktrans %}Visit {{ site_name }} to enroll in this course and begin the beta test.{% endblocktrans %}
 {% endif %}
 ----
-{% blocktrans %}This email was automatically sent from {{ site_name }} to {{ email_address }}{% endblocktrans %}{% endautoescape %}
+{% blocktrans %}This email was automatically sent from {{ site_name }} to {{ email_address }}{% endblocktrans %}{% endautoescape %}{% endif %}

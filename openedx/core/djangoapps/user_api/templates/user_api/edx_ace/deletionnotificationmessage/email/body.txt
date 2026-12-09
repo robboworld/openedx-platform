@@ -1,4 +1,13 @@
-{% load i18n %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}{% load i18n %}{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}{% autoescape off %}Здравствуйте{% if full_name %}, {{ full_name }}{% endif %}!
+
+Мы получили запрос на удаление вашей учётной записи на платформе {{ platform_name }}. Войти в неё больше нельзя.
+
+Удаление данных, в том числе из списков рассылки, может занять несколько недель.
+
+Если запрос отправили не вы, срочно напишите на info@robbo.ru.
+
+Команда {{ platform_name }}
+{% endautoescape %}{% else %}{% with contact_email="info@robbo.world" %}{% load i18n %}
 
 {% blocktrans trimmed %}
 Hello {{full_name}},
@@ -19,4 +28,4 @@ This is an informational email only. If you did not initiate this request, pleas
 {% blocktrans trimmed %}
 Best,
 {{platform_name}}
-{% endblocktrans %}
+{% endblocktrans %}{% endwith %}{% endif %}

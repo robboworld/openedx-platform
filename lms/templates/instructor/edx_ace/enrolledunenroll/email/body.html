@@ -3,6 +3,19 @@
 {% load i18n %}
 {% load static %}
 {% block content %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}
+{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}
+<table width="100%" align="left" border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse: collapse;">
+    <tr>
+        <td>
+            <h1>Запись на курс отменена</h1>
+            <p>Здравствуйте{% if full_name %}, {{ full_name }}{% endif %}!</p>
+            <p>Команда курса отменила вашу запись на курс «{{ course_name }}» на платформе {{ platform_name }}. Курс пропадёт из раздела «Мои курсы». На другие курсы это не влияет.</p>
+            <p style="color: rgba(0,0,0,.55); font-size: 13px;">Письмо отправлено автоматически с платформы {{ platform_name }} на адрес {{ email_address }}.</p>
+        </td>
+    </tr>
+</table>
+{% else %}
 <table width="100%" align="left" border="0" cellpadding="0" cellspacing="0" role="presentation">
     <tr>
         <td>
@@ -39,4 +52,5 @@
         </td>
     </tr>
 </table>
+{% endif %}
 {% endblock %}

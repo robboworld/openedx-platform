@@ -1,6 +1,10 @@
-{% load i18n %}{% autoescape off %}{% blocktrans %}Dear Student,{% endblocktrans %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}{% load i18n %}{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}{% autoescape off %}Команда курса отменила приглашение на курс «{{ course_name }}» на платформе {{ platform_name }}. Письмо с приглашением, которое вы получили раньше, больше не действует.
+
+----
+Письмо отправлено автоматически с платформы {{ platform_name }} на адрес {{ email_address }}.
+{% endautoescape %}{% else %}{% load i18n %}{% autoescape off %}{% blocktrans %}Dear Student,{% endblocktrans %}
 
 {% blocktrans %}You have been unenrolled from the course {{ course_name }} by a member of the course staff. Please disregard the invitation previously sent.{% endblocktrans %}
 
 ----
-{% blocktrans %}This email was automatically sent from {{ site_name }} to {{ email_address }}{% endblocktrans %}{% endautoescape %}
+{% blocktrans %}This email was automatically sent from {{ site_name }} to {{ email_address }}{% endblocktrans %}{% endautoescape %}{% endif %}

@@ -3,6 +3,20 @@
 {% load i18n %}
 {% load static %}
 {% block content %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}
+{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}
+<table width="100%" align="left" border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse: collapse;">
+    <tr>
+        <td>
+            <h1>Прогресс по курсу сброшен</h1>
+            <p>Здравствуйте{% if full_name %}, {{ full_name }}{% endif %}!</p>
+            <p>Служба поддержки сбросила ваш прогресс по курсу «{{ course_title }}»: ответы и оценки обнулены.</p>
+            <p>Курс можно пройти заново. Если в курсе есть сертификат, его можно будет получить после успешного прохождения.</p>
+            <p>Команда {{ platform_name }}</p>
+        </td>
+    </tr>
+</table>
+{% else %}
 <table width="100%" align="left" border="0" cellpadding="0" cellspacing="0" role="presentation">
   <tr>
     <td>
@@ -38,4 +52,5 @@
     </td>
   </tr>
 </table>
+{% endif %}
 {% endblock %}

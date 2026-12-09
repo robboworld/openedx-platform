@@ -3,6 +3,21 @@
 {% load i18n %}
 {% load static %}
 {% block content %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}
+{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}
+<table width="100%" align="left" border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse: collapse;">
+    <tr>
+        <td>
+            <h1>Добро пожаловать на курс «{{ course_name }}»</h1>
+            <p>Для вас создана учётная запись на платформе {{ platform_name }}, и вас записали на этот курс. Данные для входа:</p>
+            <p>Email: {{ email_address }}<br />Пароль: {{ password }}</p>
+            <p>После первого входа смените пароль в настройках учётной записи.</p>
+            {% include "ace_common/edx_ace/common/return_to_course_cta.html" with course_cta_text="Перейти к курсу" course_cta_url=course_url %}
+            <p style="color: rgba(0,0,0,.55); font-size: 13px;">Письмо отправлено автоматически с платформы {{ platform_name }} на адрес {{ email_address }}.</p>
+        </td>
+    </tr>
+</table>
+{% else %}
 <table width="100%" align="left" border="0" cellpadding="0" cellspacing="0" role="presentation">
     <tr>
         <td>
@@ -60,4 +75,5 @@
         </td>
     </tr>
 </table>
+{% endif %}
 {% endblock %}

@@ -189,10 +189,22 @@
       <tr>
         <!-- COPYRIGHT -->
         <td>
+          {# Robbo: contact address for people — info@robbo.ru in Russian letters, info@robbo.world in the rest. #}
+          {% if LANGUAGE_CODE|slice:":2" == "ru" %}
           &copy; {% now "Y" %} {{ platform_name }}, {% filter force_escape %}Все права защищены{% endfilter %}.<br/>
           <br/>
-          {% filter force_escape %}Наш почтовый адрес:{% endfilter %}<br/>
+          Почта для связи: <a href="mailto:info@robbo.ru" style="color: #005686;">info@robbo.ru</a><br/>
+          <br/>
+          {% filter force_escape %}Адрес сайта:{% endfilter %}<br/>
           {{ contact_mailing_address }}
+          {% else %}
+          &copy; {% now "Y" %} {{ platform_name }}, {% trans "All rights reserved" as tmsg %}{{ tmsg | force_escape }}.<br/>
+          <br/>
+          {% trans "Contact us:" as tmsg %}{{ tmsg | force_escape }} <a href="mailto:info@robbo.world" style="color: #005686;">info@robbo.world</a><br/>
+          <br/>
+          {% trans "Website:" as tmsg %}{{ tmsg | force_escape }}<br/>
+          {{ contact_mailing_address }}
+          {% endif %}
         </td>
       </tr>
       {% if unsubscribe_url %}

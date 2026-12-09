@@ -3,6 +3,29 @@
 {% load i18n %}
 {% load static %}
 {% block content %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}
+{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}
+<table width="100%" align="left" border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse: collapse;">
+    <tr>
+        <td>
+            <h1>Бета-тестирование курса</h1>
+            <p>Здравствуйте{% if full_name %}, {{ full_name }}{% endif %}!</p>
+            <p>Команда курса «{{ course_name }}» пригласила вас в бета-тестеры этого курса на платформе {{ platform_name }}.</p>
+            {% if auto_enroll %}
+            <p>Вы уже записаны на курс, материалы открываются по кнопке:</p>
+            {% include "ace_common/edx_ace/common/return_to_course_cta.html" with course_cta_text="Перейти к курсу" course_cta_url=course_url %}
+            {% elif course_about_url is not None %}
+            <p>Чтобы начать, запишитесь на курс на его странице:</p>
+            {% include "ace_common/edx_ace/common/return_to_course_cta.html" with course_cta_text="Страница курса" course_cta_url=course_about_url %}
+            {% else %}
+            <p>Чтобы начать, запишитесь на курс на платформе {{ platform_name }}:</p>
+            {% include "ace_common/edx_ace/common/return_to_course_cta.html" with course_cta_text="Перейти на платформу" course_cta_url=course_url %}
+            {% endif %}
+            <p style="color: rgba(0,0,0,.55); font-size: 13px;">Письмо отправлено автоматически с платформы {{ platform_name }} на адрес {{ email_address }}.</p>
+        </td>
+    </tr>
+</table>
+{% else %}
 <table width="100%" align="left" border="0" cellpadding="0" cellspacing="0" role="presentation">
     <tr>
         <td>
@@ -67,4 +90,5 @@
         </td>
     </tr>
 </table>
+{% endif %}
 {% endblock %}

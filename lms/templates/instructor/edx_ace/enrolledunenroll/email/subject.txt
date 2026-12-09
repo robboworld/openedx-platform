@@ -1,4 +1,4 @@
-{% load i18n %}
+{% load i18n %}{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}{% autoescape off %}Запись на курс «{{ course_name }}» отменена{% endautoescape %}{% else %}{% load i18n %}
 {% autoescape off %}
 {% blocktrans %}You have been unenrolled from {{ course_name }}{% endblocktrans %}
-{% endautoescape %}
+{% endautoescape %}{% endif %}

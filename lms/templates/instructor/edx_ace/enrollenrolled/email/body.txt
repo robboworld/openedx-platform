@@ -1,4 +1,12 @@
-{% load i18n %}{% autoescape off %}{% blocktrans %}Dear {{ full_name }}{% endblocktrans %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}{% load i18n %}{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}{% autoescape off %}Здравствуйте{% if full_name %}, {{ full_name }}{% endif %}!
+
+Команда курса записала вас на курс «{{ course_name }}» на платформе {{ platform_name }}. Он уже есть в разделе «Мои курсы».
+
+Перейти к курсу: {{ course_url }}
+
+----
+Письмо отправлено автоматически с платформы {{ platform_name }} на адрес {{ email_address }}.
+{% endautoescape %}{% else %}{% load i18n %}{% autoescape off %}{% blocktrans %}Dear {{ full_name }}{% endblocktrans %}
 
 {% blocktrans %}You have been enrolled in {{ course_name }} at {{ site_name }} by a member of the course staff. This course will now appear on your {{ site_name }} dashboard.{% endblocktrans %}
 
@@ -6,4 +14,4 @@
 
 ----
 {% blocktrans %}This email was automatically sent from {{ site_name }} to {{ full_name }}{% endblocktrans %}
-{% endautoescape %}
+{% endautoescape %}{% endif %}

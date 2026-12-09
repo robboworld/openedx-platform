@@ -3,6 +3,38 @@
 {% load i18n %}
 {% load static %}
 {% block content %}
+{# Robbo: own Russian text for ru; other languages keep the stock text after else. #}
+{% get_current_language as robbo_lang %}{% if robbo_lang|slice:":2" == "ru" %}
+<table width="100%" align="left" border="0" cellpadding="0" cellspacing="0" role="presentation" style="border-collapse: collapse;">
+    <tr>
+        <td>
+            <h1>Приглашение на курс</h1>
+            <p>Команда курса «{{ course_name }}» приглашает вас учиться на платформе {{ platform_name }}.</p>
+        {% if is_shib_course %}
+            {% if auto_enroll %}
+            <p>Чтобы открыть курс, войдите на платформу:</p>
+            {% include "ace_common/edx_ace/common/return_to_course_cta.html" with course_cta_text="Открыть курс" course_cta_url=course_url %}
+            {% elif course_about_url is not None %}
+            <p>Чтобы начать, откройте страницу курса и запишитесь на него:</p>
+            {% include "ace_common/edx_ace/common/return_to_course_cta.html" with course_cta_text="Страница курса" course_cta_url=course_about_url %}
+            {% endif %}
+        {% else %}
+            <p>Сначала зарегистрируйтесь. В форме регистрации укажите адрес {{ email_address }} — приглашение привязано к нему.</p>
+            {% include "ace_common/edx_ace/common/return_to_course_cta.html" with course_cta_text="Зарегистрироваться" course_cta_url=registration_url %}
+            {% if auto_enroll %}
+            <p>Когда вы подтвердите почту, курс сразу появится в разделе «Мои курсы».</p>
+            {% elif course_about_url is not None %}
+            <p>Когда вы подтвердите почту, запишитесь на курс на его странице:</p>
+            {% include "ace_common/edx_ace/common/return_to_course_cta.html" with course_cta_text="Страница курса" course_cta_url=course_about_url %}
+            {% else %}
+            <p>Когда вы подтвердите почту, запишитесь на курс «{{ course_name }}».</p>
+            {% endif %}
+        {% endif %}
+            <p style="color: rgba(0,0,0,.55); font-size: 13px;">Письмо отправлено автоматически с платформы {{ platform_name }} на адрес {{ email_address }}. Если вы не ждали этого письма, ничего делать не нужно.</p>
+        </td>
+    </tr>
+</table>
+{% else %}
 <table width="100%" align="left" border="0" cellpadding="0" cellspacing="0" role="presentation">
     <tr>
         <td>
@@ -81,4 +113,5 @@
         </td>
     </tr>
 </table>
+{% endif %}
 {% endblock %}
