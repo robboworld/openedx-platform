@@ -8095,3 +8095,17 @@ msgstr "Высота карточки в пикселях"
 msgctxt "correspondence table"
 msgid "A whole number from {min} to {max}. Cards and table cells get this size on the course page."
 msgstr "Целое число от {min} до {max}. Такого размера будут карточки и клетки таблицы на странице курса."
+
+#. Instructor dashboard «О курсе» → «Информация о записи на курс»: track names as in Studio
+#. «Тип курса» → «Платный контент» (docs/paid-content.md), not the upstream «Honor code».
+msgctxt "instructor dashboard enrollment track"
+msgid "Verified"
+msgstr "Полный доступ"
+
+msgctxt "instructor dashboard enrollment track"
+msgid "Honor"
+msgstr "Бесплатный путь"
+
+msgctxt "instructor dashboard enrollment track"
+msgid "Audit"
+msgstr "Бесплатный, без сертификата"
