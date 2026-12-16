@@ -14,7 +14,7 @@ TEXTS = {
         'tab': 'Вопрос куратору',
         'title': 'Вопрос куратору',
         'intro': 'Здесь можно спросить куратора курса о заданиях и материалах. Ответ придёт сюда, '
-                 'а уведомление — в колокольчик и на почту.',
+                 'а уведомление о нём — в колокольчик.',
         'empty': 'Вы ещё ничего не спрашивали. Напишите вопрос ниже.',
         'you': 'Вы',
         'curator': 'Куратор',
@@ -56,8 +56,8 @@ TEXTS = {
         'disabled_curator': 'Вопрос куратору в этом курсе выключен: новые вопросы не приходят.',
         # instructor dashboard
         'section': 'Вопросы учеников',
-        'section_intro': 'Вопросы учеников кураторам курса. Новые вопросы приходят кураторам в колокольчик '
-                         'и на почту. Время — московское.',
+        'section_intro': 'Вопросы учеников кураторам курса. О новых вопросах кураторы узнают в колокольчике; '
+                         'письма можно включить в настройках уведомлений. Время — московское.',
         'filter_state': 'Показать',
         'state_waiting': 'Ждут ответа',
         'state_open': 'Открытые',
@@ -90,7 +90,7 @@ TEXTS = {
         'tab': 'Ask a curator',
         'title': 'Ask a curator',
         'intro': 'Ask the curator of the course about assignments and materials. The answer comes here, '
-                 'and a notification to the bell and to your email.',
+                 'with a notification in the bell.',
         'empty': 'You have not asked anything yet. Write your question below.',
         'you': 'You',
         'curator': 'Curator',
@@ -130,8 +130,8 @@ TEXTS = {
         'switched_off': '«Ask a curator» is off.',
         'disabled_curator': '«Ask a curator» is off in this course: new questions do not come.',
         'section': 'Learner questions',
-        'section_intro': 'Questions of learners to the curators of the course. New questions come to the '
-                         'curators in the bell and by email. Moscow time.',
+        'section_intro': 'Questions of learners to the curators of the course. Curators learn about new questions '
+                         'in the bell; letters can be turned on in the notification settings. Moscow time.',
         'filter_state': 'Show',
         'state_waiting': 'Waiting for an answer',
         'state_open': 'Open',

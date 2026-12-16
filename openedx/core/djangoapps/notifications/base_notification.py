@@ -408,14 +408,14 @@ COURSE_NOTIFICATION_TYPES = {
         'filters': [],
     },
     # Robbo: a curator answered the learner's question (lms/djangoapps/robbo_curator_chat); once until the
-    # learner opens the conversation, so the letter goes right away.
+    # learner opens the conversation. On the site only by default; turned-on email goes right away.
     'curator_answer': {
         'notification_app': 'learning',
         'name': 'curator_answer',
         'is_core': False,
         'info': '',
         'web': True,
-        'email': True,
+        'email': False,
         'push': False,
         'email_cadence': EmailCadence.IMMEDIATELY,
         'non_editable': [],
@@ -481,14 +481,15 @@ COURSE_NOTIFICATION_TYPES = {
         'visible_to': [CourseStaffRole.ROLE, CourseInstructorRole.ROLE, CourseLimitedStaffRole.ROLE],
     },
     # Robbo: a learner asked the curators (lms/djangoapps/robbo_curator_chat); once per question waiting
-    # for an answer. Goes to the curators only, not to the followers of the learner.
+    # for an answer. Goes to the curators only, not to the followers of the learner. On the site only by
+    # default; a curator who turns email on gets the letter right away.
     'curator_question': {
         'notification_app': 'learner_progress',
         'name': 'curator_question',
         'is_core': False,
         'info': '',
         'web': True,
-        'email': True,
+        'email': False,
         'push': False,
         'email_cadence': EmailCadence.IMMEDIATELY,
         'non_editable': [],
