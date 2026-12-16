@@ -7943,8 +7943,12 @@ msgid "Could not open this file. Choose a 3D model in STL format."
 msgstr "Не получилось открыть файл. Выберите 3D-модель в формате STL."
 
 msgctxt "stl viewer"
-msgid "3D model. Drag to turn it, scroll to zoom."
-msgstr "3D-модель. Потяните, чтобы повернуть, прокрутите, чтобы приблизить."
+msgid "The file is larger than {max} MB. Choose a smaller model."
+msgstr "Файл больше {max} МБ. Выберите модель поменьше."
+
+msgctxt "stl viewer"
+msgid "3D model on the print bed. Drag to turn it, scroll to zoom, drag with the right button or two fingers to move it."
+msgstr "3D-модель на столе принтера. Потяните, чтобы повернуть, прокрутите, чтобы приблизить, потяните правой кнопкой или двумя пальцами, чтобы сдвинуть."
 
 msgctxt "stl viewer"
 msgid "Settings"
@@ -7981,6 +7985,86 @@ msgstr "Металл"
 msgctxt "stl viewer"
 msgid "Wireframe"
 msgstr "Каркас"
+
+msgctxt "stl viewer"
+msgid "Print bed"
+msgstr "Стол принтера"
+
+msgctxt "stl viewer"
+msgid "Grid"
+msgstr "Сетка"
+
+msgctxt "stl viewer"
+msgid "Turn by 90°"
+msgstr "Повернуть на 90°"
+
+msgctxt "stl viewer"
+msgid "Turn by 90° around the X axis"
+msgstr "Повернуть на 90° вокруг оси X"
+
+msgctxt "stl viewer"
+msgid "Turn by 90° around the Y axis"
+msgstr "Повернуть на 90° вокруг оси Y"
+
+msgctxt "stl viewer"
+msgid "Turn by 90° around the Z axis"
+msgstr "Повернуть на 90° вокруг оси Z"
+
+msgctxt "stl viewer"
+msgid "View"
+msgstr "Вид"
+
+msgctxt "stl viewer"
+msgid "At an angle"
+msgstr "Под углом"
+
+msgctxt "stl viewer"
+msgid "Top"
+msgstr "Сверху"
+
+msgctxt "stl viewer"
+msgid "Front"
+msgstr "Спереди"
+
+msgctxt "stl viewer"
+msgid "Side"
+msgstr "Сбоку"
+
+msgctxt "stl viewer"
+msgid "Save picture"
+msgstr "Сохранить картинку"
+
+msgctxt "stl viewer"
+msgid "Size: {x} × {y} × {z} mm"
+msgstr "Размер: {x} × {y} × {z} мм"
+
+msgctxt "stl viewer"
+msgid "volume {v} cm³"
+msgstr "объём {v} см³"
+
+msgctxt "stl viewer"
+msgid "Fits the print bed {x} × {y} × {z} mm."
+msgstr "Помещается на стол принтера {x} × {y} × {z} мм."
+
+msgctxt "stl viewer"
+msgid "Larger than the print bed {x} × {y} × {z} mm: the printer cannot print it like this."
+msgstr "Больше стола принтера {x} × {y} × {z} мм: в таком виде принтер её не напечатает."
+
+# STL viewer XBlock: размер принтера в редакторе курсов (без контекста — так их переводит форма StudioEditableXBlockMixin).
+msgid "Print bed width, mm"
+msgstr "Ширина стола принтера, мм"
+
+msgid "Print bed depth, mm"
+msgstr "Глубина стола принтера, мм"
+
+msgid "Print height, mm"
+msgstr "Высота печати, мм"
+
+msgid "Size of the printer the learners print on. The viewer draws its bed and tells whether the model fits."
+msgstr "Размер принтера, на котором печатают учащиеся. Блок рисует его стол и подсказывает, помещается ли модель."
+
+msgid "Printer size must be from {min} to {max} mm."
+msgstr "Размер принтера — от {min} до {max} мм."
 
 # Robbo paint XBlock (robbo_paint, robboworld/robbo-paint): component name and Studio form
 msgid "Drawing"
