@@ -180,6 +180,55 @@ $robbo-stack-badge-lift: 0.05 * $robbo-cms-header-wordmark;
   }
 
   // «LMS» pill (platform staff): the way back from Studio, as the «Студия» pill in LMS headers.
+  .robbo-header-lms-link {
+    position: relative;
+  }
+
+  // On a course page the pill opens the course in LMS; this badge on its corner — the LMS main page.
+  // `a.` + parent: wins over `.nav-account a { color: #fff !important }` above.
+  .robbo-header-lms-link a.robbo-header-platform-home {
+    $size: 24px;
+
+    position: absolute;
+    top: -($size * 0.35);
+    right: -($size * 0.35);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: $size;
+    height: $size;
+    padding: 0;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 0 2px $robbo-cms-header-green;
+    color: $robbo-cms-header-green !important;
+    text-decoration: none;
+    transition: transform 150ms ease;
+
+    // Larger hit area than the badge itself.
+    &::before {
+      content: "";
+      position: absolute;
+      inset: -7px;
+      border-radius: 50%;
+    }
+
+    svg {
+      display: block;
+    }
+
+    &:hover,
+    &:focus-visible {
+      transform: scale(1.15);
+    }
+
+    &:focus-visible {
+      outline: 2px solid #fff;
+      outline-offset: 2px;
+    }
+  }
+
+  // «LMS» pill (platform staff): the way back from Studio, as the «Студия» pill in LMS headers.
   .robbo-header-lms-link__btn {
     display: inline-flex;
     align-items: center;

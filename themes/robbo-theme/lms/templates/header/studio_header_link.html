@@ -5,16 +5,22 @@ from lms.djangoapps.courseware.robbo_catalog import (
     get_robbo_studio_root_url,
     user_can_see_robbo_studio_header_link,
 )
+from lms.djangoapps.courseware.robbo_platform_switch import studio_url_for_lms_path
 %>
 <%
   robbo_studio_url = get_robbo_studio_root_url()
   show_robbo_studio_link = (
       user_can_see_robbo_studio_header_link(user) and bool(robbo_studio_url)
   )
+  ## On a course page: the same section of the course in Studio; the badge keeps Studio's main page.
+  robbo_studio_course_url = studio_url_for_lms_path(
+      request.path, request.META.get('QUERY_STRING', ''), robbo_studio_url,
+  ) if show_robbo_studio_link else None
 %>
 % if show_robbo_studio_link:
 <style>
 header.global-header .nav-links .secondary .robbo-header-studio-link {
+  position: relative;
   display: inline-block;
   /* Right only: Open edX `.secondary .nav-item` adds 10px on the left, doubling the gap after «Что нового». */
   margin: 0 10px 0 0;
@@ -44,12 +50,51 @@ header.global-header .nav-links .secondary .robbo-header-studio-link .robbo-head
   color: #fff !important;
   text-decoration: none !important;
 }
+/* Badge on the pill's corner (course pages): Studio's main page. As robbo-layout/index.scss in the MFEs. */
+header.global-header .nav-links .secondary .robbo-header-studio-link .robbo-header-platform-home {
+  --robbo-header-platform-home-size: 24px;
+  position: absolute;
+  top: calc(var(--robbo-header-platform-home-size) * -0.35);
+  right: calc(var(--robbo-header-platform-home-size) * -0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--robbo-header-platform-home-size);
+  height: var(--robbo-header-platform-home-size);
+  padding: 0;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px #00b140; /* $robbo-header-green */
+  color: #00b140 !important;
+  text-decoration: none !important;
+  transition: transform 150ms ease;
+}
+header.global-header .nav-links .secondary .robbo-header-studio-link .robbo-header-platform-home::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+header.global-header .nav-links .secondary .robbo-header-studio-link .robbo-header-platform-home svg {
+  display: block;
+}
+header.global-header .nav-links .secondary .robbo-header-studio-link .robbo-header-platform-home:hover,
+header.global-header .nav-links .secondary .robbo-header-studio-link .robbo-header-platform-home:focus-visible {
+  transform: scale(1.15);
+}
+header.global-header .nav-links .secondary .robbo-header-studio-link .robbo-header-platform-home:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
 </style>
   <div class="nav-item hidden-mobile robbo-header-studio-link">
     <a
       class="robbo-header-studio-link__btn"
-      href="${robbo_studio_url}"
-      aria-label="Перейти в Studio"
+      href="${robbo_studio_course_url or robbo_studio_url}"
+      aria-label="${'Открыть этот курс в Студии' if robbo_studio_course_url else 'Перейти в Студию'}"
     >Студия</a>
+    % if robbo_studio_course_url:
+    <a class="robbo-header-platform-home" href="${robbo_studio_url}" aria-label="Главная Студии" title="Главная Студии"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 7.5 8 2l6 5.5M4 6v8h3v-4h2v4h3V6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
+    % endif
   </div>
 % endif
