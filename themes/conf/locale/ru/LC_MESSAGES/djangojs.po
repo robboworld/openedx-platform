@@ -3602,6 +3602,10 @@ msgid "Feedback"
 msgstr "Комментарий"
 
 msgctxt "poll xblock"
+msgid "Delete"
+msgstr "Удалить"
+
+msgctxt "poll xblock"
 msgid "move poll up"
 msgstr "переместить вверх"
 

@@ -8737,6 +8737,10 @@ msgstr "Добавить ответ"
 msgid "Add Question"
 msgstr "Добавить вопрос"
 
+# «Feedback» нет в русском каталоге Atlas образа: заголовок текста после ответа в опросе и подпись поля в его редакторе.
+msgid "Feedback"
+msgstr "Комментарий"
+
 msgid "\n                You have used %(submissions_count_s)s out of %(max_submissions_s)s submissions.\n            "
 msgstr "\n                Использовано попыток: %(submissions_count_s)s из %(max_submissions_s)s.\n            "
 
@@ -8846,7 +8850,7 @@ msgid "Loading..."
 msgstr "Загрузка…"
 
 msgid "Staff Debug"
-msgstr "Отладка для команды курса"
+msgstr "Отладочная информация"
 
 msgid "Enter Grade"
 msgstr "Поставить оценку"
@@ -8865,6 +8869,15 @@ msgstr "Ваш балл: <%= graded.score %> из <%= max_score %>"
 
 msgid "Grade for {{student_name}}"
 msgstr "Оценка: {{student_name}}"
+
+msgid "is_released"
+msgstr "выпущен"
+
+msgid "location"
+msgstr "адрес блока"
+
+msgid "category"
+msgstr "тип блока"
 
 msgid "Staff Graded Points"
 msgstr "Баллы от преподавателя"
