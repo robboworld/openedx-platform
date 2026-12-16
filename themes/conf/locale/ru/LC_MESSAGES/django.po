@@ -7328,6 +7328,24 @@ msgstr "Студия"
 msgid "Go to LMS"
 msgstr "Перейти в LMS"
 
+#. Robbo: LMS «Студия» pill on a course page — opens the same course section in Studio
+#: themes/robbo-theme/lms/templates/header/studio_header_link.html
+msgid "Open this course in Studio"
+msgstr "Открыть этот курс в Студии"
+
+#. Robbo: small home badge on the «Студия» pill (course pages) — Studio's main page
+#: themes/robbo-theme/lms/templates/header/studio_header_link.html
+msgid "Studio home"
+msgstr "Главная Студии"
+
+#: themes/robbo-theme/cms/templates/widgets/header.html
+msgid "Open this course in LMS"
+msgstr "Открыть этот курс в LMS"
+
+#: themes/robbo-theme/cms/templates/widgets/header.html
+msgid "LMS home"
+msgstr "Главная LMS"
+
 #. Plain "LMS" is translated for the Studio footer; the header button keeps the short name
 #: themes/robbo-theme/cms/templates/widgets/header.html
 msgctxt "header button"

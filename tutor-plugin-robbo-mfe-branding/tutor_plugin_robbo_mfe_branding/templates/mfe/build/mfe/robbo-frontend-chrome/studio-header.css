@@ -328,6 +328,55 @@
   margin: 0 0 0 8px;
 }
 
+/*
+ * On a course page the pill opens the course in LMS; the badge on its corner — the LMS main page
+ * (as `.robbo-header-platform-home` in the LMS headers, robbo-layout/index.scss).
+ */
+.studio-header .robbo-header-lms-link {
+  --robbo-header-platform-home-size: 24px;
+  position: relative;
+  display: inline-flex;
+}
+
+.studio-header a.robbo-header-platform-home {
+  position: absolute;
+  top: calc(var(--robbo-header-platform-home-size) * -0.35);
+  right: calc(var(--robbo-header-platform-home-size) * -0.35);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--robbo-header-platform-home-size);
+  height: var(--robbo-header-platform-home-size);
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px #00af41;
+  color: #00af41 !important;
+  text-decoration: none;
+  transition: transform 150ms ease;
+}
+
+/* Larger hit area than the badge itself. */
+.studio-header a.robbo-header-platform-home::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+
+.studio-header a.robbo-header-platform-home svg {
+  display: block;
+}
+
+.studio-header a.robbo-header-platform-home:hover,
+.studio-header a.robbo-header-platform-home:focus-visible {
+  transform: scale(1.15);
+}
+
+.studio-header a.robbo-header-platform-home:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
 /* As the LMS «Студия» pill and the user pill above. */
 .studio-header a.robbo-header-lms-link__btn {
   display: inline-flex;
@@ -445,7 +494,7 @@
   }
 
   /* As RobboHeader on phones: no room for the pill, «Что нового» stays. */
-  .studio-header a.robbo-header-lms-link__btn {
+  .studio-header .robbo-header-lms-link {
     display: none;
   }
 }

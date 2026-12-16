@@ -13,6 +13,7 @@
   from openedx.core.djangoapps.lang_pref.api import header_language_selector_is_enabled, released_languages
   from openedx.core.lib.robbo_stack import ROBBO_STACK_PROFILE, robbo_stack_letter, user_can_see_robbo_stack_badge
   from lms.djangoapps.courseware.robbo_catalog import user_can_see_robbo_lms_header_link
+  from lms.djangoapps.courseware.robbo_platform_switch import lms_url_for_studio_path
   from lms.djangoapps.robbo_changelog.labels import current_lang as robbo_whats_new_lang
   from lms.djangoapps.robbo_changelog.header import initial_json as robbo_whats_new_initial
   from lms.djangoapps.robbo_notifications.header import initial_json as robbo_notifications_initial
@@ -387,8 +388,13 @@
               data-initial="${robbo_notifications_initial(user)}" hidden></li>
           % endif
           % if user_can_see_robbo_lms_header_link(user):
+          ## On a course page: the same section of the course in LMS; the badge keeps the LMS main page.
+          <% robbo_lms_course_url = lms_url_for_studio_path(request.path, request.META.get('QUERY_STRING', ''), settings.LMS_ROOT_URL) %>
           <li class="nav-item robbo-header-lms-link">
-            <a class="robbo-header-lms-link__btn" href="${settings.LMS_ROOT_URL}" aria-label="${_("Go to LMS")}">${pgettext("header button", "LMS")}</a>
+            <a class="robbo-header-lms-link__btn" href="${robbo_lms_course_url or settings.LMS_ROOT_URL}" aria-label="${_("Open this course in LMS") if robbo_lms_course_url else _("Go to LMS")}">${pgettext("header button", "LMS")}</a>
+            % if robbo_lms_course_url:
+            <a class="robbo-header-platform-home" href="${settings.LMS_ROOT_URL}" aria-label="${_("LMS home")}" title="${_("LMS home")}"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false"><path d="M2 7.5 8 2l6 5.5M4 6v8h3v-4h2v4h3V6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></a>
+            % endif
           </li>
           % endif
           <li class="nav-item nav-account-user">
