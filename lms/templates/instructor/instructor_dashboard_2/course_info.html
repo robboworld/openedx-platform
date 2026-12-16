@@ -11,7 +11,7 @@ from openedx.core.djangolib.markup import HTML, Text
 ## Robbo: why a learner without a role in the course gets «Курс ещё не начался», an empty course or an error
 ## (lms/djangoapps/instructor/robbo_learner_access.py)
 %if section_data.get('robbo_learner_access'):
-<%include file="_robbo-certificate-checks.html" args="checks=section_data['robbo_learner_access'], texts=section_data['robbo_learner_access_texts'], id_prefix='robbo-learner-access'" />
+<%include file="_robbo-certificate-checks.html" args="checks=section_data['robbo_learner_access'], texts=section_data['robbo_learner_access_texts'], id_prefix='robbo-learner-access', collapse_key='robbo-learner-access-collapsed:' + str(section_data['course_id'])" />
 %endif
 
 %if settings.FEATURES.get('DISPLAY_ANALYTICS_ENROLLMENTS') or section_data.get('enrollment_message'):
