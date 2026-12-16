@@ -215,6 +215,7 @@ def get_component_templates(courselike, library=False):  # lint-amnesty, pylint:
     """
 
     from ..helpers import xblock_type_display_name
+    from ..robbo_component_help import component_description
 
     def create_template_dict(name, category, support_level, boilerplate_name=None, tab="common", hinted=False):
         """
@@ -470,13 +471,16 @@ def get_component_templates(courselike, library=False):  # lint-amnesty, pylint:
                 # boilerplates not supported for advanced components
                 try:
                     component_display_name = xblock_type_display_name(category, default_display_name=category)
-                    advanced_component_templates['templates'].append(
-                        create_template_dict(
-                            component_display_name,
-                            category,
-                            advanced_component_types[category]
-                        )
+                    template = create_template_dict(
+                        component_display_name,
+                        category,
+                        advanced_component_types[category]
                     )
+                    # Robbo: what the component does, shown under its name in «Advanced» (robbo_component_help.py).
+                    description = component_description(category)
+                    if description:
+                        template['description'] = description
+                    advanced_component_templates['templates'].append(template)
                     categories.add(category)
                 except PluginMissingError:
                     # dhm: I got this once but it can happen any time the
