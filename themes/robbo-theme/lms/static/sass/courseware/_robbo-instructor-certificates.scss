@@ -312,6 +312,153 @@ body.view-instructordash .instructor-dashboard-content-2 .instructor-nav li butt
   color: $robbo-brand-coal;
 }
 
+// ---- foldable card (collapse_key in _robbo-certificate-checks.html): one line with the state left ----
+// The toggle is pinned to the same top-right spot in both states (it must not jump when clicked);
+// the header keeps room for it on the right.
+$robbo-cert-toggle-height: 2.75rem;
+$robbo-cert-toggle-inset: .75rem;
+$robbo-cert-toggle-room: 11rem; // widest label «Подробнее» + chevron + gap to the content
+
+.robbo-cert-checks.is-collapsible {
+  position: relative;
+
+  .robbo-cert-checks__header { padding-right: $robbo-cert-toggle-room; }
+}
+
+// «Выполнено N из M» on the toggle's line (not in the middle of a header whose height depends on the text):
+// its centre goes to the toggle centre. Heights are fixed here so the offset is exact.
+$robbo-cert-progress-label-height: 1.25rem;
+$robbo-cert-progress-bar-gap: .375rem;
+$robbo-cert-progress-bar-height: .5rem;
+$robbo-cert-header-padding: 1.5rem;
+
+@media (min-width: 576px) {
+  .robbo-cert-checks.is-collapsible .robbo-cert-checks__progress {
+    align-self: flex-start;
+    margin-top: calc(
+      #{$robbo-cert-toggle-inset} + #{$robbo-cert-toggle-height} / 2 - #{$robbo-cert-header-padding}
+      - (#{$robbo-cert-progress-label-height} + #{$robbo-cert-progress-bar-gap} + #{$robbo-cert-progress-bar-height}) / 2
+    );
+
+    .robbo-cert-checks__progress-label {
+      display: block;
+      line-height: $robbo-cert-progress-label-height;
+    }
+  }
+}
+
+.robbo-cert-checks__count {
+  display: none;
+  align-items: center;
+  padding: .25rem .75rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  font-size: .875rem;
+  font-weight: 700;
+  line-height: 1.3;
+  white-space: nowrap;
+  color: var(--robbo-cert-state);
+}
+
+.robbo-cert-checks__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  position: absolute;
+  top: calc(4px + #{$robbo-cert-toggle-inset}); // below the 4px state stripe of the header
+  right: 1.25rem;
+  min-height: $robbo-cert-toggle-height;
+  margin: 0;
+  padding: 0 1rem;
+  border: 1px solid $robbo-cert-border;
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: none;
+  text-shadow: none;
+  font-size: .875rem;
+  font-weight: 600;
+  color: $robbo-brand-coal;
+  cursor: pointer;
+}
+
+// After a mouse click the button keeps focus: it must look released, not pressed. The stock LMS
+// `button:focus:not(:disabled)` / `:active` (beige border, inset shadow) outweighs a single class,
+// hence the card class in front. The focus ring is for the keyboard only (:focus-visible).
+.robbo-cert-checks .robbo-cert-checks__toggle {
+  &:focus,
+  &:active {
+    border-color: $robbo-cert-border;
+    background: #fff;
+    box-shadow: none;
+    color: $robbo-brand-coal;
+  }
+
+  &:hover {
+    border-color: $robbo-cert-muted;
+    background: $robbo-cert-surface;
+  }
+
+  &:focus-visible {
+    outline: 3px solid rgba($robbo-brand-green, .45);
+    outline-offset: 2px;
+  }
+}
+
+.robbo-cert-checks__toggle-text {
+  display: inline-grid;
+  justify-items: center;
+}
+
+.robbo-cert-checks__toggle-label {
+  grid-area: 1 / 1;
+
+  &.is-closed { visibility: hidden; }
+}
+
+.robbo-cert-checks__chevron {
+  width: .5rem;
+  height: .5rem;
+  margin-top: .25rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-135deg); // points up: «свернуть»
+}
+
+.robbo-cert-checks.is-collapsed {
+  .robbo-cert-checks__header {
+    gap: .75rem 1rem;
+    min-height: $robbo-cert-toggle-height; // content box: the insets come from the padding
+    padding: $robbo-cert-toggle-inset $robbo-cert-toggle-room $robbo-cert-toggle-inset 1.25rem;
+    border-bottom: 0;
+  }
+
+  .robbo-cert-checks__badge {
+    width: 2rem;
+    height: 2rem;
+
+    svg {
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+  }
+
+  .robbo-cert-checks__heading { flex-basis: 12rem; }
+  .robbo-cert-checks__title { font-size: 1.0625rem; }
+
+  .robbo-cert-checks__summary,
+  .robbo-cert-checks__progress,
+  .robbo-cert-checks__grid { display: none; }
+
+  .robbo-cert-checks__count { display: inline-flex; }
+  .robbo-cert-checks__toggle-label.is-open { visibility: hidden; }
+  .robbo-cert-checks__toggle-label.is-closed { visibility: visible; }
+
+  .robbo-cert-checks__chevron {
+    margin-top: -.25rem;
+    transform: rotate(45deg); // points down: «подробнее»
+  }
+}
+
 .robbo-cert-checks__grid {
   display: grid;
   // min() escaped: libsass 3.3 would evaluate it as the Sass function
@@ -416,6 +563,12 @@ body.view-instructordash .instructor-dashboard-content-2 .instructor-nav li butt
 
   .robbo-cert-checks__progress {
     flex-basis: 100%;
+  }
+
+  // Open foldable card: the badge row holds the toggle, the text below takes the full width
+  .robbo-cert-checks.is-collapsible:not(.is-collapsed) {
+    .robbo-cert-checks__header { padding-right: 1.125rem; }
+    .robbo-cert-checks__heading { flex-basis: 100%; }
   }
 
   // Chip under the title: side by side squeezes the title into a narrow column

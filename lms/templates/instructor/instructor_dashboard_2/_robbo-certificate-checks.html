@@ -7,7 +7,9 @@
 ## compact=True: plain list for the «tab unavailable» notice.
 ## texts / id_prefix: the same card for other checks (lms/djangoapps/instructor/robbo_learner_access.py, TEXTS);
 ## every dashboard tab is on one page, so ids must differ.
-<%page args="checks, compact=False, texts=None, id_prefix='robbo-cert'" expression_filter="h"/>
+## collapse_key: the card can be folded to one line (badge, title, «Нужно исправить: N») and stays folded
+## for this browser under that localStorage key (e.g. per course).
+<%page args="checks, compact=False, texts=None, id_prefix='robbo-cert', collapse_key=None" expression_filter="h"/>
 <%! from openedx.core.djangolib.js_utils import js_escaped_string %>
 <%namespace name="icons" file="_robbo-certificate-icons.html"/>
 <%
@@ -63,7 +65,8 @@ state = 'fail' if failing else ('warn' if warnings else 'ok')
     % endfor
 </ul>
 % else:
-<section class="robbo-cert-checks is-${state}" aria-labelledby="${id_prefix}-readiness-title">
+<section class="robbo-cert-checks is-${state}${' is-collapsible' if collapse_key else ''}" id="${id_prefix}-card"
+         aria-labelledby="${id_prefix}-readiness-title">
     <header class="robbo-cert-checks__header">
         <span class="robbo-cert-checks__badge">${icons.status(state)}</span>
         <div class="robbo-cert-checks__heading">
@@ -94,11 +97,55 @@ state = 'fail' if failing else ('warn' if warnings else 'ok')
             <progress max="${len(required)}" value="${done}" aria-labelledby="${id_prefix}-progress-label"></progress>
         </div>
         % endif
+        % if collapse_key:
+        ## Shown only while folded: what is left of the card
+        <span class="robbo-cert-checks__count">
+            % if failing:
+            Нужно исправить: ${failing}
+            % elif warnings:
+            Стоит проверить: ${warnings}
+            % else:
+            Всё в порядке
+            % endif
+        </span>
+        <button type="button" class="robbo-cert-checks__toggle" aria-expanded="true" aria-controls="${id_prefix}-grid">
+            ## Both labels share one grid cell: the button is as wide as the longer one in both states
+            <span class="robbo-cert-checks__toggle-text">
+                <span class="robbo-cert-checks__toggle-label is-open">Свернуть</span>
+                <span class="robbo-cert-checks__toggle-label is-closed">Подробнее</span>
+            </span>
+            <span class="robbo-cert-checks__chevron" aria-hidden="true"></span>
+        </button>
+        % endif
     </header>
-    <ul class="robbo-cert-checks__grid">
+    <ul class="robbo-cert-checks__grid" id="${id_prefix}-grid">
         % for check in checks:
         ${check_item(check)}
         % endfor
     </ul>
 </section>
+% if collapse_key:
+## Inline right after the card: the folded state is applied before the first paint
+<script>
+(function () {
+    var card = document.getElementById('${id_prefix | n, js_escaped_string}-card');
+    var toggle = card.querySelector('.robbo-cert-checks__toggle');
+    var key = '${collapse_key | n, js_escaped_string}';
+    function setCollapsed(collapsed) {
+        card.classList.toggle('is-collapsed', collapsed);
+        toggle.setAttribute('aria-expanded', String(!collapsed));
+    }
+    var collapsed = false;
+    try { collapsed = window.localStorage.getItem(key) === '1'; } catch (e) { /* storage blocked: stay open */ }
+    setCollapsed(collapsed);
+    toggle.addEventListener('click', function () {
+        var next = !card.classList.contains('is-collapsed');
+        setCollapsed(next);
+        try {
+            if (next) { window.localStorage.setItem(key, '1'); } else { window.localStorage.removeItem(key); }
+        } catch (e) { /* storage blocked: only this page view */ }
+    });
+}());
+</script>
+% endif
 % endif
