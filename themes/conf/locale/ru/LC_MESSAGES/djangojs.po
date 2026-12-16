@@ -3573,3 +3573,120 @@ msgstr "пройдено"
 
 msgid "failed"
 msgstr "не пройдено"
+
+# Компоненты из «Дополнительно»: JS «Задания с загрузкой файла» (edx-sga) и «Баллов от преподавателя» (staff-graded-xblock)
+# — без контекста, они берут строки из общего каталога страницы. Опрос и Анкета (xblock-poll) — контекст «poll xblock»:
+# свой каталог блока заполняет cms/djangoapps/contentstore/robbo_xblock_i18n.py.
+msgctxt "poll xblock"
+msgid "Results"
+msgstr "Результаты"
+
+msgctxt "poll xblock"
+msgid "Results gathered from {total} respondent."
+msgid_plural "Results gathered from {total} respondents."
+msgstr[0] "Ответил {total} человек."
+msgstr[1] "Ответили {total} человека."
+msgstr[2] "Ответили {total} человек."
+msgstr[3] "Ответили {total} человека."
+
+msgctxt "poll xblock"
+msgid "Feedback"
+msgstr "Комментарий"
+
+msgctxt "poll xblock"
+msgid "move poll up"
+msgstr "переместить вверх"
+
+msgctxt "poll xblock"
+msgid "move poll down"
+msgstr "переместить вниз"
+
+msgctxt "poll xblock"
+msgid "Answer"
+msgstr "Ответ"
+
+msgctxt "poll xblock"
+msgid "Question"
+msgstr "Вопрос"
+
+msgctxt "poll xblock"
+msgid "Image URL"
+msgstr "Адрес картинки"
+
+msgctxt "poll xblock"
+msgid "Image alternative text"
+msgstr "Альтернативный текст картинки"
+
+msgctxt "poll xblock"
+msgid "You can make limited use of Markdown in answer texts, preferably only bold and italics."
+msgstr "В тексте ответа можно использовать Markdown, но лучше только жирный шрифт и курсив."
+
+msgctxt "poll xblock"
+msgid "This must have an image URL or text, and can have both.  If you add an image, you must also provide an alternative text that describes the image in a way that would allow someone to answer the poll if the image did not load."
+msgstr "Нужен адрес картинки или текст, можно и то и другое. Если добавляете картинку, добавьте и альтернативный текст: по нему можно ответить на опрос, даже если картинка не загрузилась."
+
+msgid "Started preparing student submissions zip file. This may take a while."
+msgstr "Собираем архив с работами учащихся. Это может занять время."
+
+msgid "Submission failed. Please contact your course instructor."
+msgstr "Не удалось отправить работу. Напишите преподавателю курса."
+
+msgid "Uploading..."
+msgstr "Загрузка…"
+
+msgid "The file you are trying to upload is too large."
+msgstr "Файл слишком большой."
+
+msgid "There was an error uploading your file."
+msgstr "Не удалось загрузить файл."
+
+msgid "Uploading... %(percent)s %"
+msgstr "Загрузка… %(percent)s %"
+
+msgid "yes"
+msgstr "да"
+
+msgid "Grade must be a number."
+msgstr "Оценка должна быть числом."
+
+msgid "Grade must be an integer."
+msgstr "Оценка должна быть целым числом."
+
+msgid "Grade must be positive."
+msgstr "Оценка не может быть отрицательной."
+
+msgid "Maximum score is %(max_score)s"
+msgstr "Наибольший балл — %(max_score)s"
+
+msgid "No grade to remove."
+msgstr "Оценки нет — убирать нечего."
+
+msgid "The download file was not created. Please try again or contact %(support_email)s"
+msgstr "Архив не создан. Попробуйте ещё раз или напишите на %(support_email)s"
+
+msgid "Student submission file ready for download"
+msgstr "Архив с работами готов к скачиванию"
+
+msgid "{error_count} error. Please try again. "
+msgid_plural "{error_count} errors. Please try again. "
+msgstr[0] "{error_count} ошибка. Попробуйте ещё раз. "
+msgstr[1] "{error_count} ошибки. Попробуйте ещё раз. "
+msgstr[2] "{error_count} ошибок. Попробуйте ещё раз. "
+msgstr[3] "{error_count} ошибки. Попробуйте ещё раз. "
+
+msgid "Processed {row_count} row. "
+msgid_plural "Processed {row_count} rows. "
+msgstr[0] "Обработана {row_count} строка. "
+msgstr[1] "Обработаны {row_count} строки. "
+msgstr[2] "Обработано {row_count} строк. "
+msgstr[3] "Обработано {row_count} строки. "
+
+msgid "Updated scores for {row_count} learner."
+msgid_plural "Updated scores for {row_count} learners."
+msgstr[0] "Баллы обновлены у {row_count} учащегося."
+msgstr[1] "Баллы обновлены у {row_count} учащихся."
+msgstr[2] "Баллы обновлены у {row_count} учащихся."
+msgstr[3] "Баллы обновлены у {row_count} учащегося."
+
+msgid "Files must be less than 4MB. Please split the file into smaller chunks and upload again."
+msgstr "Файл должен быть меньше 4 МБ. Разделите его на части и загрузите по очереди."

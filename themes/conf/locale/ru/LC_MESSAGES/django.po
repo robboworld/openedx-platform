@@ -8193,3 +8193,434 @@ msgstr "Бесплатный путь"
 msgctxt "instructor dashboard enrollment track"
 msgid "Audit"
 msgstr "Бесплатный, без сертификата"
+
+# Компоненты из «Дополнительно» в редакторе курсов: Опрос и Анкета (xblock-poll), «Задание с загрузкой файла» (edx-sga),
+# «Баллы от преподавателя» (staff-graded-xblock) и названия блоков в меню. Без контекста: блоки переводят строки
+# через сервис i18n XBlock, который берёт их из каталога платформы и темы.
+msgid "Whether or not to display results to the user."
+msgstr "Показывать ли учащемуся результаты."
+
+msgid "The maximum number of times a user may send a submission."
+msgstr "Сколько раз учащийся может отправить ответ."
+
+msgid "Number of times the user has sent a submission."
+msgstr "Сколько раз учащийся уже отправил ответ."
+
+msgid "Text to display after the user votes."
+msgstr "Текст, который учащийся увидит после ответа."
+
+msgid "'{field}' is not present, or not a JSON array."
+msgstr "Поле «{field}» не заполнено или не является списком JSON."
+
+msgid "{noun} {item} not a javascript object!"
+msgstr "{noun} {item} — не объект JavaScript."
+
+msgid "{noun} {item} contains no key."
+msgstr "{noun} {item}: нет ключа."
+
+msgid "{noun} has no text or img. Please make sure all {noun_lower}s have one or the other, or both."
+msgstr "{noun} без текста и картинки. У каждого варианта должен быть текст, картинка или и то, и другое."
+
+msgid "{noun} was added with no label. All {noun_lower}s must have labels. Please check the form. Check the form and explicitly delete {noun_lower}s if not needed."
+msgstr "{noun} без подписи. У всех вариантов должны быть подписи: проверьте форму и удалите лишние."
+
+msgid "All images must have an alternative text describing the image in a way that would allow someone to answer the poll if the image did not load."
+msgstr "У каждой картинки должен быть альтернативный текст: по нему можно ответить на опрос, даже если картинка не загрузилась."
+
+msgid "You must include at least one {noun_lower}."
+msgstr "Добавьте хотя бы один {noun_lower}."
+
+msgid "Maximum Submissions missing or not an integer."
+msgstr "Не указано наибольшее число попыток, или это не целое число."
+
+msgid "Private results may not be False when Maximum Submissions is not 1."
+msgstr "Если попыток больше одной, результаты нужно скрыть (включите «Скрытые результаты»)."
+
+msgid "Poll"
+msgstr "Опрос"
+
+msgid "What is your favorite color?"
+msgstr "Какой ваш любимый цвет?"
+
+msgid "Red"
+msgstr "Красный"
+
+msgid "Blue"
+msgstr "Синий"
+
+msgid "Green"
+msgstr "Зелёный"
+
+msgid "The answer options on this poll."
+msgstr "Варианты ответа в этом опросе."
+
+msgid "Total tally of answers from students."
+msgstr "Сколько раз выбран каждый вариант."
+
+msgid "The student's answer"
+msgstr "Ответ учащегося"
+
+msgid "You have already voted in this poll."
+msgstr "Вы уже ответили на этот опрос."
+
+msgid "Answer not included with request."
+msgstr "В запросе нет ответа."
+
+msgid "No key \"{choice}\" in answers table."
+msgstr "Варианта «{choice}» нет среди ответов."
+
+msgid "You have already voted as many times as you are allowed."
+msgstr "Вы уже использовали все попытки."
+
+msgid "You must specify a question."
+msgstr "Введите вопрос."
+
+msgid "Submissions count"
+msgstr "Число отправок"
+
+msgid "Survey"
+msgstr "Анкета"
+
+msgid "Maybe"
+msgstr "Возможно"
+
+msgid "Answer choices for this Survey"
+msgstr "Варианты ответа в этой анкете"
+
+msgid "Are you enjoying the course?"
+msgstr "Вам нравится курс?"
+
+msgid "Would you recommend this course to your friends?"
+msgstr "Посоветуете этот курс друзьям?"
+
+msgid "Do you think you will learn a lot?"
+msgstr "Как вы думаете, вы многому научитесь?"
+
+msgid "Questions for this Survey"
+msgstr "Вопросы анкеты"
+
+msgid "The user's answers"
+msgstr "Ответы учащегося"
+
+msgid "Not all questions were included, or unknown questions were included. Try refreshing and trying again."
+msgstr "Ответы пришли не на все вопросы или на неизвестные вопросы. Обновите страницу и попробуйте ещё раз."
+
+msgid "Found unknown answer '{answer_key}' for question key '{question_key}'"
+msgstr "Неизвестный ответ «{answer_key}» на вопрос «{question_key}»"
+
+msgid "Thank you."
+msgstr "Спасибо!"
+
+msgid "\n        You have used %(submissions_count_s)s out of %(max_submissions_s)s submissions.\n      "
+msgstr "\n        Использовано попыток: %(submissions_count_s)s из %(max_submissions_s)s.\n      "
+
+msgid "View results"
+msgstr "Посмотреть результаты"
+
+msgid "Export results to CSV"
+msgstr "Выгрузить результаты в CSV"
+
+msgid "Student data and results CSV available for download in the LMS."
+msgstr "Файл CSV с ответами учащихся можно скачать на странице курса."
+
+msgid "Question/Prompt"
+msgstr "Вопрос"
+
+msgid "\n                    %(link_start)sMarkdown Syntax%(link_end)s is supported.\n                "
+msgstr "\n                    Можно использовать %(link_start)sразметку Markdown%(link_end)s.\n                "
+
+msgid "Enter the prompt for the user."
+msgstr "Введите вопрос для учащихся."
+
+msgid "\n                %(link_start)sMarkdown Syntax%(link_end)s is supported.\n            "
+msgstr "\n                Можно использовать %(link_start)sразметку Markdown%(link_end)s.\n            "
+
+msgid "\n                    This text will be displayed for the user as some extra feedback after they have\n                    submitted their response to the poll.\n                "
+msgstr "\n                    Этот текст учащийся увидит после того, как ответит на опрос.\n                "
+
+msgid "Private Results"
+msgstr "Скрытые результаты"
+
+msgid "If this is set to True, don't display results of the poll to the user."
+msgstr "Если включено, учащийся не видит результатов опроса."
+
+msgid "Maximum Submissions"
+msgstr "Наибольшее число попыток"
+
+msgid "\n                    Maximum number of times a user may submit a poll. %(bold_start)sSetting this to a value other than 1 will imply that\n                    'Private Results' should be true.%(bold_end)s Setting it to 0 will allow infinite resubmissions.\n                "
+msgstr "\n                    Сколько раз учащийся может ответить на опрос. %(bold_start)sЕсли попыток больше одной, результаты нужно скрыть («Скрытые результаты»).%(bold_end)s 0 — без ограничений.\n                "
+
+msgid "Notes:"
+msgstr "Обратите внимание:"
+
+msgid "\n                    If you change an answer's text, all students who voted for that choice will have their votes updated to\n                    the new text. You'll want to avoid changing an answer from something like 'True' to 'False', accordingly.\n                    If you delete an answer, any votes for that answer will also be deleted. Students whose choices are deleted\n                    may vote again, but will not lose course progress.\n                "
+msgstr "\n                    Если изменить текст варианта ответа, у всех, кто его выбрал, ответ тоже изменится. Поэтому не меняйте смысл варианта, например «Верно» на «Неверно». Если удалить вариант, ответы за него тоже удалятся: учащиеся, выбравшие его, смогут ответить снова, а прогресс по курсу у них сохранится.\n                "
+
+msgid "\n                        Questions must be similarly cared for. If a question's text is changed, any votes for that question will remain.\n                        If a question is deleted, any student who previously took the survey will be permitted to retake it, but will not\n                        lose course progress.\n                    "
+msgstr "\n                        С вопросами так же. Если изменить текст вопроса, ответы на него сохранятся. Если удалить вопрос, все, кто уже заполнил анкету, смогут заполнить её снова, а прогресс по курсу у них сохранится.\n                    "
+
+msgid "Add Answer"
+msgstr "Добавить ответ"
+
+msgid "Add Question"
+msgstr "Добавить вопрос"
+
+msgid "\n                You have used %(submissions_count_s)s out of %(max_submissions_s)s submissions.\n            "
+msgstr "\n                Использовано попыток: %(submissions_count_s)s из %(max_submissions_s)s.\n            "
+
+msgid "Staff Graded Assignment"
+msgstr "Задание с загрузкой файла"
+
+msgid "This name appears in the horizontal navigation at the top of the page."
+msgstr "Это название показывается в навигации вверху страницы."
+
+msgid "Defines the number of points each problem is worth. If the value is not set, the problem is worth the sum of the option point values."
+msgstr "Сколько баллов стоит задание. Если не задано, задание стоит сумму баллов за варианты."
+
+msgid "Maximum score"
+msgstr "Наибольший балл"
+
+msgid "Maximum grade score given to assignment by staff."
+msgstr "Наибольший балл, который преподаватель может поставить за задание."
+
+msgid "Score assigned by non-instructor staff"
+msgstr "Балл, поставленный не главным преподавателем"
+
+msgid "Score will need to be approved by instructor before being published."
+msgstr "Перед публикацией балл должен подтвердить главный преподаватель."
+
+msgid "Instructor comment"
+msgstr "Комментарий преподавателя"
+
+msgid "Feedback given to student by instructor."
+msgstr "Комментарий преподавателя для учащегося."
+
+msgid "Annotated SHA1"
+msgstr "SHA1 файла с пометками"
+
+msgid "sha1 of the annotated file uploaded by the instructor for this assignment."
+msgstr "SHA1 файла с пометками, который преподаватель загрузил к заданию."
+
+msgid "Annotated file name"
+msgstr "Имя файла с пометками"
+
+msgid "The name of the annotated file uploaded for this assignment."
+msgstr "Имя файла с пометками, загруженного к заданию."
+
+msgid "Mime type of annotated file"
+msgstr "Тип файла с пометками"
+
+msgid "The mimetype of the annotated file uploaded for this assignment."
+msgstr "Тип файла с пометками, загруженного к заданию."
+
+msgid "Timestamp"
+msgstr "Время"
+
+msgid "When the annotated file was uploaded"
+msgstr "Когда загружен файл с пометками"
+
+msgid "Solution to the problem to show to the user"
+msgstr "Решение, которое увидит учащийся"
+
+msgid "Solution"
+msgstr "Решение"
+
+msgid "Upload a different file"
+msgstr "Загрузить другой файл"
+
+msgid "Upload your assignment"
+msgstr "Загрузить работу"
+
+msgid "File uploaded"
+msgstr "Файл загружен"
+
+msgid "Annotated file from instructor"
+msgstr "Файл с пометками преподавателя"
+
+msgid "This assignment has not yet been graded."
+msgstr "Работа ещё не проверена."
+
+msgid "Filename"
+msgstr "Имя файла"
+
+msgid "Grade"
+msgstr "Оценка"
+
+msgid "Instructor's comments"
+msgstr "Комментарии преподавателя"
+
+msgid "Annotated"
+msgstr "С пометками"
+
+msgid "Awaiting instructor approval"
+msgstr "Ждёт подтверждения главного преподавателя"
+
+msgid "Approve grade"
+msgstr "Подтвердить оценку"
+
+msgid "Enter grade"
+msgstr "Поставить оценку"
+
+msgid "Upload annotated file"
+msgstr "Загрузить файл с пометками"
+
+msgid "Grade Submissions"
+msgstr "Проверить работы"
+
+msgid "Download All Submissions"
+msgstr "Скачать все работы"
+
+msgid "Loading..."
+msgstr "Загрузка…"
+
+msgid "Staff Debug"
+msgstr "Отладка для команды курса"
+
+msgid "Enter Grade"
+msgstr "Поставить оценку"
+
+msgid "Grade:"
+msgstr "Оценка:"
+
+msgid "Comment:"
+msgstr "Комментарий:"
+
+msgid "Remove grade"
+msgstr "Убрать оценку"
+
+msgid "Your score is <%= graded.score %> / <%= max_score %>"
+msgstr "Ваш балл: <%= graded.score %> из <%= max_score %>"
+
+msgid "Grade for {{student_name}}"
+msgstr "Оценка: {{student_name}}"
+
+msgid "Staff Graded Points"
+msgstr "Баллы от преподавателя"
+
+msgid "The instructions to the learner. Markdown format"
+msgstr "Указания для учащегося (можно использовать Markdown)"
+
+msgid "Your results will be graded offline"
+msgstr "Работу проверят вне курса, баллы появятся позже"
+
+msgid "Enter the number of points possible for this component.  The default value is 1.0.  "
+msgstr "Сколько баллов можно получить за этот компонент. По умолчанию 1,0.  "
+
+msgid "{score} / {total} points"
+msgstr "{score} из {total} баллов"
+
+msgid "{total} points possible"
+msgstr "Можно получить баллов: {total}"
+
+msgid "missing file"
+msgstr "файл не выбран"
+
+msgid "Step 1:"
+msgstr "Шаг 1:"
+
+msgid "Export scores."
+msgstr "Выгрузите баллы."
+
+msgid "Download a grading CSV and use this as a template to assign scores for this problem."
+msgstr "Скачайте файл CSV для оценивания и впишите в него баллы за это задание."
+
+msgid "Choose a track and/or cohort:"
+msgstr "Выберите режим обучения и (или) группу:"
+
+msgid "Enrollment Track"
+msgstr "Режим обучения"
+
+msgid "(All Tracks)"
+msgstr "(Все режимы)"
+
+msgid "(All Cohorts)"
+msgstr "(Все группы)"
+
+msgid "export scores"
+msgstr "выгрузить баллы"
+
+msgid "Step 2:"
+msgstr "Шаг 2:"
+
+msgid "(On your own machine) Fill out grades."
+msgstr "(На своём компьютере) Впишите баллы."
+
+msgid "Open the CSV in a spreadsheet editor and assign scores to learners via “New Points” field. Leave scores that you don’t want to change blank."
+msgstr "Откройте CSV в редакторе таблиц и впишите баллы учащимся в столбец «New Points». Клетки, которые не нужно менять, оставьте пустыми."
+
+msgid "Step 3:"
+msgstr "Шаг 3:"
+
+msgid "Import scores."
+msgstr "Загрузите баллы."
+
+msgid "Upload the filled out CSV. Learners will immediately see their grades after import completes."
+msgstr "Загрузите заполненный CSV. Учащиеся увидят баллы сразу после загрузки."
+
+msgid "Note: Supports file sizes up to 4MB."
+msgstr "Размер файла — до 4 МБ."
+
+msgid "LTI Consumer"
+msgstr "Внешний инструмент (LTI)"
+
+msgid "Google Document"
+msgstr "Документ Google"
+
+msgid "Google Calendar"
+msgstr "Календарь Google"
+
+msgid "Word cloud"
+msgstr "Облако слов"
+
+msgid "Completion"
+msgstr "Отметка «Выполнено»"
+
+# Описания компонентов в «Добавить компонент» → «Дополнительно» в редакторе курсов
+# (cms/djangoapps/contentstore/robbo_component_help.py), без контекста.
+msgid "The learner opens their own 3D model (STL) and looks at it on the print bed: size, volume, whether it fits the printer."
+msgstr "Учащийся открывает свою 3D-модель (STL) и рассматривает её на столе принтера: размер, объём, помещается ли на принтер."
+
+msgid "The learner draws right on the page; the drawing is saved."
+msgstr "Учащийся рисует прямо на странице, рисунок сохраняется."
+
+msgid "The learner places cards into the cells of a table; the right cell lights up at once."
+msgstr "Учащийся раскладывает карточки по клеткам таблицы, верная клетка сразу подсвечивается."
+
+msgid "An interactive lesson made in another program and exported as a SCORM package."
+msgstr "Интерактивный урок, сделанный в другой программе и выгруженный как пакет SCORM."
+
+msgid "A video from Kinescope."
+msgstr "Видео с Kinescope."
+
+msgid "One question with answer options; learners see how the others answered."
+msgstr "Один вопрос с вариантами ответа, учащиеся видят, как ответили остальные."
+
+msgid "Several questions with the same answer options, as a table."
+msgstr "Несколько вопросов с одинаковыми вариантами ответа в виде таблицы."
+
+msgid "The learner uploads a file with their work; the course team checks it and gives a grade and a comment."
+msgstr "Учащийся загружает файл с работой, преподаватель проверяет её и ставит оценку с комментарием."
+
+msgid "Points for work checked outside the course: the course team fills in a table of points and uploads it."
+msgstr "Баллы за работу, которую проверяют вне курса: преподаватель заполняет таблицу баллов и загружает её."
+
+msgid "A button the learner presses to mark that they have finished with this page."
+msgstr "Кнопка, которой учащийся отмечает, что закончил с этой страницей."
+
+msgid "Shows a Google document, spreadsheet, presentation or form on the page."
+msgstr "Показывает на странице документ, таблицу, презентацию или форму Google."
+
+msgid "Shows a Google calendar on the page."
+msgstr "Показывает на странице календарь Google."
+
+msgid "Opens a tool from another site inside the course (LTI standard) and can take the grade from it."
+msgstr "Открывает в курсе инструмент с другого сайта (стандарт LTI) и может получать из него оценку."
+
+msgid "Learners type words, and the most frequent ones form a cloud."
+msgstr "Учащиеся вводят слова, а самые частые складываются в облако."
+
+msgid "Shows different versions of the content to different groups of learners to compare them."
+msgstr "Показывает разным группам учащихся разные версии материала, чтобы сравнить их."
+
+msgid "Shows content only after the learner has done another component."
+msgstr "Показывает материал только после того, как учащийся выполнит другой компонент."
