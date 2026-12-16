@@ -321,6 +321,13 @@ def create_account_with_params(request, params):  # pylint: disable=too-many-sta
         log.exception('Error while setting is_marketable attribute.')
         is_marketable = None
 
+    # Robbo: notification settings «Для всех курсов» start from the preset for the «news and mailings» checkbox
+    try:
+        from openedx.core.djangoapps.notifications.robbo_account import apply_registration_preset
+        apply_registration_preset(new_user, bool(is_marketable))
+    except Exception:   # pylint: disable=broad-except
+        log.exception('Robbo: could not apply the notification preset.')
+
     _track_user_registration(user, profile, params, third_party_provider, registration, is_marketable, request=request)
 
     # Sites using multiple languages need to record the language used during registration.
