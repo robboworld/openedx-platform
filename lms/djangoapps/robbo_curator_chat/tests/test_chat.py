@@ -234,3 +234,9 @@ class CuratorChatTest(SharedModuleStoreTestCase):
             CourseEnrollment.enroll(member, self.course.id)
             assert not CuratorChatTab.is_enabled(self.course, member)
         assert CuratorChatTab.is_enabled(self.course, self.learner)
+
+    def test_notification_defaults(self):
+        from openedx.core.djangoapps.notifications.base_notification import COURSE_NOTIFICATION_TYPES
+        question, answer = COURSE_NOTIFICATION_TYPES[chat.QUESTION_TYPE], COURSE_NOTIFICATION_TYPES[chat.ANSWER_TYPE]
+        assert (question['web'], question['email']) == (True, False)  # curators: on the site only
+        assert (answer['web'], answer['email']) == (True, False)  # learner: on the site only
