@@ -2969,7 +2969,8 @@ BLOCK_STRUCTURES_SETTINGS = dict(
     #   the latest changes when there are secondary reads in sharded mongoDB clusters.
     #   For more information, check https://github.com/openedx/edx-platform/pull/13388 and
     #   https://github.com/openedx/edx-platform/pull/14571.
-    COURSE_PUBLISH_TASK_DELAY=30,
+    # Robbo: 0 instead of 30, as in cms/envs/common.py (one MongoDB without secondaries).
+    COURSE_PUBLISH_TASK_DELAY=0,
 
     # .. setting_name: BLOCK_STRUCTURES_SETTINGS['TASK_DEFAULT_RETRY_DELAY']
     # .. setting_default: 30
