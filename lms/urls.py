@@ -387,6 +387,7 @@ urlpatterns += [
     path('', include('lms.djangoapps.robbo_errors.urls', namespace='robbo_errors')),
     path('', include('lms.djangoapps.robbo_unenroll.urls', namespace='robbo_unenroll')),
     path('', include('lms.djangoapps.robbo_course_history.urls', namespace='robbo_course_history')),
+    path('', include('lms.djangoapps.robbo_curator_chat.urls', namespace='robbo_curator_chat')),
 
     re_path(r'^courses/?$', branding_views.courses, name='courses'),
 

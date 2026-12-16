@@ -1,0 +1,52 @@
+<%!
+# Copyright (C) 2026 Robbo <https://robbo.ru>
+# SPDX-License-Identifier: AGPL-3.0-only
+#
+# Part of the Robbo Open edX distribution (curator chat). See NOTICE at repository root.
+%>
+## «Вопрос куратору»: the learner's conversation with the curators of a course
+## (lms/djangoapps/robbo_curator_chat/views.py, learner_page). Styles: courseware/_robbo-curator-chat.scss.
+<%page expression_filter="h"/>
+<%inherit file="../main.html" />
+<%namespace name="messages" file="_messages.html"/>
+
+<%block name="bodyclass">robbo-cc-page</%block>
+<%block name="pagetitle">${t['title']} — ${course_name}</%block>
+
+<main id="main" class="robbo-cc" tabindex="-1">
+  <div class="robbo-cc__inner">
+    <p class="robbo-cc__back"><a href="${course_url}">← ${t['to_course']}</a></p>
+    <h1 class="robbo-cc__title">${t['title']}</h1>
+    <p class="robbo-cc__course">${course_name}</p>
+  % if not enrolled:
+    <p class="robbo-cc__intro">${t['not_enrolled']}</p>
+  % elif not enabled:
+    <p class="robbo-cc-notice">${t['disabled_learner']}</p>
+    ${messages.body(rows=rows, notices=notices, t=t)}
+  % else:
+    <p class="robbo-cc__intro">${t['intro']}</p>
+    ${messages.body(rows=rows, notices=notices, t=t)}
+    % if not rows:
+    <p class="robbo-cc__empty">${t['empty']}</p>
+    % endif
+    % if closed:
+    <p class="robbo-cc-notice">${t['closed_learner']}</p>
+    % endif
+    <form class="robbo-cc-form" method="post" action="${post_url}">
+      <input type="hidden" name="csrfmiddlewaretoken" value="${csrf_token}">
+      % if block_key:
+      <input type="hidden" name="block" value="${block_key}">
+      <p class="robbo-cc-form__block">
+        ${t['attach']} <a href="${block_url}">${block_label or block_key}</a>
+        <a class="robbo-cc-form__detach" href="${detach_url}">${t['detach']}</a>
+      </p>
+      % endif
+      <label class="sr" for="robbo-cc-text">${t['placeholder']}</label>
+      <textarea id="robbo-cc-text" class="robbo-cc-form__text" name="text" rows="4" maxlength="${max_text}" placeholder="${t['placeholder']}"></textarea>
+      <div class="robbo-cc-form__actions">
+        <button type="submit" class="robbo-cc-button robbo-cc-button--primary">${t['send']}</button>
+      </div>
+    </form>
+  % endif
+  </div>
+</main>

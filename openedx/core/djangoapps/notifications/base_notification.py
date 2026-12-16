@@ -407,6 +407,25 @@ COURSE_NOTIFICATION_TYPES = {
         'email_template': '',
         'filters': [],
     },
+    # Robbo: a curator answered the learner's question (lms/djangoapps/robbo_curator_chat); once until the
+    # learner opens the conversation, so the letter goes right away.
+    'curator_answer': {
+        'notification_app': 'learning',
+        'name': 'curator_answer',
+        'is_core': False,
+        'info': '',
+        'web': True,
+        'email': True,
+        'push': False,
+        'email_cadence': EmailCadence.IMMEDIATELY,
+        'non_editable': [],
+        'content_template': _('<{p}>The curator answered your question in <{strong}>{course_name}</{strong}></{p}>'),
+        'content_context': {
+            'course_name': 'course_name',
+        },
+        'email_template': '',
+        'filters': [],
+    },
     'learner_grade_changed': {
         'notification_app': 'learning',
         'name': 'learner_grade_changed',
@@ -456,6 +475,27 @@ COURSE_NOTIFICATION_TYPES = {
         'content_template': _('<{p}><{strong}>{learner_name}</{strong}> enrolled in the course</{p}>'),
         'content_context': {
             'learner_name': 'learner_name',
+        },
+        'email_template': '',
+        'filters': [],
+        'visible_to': [CourseStaffRole.ROLE, CourseInstructorRole.ROLE, CourseLimitedStaffRole.ROLE],
+    },
+    # Robbo: a learner asked the curators (lms/djangoapps/robbo_curator_chat); once per question waiting
+    # for an answer. Goes to the curators only, not to the followers of the learner.
+    'curator_question': {
+        'notification_app': 'learner_progress',
+        'name': 'curator_question',
+        'is_core': False,
+        'info': '',
+        'web': True,
+        'email': True,
+        'push': False,
+        'email_cadence': EmailCadence.IMMEDIATELY,
+        'non_editable': [],
+        'content_template': _('<{p}><{strong}>{learner_name}</{strong}> asked the curator: {question}</{p}>'),
+        'content_context': {
+            'learner_name': 'learner_name',
+            'question': 'question',
         },
         'email_template': '',
         'filters': [],
