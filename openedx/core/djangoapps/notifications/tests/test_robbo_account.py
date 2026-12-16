@@ -108,3 +108,36 @@ class NewTypeFollowsAccountTests(TestCase):
         preference.save()
         preference = CourseNotificationPreference.get_user_course_preference(self.user.id, COURSE)
         assert preference.notification_preference_config[APP]['notification_types']['learner_grade_changed']['web']
+
+
+class RegistrationPresetTests(TestCase):
+    """A new account starts with the preset for the «news and mailings» checkbox (marketing_emails_opt_in)."""
+
+    def _course_config(self, user):
+        preference = CourseNotificationPreference.get_user_course_preference(user.id, COURSE)
+        return preference.notification_preference_config
+
+    def test_marketable_gets_key_letters(self):
+        user = UserFactory.create()
+        assert robbo_account.apply_registration_preset(user, True)
+        config = self._course_config(user)  # a course joined after registration
+        assert config['updates']['notification_types']['course_updates']['email'] is True
+        assert config['learning']['notification_types']['learner_deadline_soon']['email'] is True
+        assert config['learning']['notification_types']['curator_answer']['email_cadence'] == 'Immediately'
+        assert config['learning']['notification_types']['learner_certificate_offer']['email'] is True
+        # the bell is left as by default
+        assert config['learner_progress']['notification_types']['learner_enrolled']['web'] is False
+
+    def test_not_marketable_gets_no_certificate_offer_letter(self):
+        user = UserFactory.create()
+        assert robbo_account.apply_registration_preset(user, False)
+        config = self._course_config(user)
+        assert config['learning']['notification_types']['learner_certificate_offer']['email'] is False
+        assert config['learning']['notification_types']['learner_certificate_offer']['web'] is True
+        assert config['updates']['notification_types']['course_updates']['email'] is False
+
+    def test_stored_settings_are_kept(self):
+        user = UserFactory.create()
+        robbo_account.set_all_off(user)
+        assert not robbo_account.apply_registration_preset(user, True)
+        assert robbo_account.all_off(user)

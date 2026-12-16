@@ -29,6 +29,7 @@ from django.db.models.signals import post_save
 from django.dispatch import receiver
 
 from openedx.core.djangoapps.notifications.base_notification import NotificationAppManager
+from openedx.core.djangoapps.notifications.email_notifications import EmailCadence
 from openedx.core.djangoapps.notifications.models import CourseNotificationPreference
 from openedx.core.djangoapps.user_api.models import UserPreference
 
@@ -210,6 +211,49 @@ def reset_courses(user, course_ids):
             preference.save()
             changed += 1
     return changed
+
+
+# Registration presets: what changes against the platform defaults (base_notification.py), by the
+# «news and mailings» checkbox (marketing_emails_opt_in). Only email; the bell stays as by default.
+PRESET_MARKETABLE = {
+    'updates.course_updates': {'email': True, 'email_cadence': EmailCadence.DAILY},
+    'learning.learner_deadline_soon': {'email': True, 'email_cadence': EmailCadence.DAILY},
+    'learning.learner_section_released': {'email': True, 'email_cadence': EmailCadence.DAILY},
+    'grading.ora_grade_assigned': {'email': True, 'email_cadence': EmailCadence.DAILY},
+    'learning.learner_certificate_issued': {'email': True, 'email_cadence': EmailCadence.DAILY},
+    'learning.learner_certificate_offer': {'email': True, 'email_cadence': EmailCadence.IMMEDIATELY},
+    'learning.curator_answer': {'email': True, 'email_cadence': EmailCadence.IMMEDIATELY},
+}
+PRESET_NOT_MARKETABLE = {
+    # An offer to buy a certificate is advertising: no letter without the checkbox.
+    'learning.learner_certificate_offer': {'email': False},
+}
+
+
+def apply_registration_preset(user, is_marketable):
+    """
+    A new account: the stored settings «Для всех курсов» start from the preset for the checkbox, so
+    every course the user joins later starts with it. Does nothing when settings are already stored.
+    """
+    if _stored(user) is not None:
+        return False
+    template = _template()
+    values = {
+        _key(app, type_id): {channel: type_config.get(channel) for channel in CHANNELS}
+        for app, type_id, type_config, _ in _types(template)
+    }
+    locked = {_key(app, type_id): set(channels) for app, type_id, _, channels in _types(template)}
+    for key, channels in (PRESET_MARKETABLE if is_marketable else PRESET_NOT_MARKETABLE).items():
+        if key in values:
+            values[key].update({c: v for c, v in channels.items() if c not in locked[key]})
+    _store(user, values)
+    # Courses the user already has (none on a fresh account, but registration may enroll) follow them too
+    for preference in _course_preferences(user):
+        config = copy.deepcopy(preference.notification_preference_config)
+        if _apply(config, values):
+            preference.notification_preference_config = config
+            preference.save()
+    return True
 
 
 def set_all_off(user):
