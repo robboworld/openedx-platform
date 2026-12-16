@@ -3,9 +3,13 @@
 
 from datetime import timedelta
 import logging
+import re
 
+from django.core.cache import cache
+from django.db import transaction
 from django.dispatch import receiver
 from edx_when.api import FIELDS_TO_EXTRACT, set_dates_for_course
+from edx_when.models import ContentDate
 from xblock.fields import Scope
 
 from cms.djangoapps.contentstore.config.waffle import CUSTOM_RELATIVE_DATES
@@ -177,7 +181,41 @@ def extract_dates(sender, course_key, **kwargs):  # pylint: disable=unused-argum
 
     date_items = extract_dates_from_course(course)
 
+    dates_before = _robbo_active_dates(course_key)
     try:
         set_dates_for_course(course_key, date_items)
     except Exception:  # pylint: disable=broad-except
         log.exception('Unable to set dates for %s on course publish', course_key)
+        return
+    if _robbo_active_dates(course_key) != dates_before:
+        # after commit: an LMS request in between would cache the old dates again
+        transaction.on_commit(lambda: _robbo_clear_cached_dates(course_key))
+
+
+# Robbo: the LMS reads course dates (start, due) through edx-when caches that are not keyed by the course
+# version: the courseware field data and the block structure transformer call get_dates_for_course without
+# published_version. After a teacher moved the course start (Studio default 2030 -> today), every learner
+# who had opened the course kept the old start for up to 5 minutes: the outline was empty and units 404'd
+# («ошибка при загрузке»). When the published dates really change, drop this course's edx-when entries.
+def _robbo_active_dates(course_key):
+    """
+    The course's active dates (block, field, absolute or relative date) as a comparable set.
+    """
+    rows = ContentDate.objects.filter(course_id=course_key, active=True).select_related('policy')
+    return {(str(row.location), row.field, row.policy.abs_date, row.policy.rel_date) for row in rows}
+
+
+def _robbo_clear_cached_dates(course_key):
+    """
+    Delete cached edx-when dates of one course (per-learner results and raw rows).
+    """
+    delete_pattern = getattr(cache, 'delete_pattern', None)
+    if delete_pattern is None:  # not django-redis: entries expire on their own (5 min)
+        return
+    course_id = re.sub(r'([*?\[\]])', r'[\1]', str(course_key))
+    try:
+        delete_pattern(f'course_dates.{course_id}')  # dates without a learner
+        delete_pattern(f'course_dates.{course_id}.*')
+        delete_pattern(f'edx-when.content_dates:{course_id}:*')
+    except Exception:  # pylint: disable=broad-except
+        log.exception('Unable to clear cached dates for %s', course_key)

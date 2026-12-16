@@ -161,7 +161,10 @@ BLOCK_STRUCTURES_SETTINGS = dict(
     # for a better chance at getting the latest changes when there
     # are secondary reads in sharded mongoDB clusters. See TNL-5041
     # for more info.
-    COURSE_PUBLISH_TASK_DELAY=30,
+    # Robbo: 0 instead of 30. One MongoDB without secondaries (tutor local), so there is nothing to wait for,
+    # while for these 30 s learners got the old structure: after moving the course start to the past
+    # the outline 500'd (HiddenContentTransformer, «Field self_paced does not exist»).
+    COURSE_PUBLISH_TASK_DELAY=0,
 
     # Delay, in seconds, between retry attempts if a task fails.
     TASK_DEFAULT_RETRY_DELAY=30,
