@@ -387,14 +387,15 @@ COURSE_NOTIFICATION_TYPES = {
         'filters': [],
     },
     # Robbo: passed a course whose certificate is sold (robbo_certificates/notifications.py); once per
-    # learner and course, so the letter goes right away.
+    # learner and course. An offer to buy is advertising: no letter by default; turned-on email goes right
+    # away (the «news and mailings» registration preset turns it on, robbo_account.PRESET_MARKETABLE).
     'learner_certificate_offer': {
         'notification_app': 'learning',
         'name': 'learner_certificate_offer',
         'is_core': False,
         'info': '',
         'web': True,
-        'email': True,
+        'email': False,
         'push': False,
         'email_cadence': EmailCadence.IMMEDIATELY,
         'non_editable': [],

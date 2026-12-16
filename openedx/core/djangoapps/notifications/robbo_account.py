@@ -224,10 +224,8 @@ PRESET_MARKETABLE = {
     'learning.learner_certificate_offer': {'email': True, 'email_cadence': EmailCadence.IMMEDIATELY},
     'learning.curator_answer': {'email': True, 'email_cadence': EmailCadence.IMMEDIATELY},
 }
-PRESET_NOT_MARKETABLE = {
-    # An offer to buy a certificate is advertising: no letter without the checkbox.
-    'learning.learner_certificate_offer': {'email': False},
-}
+# Without the checkbox: the defaults (they have no advertising letter, e.g. the certificate offer).
+PRESET_NOT_MARKETABLE = {}
 
 
 def apply_registration_preset(user, is_marketable):

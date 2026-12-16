@@ -25,7 +25,7 @@ from lms.djangoapps.robbo_certificates.models import CertificateEntitlement, Cer
 from lms.djangoapps.robbo_certificates.notifications import NOTIFICATION_TYPE
 from openedx.core.djangoapps.notifications.config.waffle import ENABLE_EMAIL_NOTIFICATIONS, ENABLE_NOTIFICATIONS
 from openedx.core.djangoapps.notifications.models import Notification
-from openedx.core.djangoapps.notifications.robbo_account import ACCOUNT_KEY
+from openedx.core.djangoapps.notifications.robbo_account import ACCOUNT_KEY, apply_registration_preset
 from openedx.core.djangoapps.signals.signals import COURSE_GRADE_NOW_PASSED
 from openedx.core.djangoapps.user_api.models import UserPreference
 from openedx.core.djangolib.testing.utils import skip_unless_lms
@@ -56,6 +56,7 @@ class OfferNotificationTests(ModuleStoreTestCase):
         self.course = CourseFactory.create(display_name='Роботы')
         self.course_key = self.course.id
         self.user = UserFactory.create()
+        apply_registration_preset(self.user, True)  # the letter is off by default; this learner turned it on
         CourseEnrollment.enroll(self.user, self.course_key, CourseMode.HONOR)
         self.offer = CertificateOffer.objects.create(course_key=self.course_key, price=Decimal('990.00'))
 
@@ -81,6 +82,14 @@ class OfferNotificationTests(ModuleStoreTestCase):
         self._pass()
         assert self._notifications().count() == 1
         assert len(mail.outbox) == 1
+
+    def test_default_settings_send_the_bell_only(self, _allowlist):
+        learner = UserFactory.create()
+        CourseEnrollment.enroll(learner, self.course_key, CourseMode.HONOR)
+        self._pass(user=learner)
+        notification = self._notifications(learner).get()
+        assert notification.web and not notification.email
+        assert not mail.outbox
 
     def test_not_sent_again_after_old_notifications_are_deleted(self, _allowlist):
         self._pass()
@@ -117,9 +126,10 @@ class OfferNotificationTests(ModuleStoreTestCase):
 
     def test_all_notifications_off_sends_nothing(self, _allowlist):
         # «Отключить все уведомления» stored every known type off; the new type has no entry yet
-        UserPreference.objects.create(user=self.user, key=ACCOUNT_KEY, value=json.dumps({
+        # (setUp already stored the registration preset: replace it)
+        UserPreference.objects.update_or_create(user=self.user, key=ACCOUNT_KEY, defaults={'value': json.dumps({
             'learning.learner_certificate_issued': {'web': False, 'email': False, 'email_cadence': 'Daily'},
-        }))
+        })})
         self._pass()
         assert not self._notifications().exists()
         assert not CertificateOfferNotice.objects.exists()
