@@ -1,0 +1,411 @@
+// Copyright (C) 2026 Robbo <https://robbo.ru>
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// Curator chat (lms/djangoapps/robbo_curator_chat): the learner's «Вопрос куратору» page
+// (lms/templates/robbo_curator_chat/learner.html), a conversation for a curator (thread.html) and the
+// «Вопросы учеников» tab of the instructor dashboard (tab.html).
+
+$robbo-cc-muted: #6b7280; // ≈4.8:1 on white
+$robbo-cc-border: #e5e7eb;
+$robbo-cc-surface: #f7f8f9;
+$robbo-cc-mine: $robbo-ui-primary-light;
+$robbo-cc-warn: #b4610e;
+$robbo-cc-fail: #c32d3a;
+$robbo-cc-radius: 12px;
+$robbo-cc-radius-sm: 8px;
+$robbo-cc-gap: 12px;
+
+.robbo-cc {
+  color: $robbo-brand-coal;
+
+  &__inner {
+    box-sizing: border-box;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 32px 16px 48px;
+  }
+
+  &__back {
+    margin: 0 0 16px;
+  }
+
+  &__title {
+    margin: 0 0 4px;
+    text-align: left;
+    font-size: #{"clamp(1.5rem, 1.2rem + 1vw, 2rem)"};
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  &__course,
+  &__empty {
+    margin: 0 0 16px;
+    color: $robbo-cc-muted;
+    overflow-wrap: anywhere;
+  }
+
+  &__intro,
+  &__state {
+    margin: 0 0 24px;
+  }
+
+  &__subtitle {
+    margin: 32px 0 8px;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  input:focus-visible {
+    outline: 2px solid $robbo-ui-primary;
+    outline-offset: 2px;
+  }
+}
+
+.robbo-cc-notice {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-radius: $robbo-cc-radius-sm;
+  background: $robbo-cc-surface;
+
+  &--error {
+    background: rgba($robbo-cc-fail, 0.08);
+    color: $robbo-cc-fail;
+  }
+}
+
+.robbo-cc-messages {
+  display: flex;
+  flex-direction: column;
+  gap: $robbo-cc-gap;
+  margin: 0 0 24px;
+  padding: 0;
+  list-style: none;
+}
+
+.robbo-cc-message {
+  box-sizing: border-box;
+  max-width: 85%;
+  padding: 12px 16px;
+  border: 1px solid $robbo-cc-border;
+  border-radius: $robbo-cc-radius;
+  background: $robbo-brand-white;
+
+  &--mine {
+    align-self: flex-end;
+    border-color: transparent;
+    background: $robbo-cc-mine;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin-bottom: 4px;
+    font-size: 0.875rem;
+    color: $robbo-cc-muted;
+  }
+
+  &__author {
+    font-weight: 600;
+    color: $robbo-brand-coal;
+  }
+
+  &__block {
+    margin: 0 0 6px;
+    font-size: 0.875rem;
+    color: $robbo-cc-muted;
+    overflow-wrap: anywhere;
+  }
+
+  &__text {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    &--removed {
+      font-style: italic;
+      color: $robbo-cc-muted;
+    }
+  }
+}
+
+.robbo-cc-form {
+  display: flex;
+  flex-direction: column;
+  gap: $robbo-cc-gap;
+  margin: 0 0 16px;
+
+  &--inline {
+    align-items: flex-end;
+    margin: 0;
+  }
+
+  &__block {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 12px;
+    margin: 0;
+    padding: 10px 14px;
+    border-radius: $robbo-cc-radius-sm;
+    background: $robbo-cc-surface;
+    overflow-wrap: anywhere;
+  }
+
+  &__detach {
+    margin-left: auto;
+    color: $robbo-cc-muted;
+  }
+
+  &__text {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 110px;
+    padding: 12px 14px;
+    border: 1px solid $robbo-cc-border;
+    border-radius: $robbo-cc-radius-sm;
+    font: inherit;
+    resize: vertical;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $robbo-cc-gap;
+    justify-content: flex-end;
+  }
+}
+
+// LMS gives every <button> the bourbon «shiny» look (lms/static/sass/shared/_forms.scss): a gradient with a
+// dark lower half on hover (`button:hover:not(:disabled)`) and an inset shadow on focus and press. The
+// `background` shorthand drops the gradient; the states repeat `:not(:disabled)` to outweigh those rules.
+.robbo-cc-button {
+  box-sizing: border-box;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 20px;
+  border: 1px solid $robbo-ui-primary;
+  border-radius: $robbo-cc-radius-sm;
+  background: $robbo-brand-white;
+  color: $robbo-ui-primary;
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: normal;
+  vertical-align: middle;
+  cursor: pointer;
+  box-shadow: none;
+  text-shadow: none;
+
+  // Focus keeps the resting look (the outline comes from :focus-visible above); hover and press
+  // come after it, so a hovered focused button shows the hover.
+  &:focus:not(:disabled) {
+    border: 1px solid $robbo-ui-primary;
+    background: $robbo-brand-white;
+    color: $robbo-ui-primary;
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled) {
+    border: 1px solid $robbo-ui-primary;
+    background: $robbo-cc-mine;
+    color: $robbo-ui-primary;
+    box-shadow: none;
+    text-shadow: none;
+  }
+
+  &--primary {
+    &,
+    &:focus:not(:disabled) {
+      border-color: $robbo-ui-primary;
+      background: $robbo-ui-primary;
+      color: $robbo-brand-white;
+    }
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      border-color: $robbo-ui-primary-dark;
+      background: $robbo-ui-primary-dark;
+      color: $robbo-brand-white;
+    }
+  }
+
+  &--link {
+    &,
+    &:focus:not(:disabled),
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      min-height: 0;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: $robbo-cc-muted;
+      font-weight: 400;
+      text-decoration: underline;
+    }
+
+    &:hover:not(:disabled),
+    &:active:not(:disabled) {
+      color: $robbo-brand-coal;
+    }
+  }
+}
+
+.robbo-cc-state {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  background: $robbo-cc-surface;
+  color: $robbo-cc-muted;
+
+  &--waiting {
+    background: rgba($robbo-cc-warn, 0.1);
+    color: $robbo-cc-warn;
+  }
+
+  &--answered {
+    background: $robbo-cc-mine;
+    color: $robbo-ui-primary-dark;
+  }
+}
+
+// The instructor dashboard tab.
+.robbo-cc--tab {
+  .robbo-cc-switch {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $robbo-cc-gap 24px;
+    align-items: center;
+    justify-content: space-between;
+    margin: 0 0 24px;
+    padding: 16px 20px;
+    border: 1px solid $robbo-cc-border;
+    border-radius: $robbo-cc-radius;
+
+    &__text {
+      flex: 1 1 320px;
+      min-width: 0;
+    }
+
+    &__title {
+      margin: 0 0 4px;
+    }
+
+    &__state {
+      margin: 0;
+      color: $robbo-cc-muted;
+    }
+  }
+
+  .robbo-cc-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $robbo-cc-gap;
+    align-items: flex-end;
+    margin: 16px 0;
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+      font-size: 0.875rem;
+    }
+
+    // Same height as the button, no margins of the LMS form styles: all three bottoms on one line.
+    select {
+      box-sizing: border-box;
+      max-width: 280px;
+      height: 44px;
+      margin: 0;
+    }
+
+    label {
+      margin: 0;
+    }
+  }
+
+  .robbo-cc-curators__list {
+    margin: 0 0 16px;
+    padding: 0;
+    list-style: none;
+
+    li {
+      padding: 6px 0;
+    }
+
+    label {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+      align-items: center;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    input {
+      margin: 0;
+    }
+  }
+}
+
+.robbo-cc-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 10px 8px;
+    border-bottom: 1px solid $robbo-cc-border;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    font-size: 0.8125rem;
+    color: $robbo-cc-muted;
+  }
+
+  &__sub {
+    display: block;
+    font-size: 0.8125rem;
+    color: $robbo-cc-muted;
+    overflow-wrap: anywhere;
+  }
+
+  &__preview {
+    overflow-wrap: anywhere;
+  }
+
+  &__when {
+    white-space: nowrap;
+  }
+
+  @media (max-width: 640px) {
+    thead {
+      display: none;
+    }
+
+    tr {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 4px 12px;
+      padding: 10px 0;
+      border-bottom: 1px solid $robbo-cc-border;
+    }
+
+    td {
+      padding: 0;
+      border: 0;
+    }
+
+    .robbo-cc-table__preview {
+      grid-column: 1 / -1;
+    }
+  }
+}

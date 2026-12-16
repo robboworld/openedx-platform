@@ -109,6 +109,8 @@ body:not(.robbo-guest-landing-page) :not(.courseware) > #content.content-wrapper
 
 ////////////////// Fonts
 @import "fonts";
+// Flat buttons instead of the stock «shiny» gradient; first, so theme rules below win ties with it.
+@import '../../../elements/robbo-button-reset';
 
 /////////////////// Register/Sign in header
 header.global-header {
@@ -1710,6 +1712,7 @@ body.indigo-dark-theme {
 @import '../../../courseware/robbo-instructor-ora';
 @import '../../../courseware/robbo-instructor-email';
 @import '../../../courseware/robbo-groups';
+@import '../../../courseware/robbo-curator-chat';
 @import '../../../courseware/about';
 @import '../../../courseware/track-selection';
 @import '../../../courseware/bookmarks';

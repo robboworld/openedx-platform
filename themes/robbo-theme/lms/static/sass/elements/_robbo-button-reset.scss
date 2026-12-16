@@ -1,0 +1,44 @@
+// Copyright (C) 2026 Robbo <https://robbo.ru>
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// Part of the Robbo Open edX distribution (theme). See NOTICE at repository root.
+//
+// The stock LMS gives every button the bourbon «shiny» look (lms/static/sass/shared/_forms.scss and
+// multicourse/_course_about.scss, mixin common/static/sass/bourbon/addons/_button.scss):
+// - a gradient on rest and a gradient with a hard stop at 50% on hover — the dark lower half;
+// - an inset shadow on focus and press, a dark text shadow.
+// Robbo buttons are flat: the same selectors, imported after the stock ones (partials/lms/theme/_extras.scss
+// comes after shared/forms in _build-lms-v1.scss), so they win only where nothing more specific styles the
+// button. Colours and borders stay as they are: only the gradient and the shadows go.
+
+$robbo-button-reset-selectors: 'input[type="submit"], input[type="button"], button, .button';
+
+#{$robbo-button-reset-selectors} {
+  background-image: none;
+  box-shadow: none;
+  text-shadow: none;
+
+  &:hover:not(:disabled),
+  &:active:not(:disabled),
+  &:focus:not(:disabled) {
+    background-image: none;
+    box-shadow: none;
+    text-shadow: none;
+  }
+}
+
+// «Записаться» and other calls to action on the old course about page use the same mixin.
+.course-info header.course-profile .intro-inner-wrapper .intro .main-cta {
+  > a.find-courses,
+  a.register,
+  a.add-to-cart {
+    &,
+    &:hover:not(:disabled),
+    &:active:not(:disabled),
+    &:focus:not(:disabled) {
+      background-image: none;
+      box-shadow: none;
+      text-shadow: none;
+    }
+  }
+}

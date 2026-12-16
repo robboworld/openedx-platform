@@ -1,0 +1,114 @@
+## Copyright (C) 2026 Robbo <https://robbo.ru>
+## SPDX-License-Identifier: AGPL-3.0-only
+## Part of the Robbo Open edX distribution (curator chat). See NOTICE at repository root.
+##
+## «Вопросы учеников» of the instructor dashboard (lms/djangoapps/robbo_curator_chat/views.py,
+## dashboard_section): the questions for curators, «Кураторы курса» for those who edit the list.
+## Styles: robbo-theme courseware/_robbo-curator-chat.scss.
+<%page expression_filter="h"/>
+<div class="robbo-cc robbo-cc--tab">
+  % for notice in notices:
+  <p class="robbo-cc-notice ${'robbo-cc-notice--error' if notice['error'] else ''}" role="status">${notice['text']}</p>
+  % endfor
+% if manager:
+  <form class="robbo-cc-switch" method="post" action="${switch_url}">
+    <input type="hidden" name="csrfmiddlewaretoken" value="${csrf_token}">
+    <input type="hidden" name="enabled" value="${'0' if enabled else '1'}">
+    <div class="robbo-cc-switch__text">
+      <h3 class="robbo-cc-switch__title">${t['switch_title']}</h3>
+      <p class="robbo-cc-switch__state">${t['switch_on_state'] if enabled else t['switch_off_state']}</p>
+    </div>
+    <button type="submit" class="robbo-cc-button ${'' if enabled else 'robbo-cc-button--primary'}">${t['turn_off'] if enabled else t['turn_on']}</button>
+  </form>
+% elif not enabled:
+  <p class="robbo-cc-notice">${t['disabled_curator']}</p>
+% endif
+% if curator:
+  <p>${t['section_intro']}</p>
+  <form class="robbo-cc-filters" method="get" action="${dashboard_url}#view-robbo_curator_chat">
+    <label>${t['filter_state']}
+      <select name="cc_state">
+        % for key in ('waiting', 'open', 'all'):
+        <option value="${key}" ${'selected' if selected['state'] == key else ''}>${t['state_' + key]}</option>
+        % endfor
+      </select>
+    </label>
+    % if groups:
+    <label>${t['filter_group']}
+      <select name="cc_group">
+        <option value="">${t['any']}</option>
+        % for group_id, group_name in groups:
+        <option value="${group_id}" ${'selected' if selected['group'] == str(group_id) else ''}>${group_name}</option>
+        % endfor
+      </select>
+    </label>
+    % endif
+    % if blocks:
+    <label>${t['filter_block']}
+      <select name="cc_block">
+        <option value="">${t['any_block']}</option>
+        % for block_key, block_label in blocks:
+        <option value="${block_key}" ${'selected' if selected['block'] == block_key else ''}>${block_label or block_key}</option>
+        % endfor
+      </select>
+    </label>
+    % endif
+    <button type="submit" class="robbo-cc-button robbo-cc-button--secondary">${t['apply']}</button>
+  </form>
+  % if threads:
+  <table class="robbo-cc-table">
+    <thead><tr>
+      <th scope="col">${t['learner']}</th>
+      <th scope="col">${t['last_message']}</th>
+      <th scope="col">${t['status']}</th>
+      <th scope="col">${t['when']}</th>
+    </tr></thead>
+    <tbody>
+      % for row in threads:
+      <tr>
+        <td>
+          <a href="${row['url']}">${row['learner_name']}</a>
+          <span class="robbo-cc-table__sub">${row['learner_username']}${(' · ' + row['group_name']) if row['group_name'] else ''}</span>
+        </td>
+        <td class="robbo-cc-table__preview">${(t['curator'] + ': ') if row['last_from_curator'] else ''}${row['preview']}</td>
+        <td><span class="robbo-cc-state robbo-cc-state--${row['state']}">${t[row['state']]}</span></td>
+        <td class="robbo-cc-table__when">${row['when']}</td>
+      </tr>
+      % endfor
+    </tbody>
+  </table>
+    % if len(threads) >= tab_rows:
+  <p>${t['more'].format(count=tab_rows)}</p>
+    % endif
+  % else:
+  <p>${t['no_threads_filtered'] if filtered else t['no_threads']}</p>
+  % endif
+% else:
+  <p>${t['no_access']}</p>
+% endif
+% if manager:
+  <h3 class="robbo-cc__subtitle">${t['curators']}</h3>
+  <p>${t['curators_intro']}</p>
+  % if members:
+  <form class="robbo-cc-curators" method="post" action="${save_url}">
+    <input type="hidden" name="csrfmiddlewaretoken" value="${csrf_token}">
+    % if curators_all:
+    <p class="robbo-cc-table__sub">${t['curators_all']}</p>
+    % endif
+    <ul class="robbo-cc-curators__list">
+      % for member in members:
+      <li>
+        <label>
+          <input type="checkbox" name="curator" value="${member['id']}" ${'checked' if member['checked'] else ''}>
+          ${member['name']} <span class="robbo-cc-table__sub">${(member['username'] + ' · ') if member['username'] != member['name'] else ''}${member['roles']}</span>
+        </label>
+      </li>
+      % endfor
+    </ul>
+    <button type="submit" class="robbo-cc-button robbo-cc-button--primary">${t['save']}</button>
+  </form>
+  % else:
+  <p>${t['curators_none_team']}</p>
+  % endif
+% endif
+</div>

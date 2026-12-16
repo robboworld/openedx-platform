@@ -79,6 +79,8 @@
     learner_certificate_offer: svg('<circle cx="12" cy="9" r="5"/><path d="M9 13.5L8 21l4-2 4 2-1-7.5"/>', 16),
     learner_grade_changed: svg('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 12.5l2 2 4-4.5"/>', 16),
     learner_added_to_course: svg('<path d="M3 9l9-5 9 5-9 5z"/><path d="M7 11v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/>', 16),
+    curator_question: svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M9.5 9a2.5 2.5 0 015 0c0 1.5-2.5 1.5-2.5 3"/><path d="M12 14.5h.01"/>', 16),
+    curator_answer: svg('<path d="M4 5h16v11H9l-5 4z"/><path d="M8.5 10.5l2.5 2.5 4.5-5"/>', 16),
     learner_enrolled: svg('<circle cx="10" cy="8" r="3.5"/><path d="M4 20a6 6 0 0112 0"/><path d="M19 8v6M16 11h6"/>', 16),
     learner_unenrolled: svg('<circle cx="10" cy="8" r="3.5"/><path d="M4 20a6 6 0 0112 0"/><path d="M16 11h6"/>', 16),
     learner_low_score: svg('<path d="M4 7l6 6 4-4 6 6"/><path d="M20 10v5h-5"/>', 16),
@@ -162,6 +164,8 @@
         learner_grade_changed: 'Оценка изменена',
         learner_added_to_course: 'Запись на курс',
         learner_enrolled: 'Новый ученик',
+        curator_question: 'Вопрос куратору',
+        curator_answer: 'Ответ куратора',
         learner_unenrolled: 'Ученик ушёл',
         learner_low_score: 'Низкий балл',
         learner_missed_deadline: 'Срок пропущен',
@@ -243,6 +247,8 @@
         },
         learner_added_to_course: function (c) { return ['Вас записали на курс ', {b: c.course_name}]; },
         learner_enrolled: function (c) { return ['Новый ученик в курсе: ', {b: c.learner_name}]; },
+        curator_question: function (c) { return ['Вопрос куратору от ', {b: c.learner_name}, ': ' + (c.question || '')]; },
+        curator_answer: function (c) { return ['Куратор ответил на ваш вопрос по курсу ', {b: c.course_name}]; },
         learner_unenrolled: function (c) { return ['Ученик покинул курс: ', {b: c.learner_name}]; },
         learner_low_score: function (c) {
           var possible = Number(c.points_possible);
@@ -305,6 +311,8 @@
         learner_grade_changed: 'Grade changed',
         learner_added_to_course: 'Enrollment',
         learner_enrolled: 'New learner',
+        curator_question: 'Question to the curator',
+        curator_answer: 'Curator answer',
         learner_unenrolled: 'A learner left',
         learner_low_score: 'Low score',
         learner_missed_deadline: 'Missed deadline',
@@ -383,6 +391,8 @@
         },
         learner_added_to_course: function (c) { return ['You were enrolled in ', {b: c.course_name}]; },
         learner_enrolled: function (c) { return ['New learner in the course: ', {b: c.learner_name}]; },
+        curator_question: function (c) { return [{b: c.learner_name}, ' asked the curator: ' + (c.question || '')]; },
+        curator_answer: function (c) { return ['The curator answered your question in ', {b: c.course_name}]; },
         learner_unenrolled: function (c) { return ['A learner left the course: ', {b: c.learner_name}]; },
         learner_low_score: function (c) {
           return [{b: c.learner_name}, ' — low score on ', {b: c.test_name}, ': ' + c.points_earned + ' of ' + c.points_possible];

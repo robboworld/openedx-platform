@@ -1,0 +1,36 @@
+## Copyright (C) 2026 Robbo <https://robbo.ru>
+## SPDX-License-Identifier: AGPL-3.0-only
+## Part of the Robbo Open edX distribution (curator chat). See NOTICE at repository root.
+##
+## The messages of a conversation and the notices of the last action (views._message_rows, _notices).
+## Styles: robbo-theme courseware/_robbo-curator-chat.scss.
+<%page args="rows, notices, t" expression_filter="h"/>
+% for notice in notices:
+<p class="robbo-cc-notice ${'robbo-cc-notice--error' if notice['error'] else ''}" role="${'alert' if notice['error'] else 'status'}">${notice['text']}</p>
+% endfor
+% if rows:
+<ol class="robbo-cc-messages">
+  % for row in rows:
+  <li class="robbo-cc-message ${'robbo-cc-message--mine' if row['mine'] else ''} ${'robbo-cc-message--curator' if row['from_curator'] else ''}" ${'id="robbo-cc-last"' if loop.last else ''}>
+    <div class="robbo-cc-message__meta">
+      <span class="robbo-cc-message__author">${row['author']}</span>
+      <time class="robbo-cc-message__time">${row['when']}</time>
+    </div>
+    % if row['block_label'] or row['block_url']:
+    <p class="robbo-cc-message__block">${t['about']}
+      % if row['block_url']:
+      <a href="${row['block_url']}">${row['block_label'] or row['block_url']}</a>
+      % else:
+      ${row['block_label']}
+      % endif
+    </p>
+    % endif
+    % if row['removed']:
+    <p class="robbo-cc-message__text robbo-cc-message__text--removed">${t['removed']}</p>
+    % else:
+    <p class="robbo-cc-message__text">${row['text']}</p>
+    % endif
+  </li>
+  % endfor
+</ol>
+% endif
