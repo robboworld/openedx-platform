@@ -8,6 +8,12 @@ from openedx.core.djangolib.markup import HTML, Text
 ## Track labels use a context so the theme catalog can name them as in Studio
 ## («Тип курса»: бесплатный путь / полный доступ) without changing other «Honor»/«Audit» strings.
 
+## Robbo: why a learner without a role in the course gets «Курс ещё не начался», an empty course or an error
+## (lms/djangoapps/instructor/robbo_learner_access.py)
+%if section_data.get('robbo_learner_access'):
+<%include file="_robbo-certificate-checks.html" args="checks=section_data['robbo_learner_access'], texts=section_data['robbo_learner_access_texts'], id_prefix='robbo-learner-access'" />
+%endif
+
 %if settings.FEATURES.get('DISPLAY_ANALYTICS_ENROLLMENTS') or section_data.get('enrollment_message'):
   <h4 class="hd hd-4">${_("Enrollment Information")}</h4>
   <div class="enrollment-wrapper">
