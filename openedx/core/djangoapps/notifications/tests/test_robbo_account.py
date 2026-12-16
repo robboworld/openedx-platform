@@ -20,7 +20,7 @@ from openedx.core.djangoapps.notifications.models import (
 )
 from openedx.core.djangoapps.user_api.models import UserPreference
 
-APP, NEW_TYPE = 'learning', 'learner_certificate_offer'  # on for the site and email by default
+APP, NEW_TYPE = 'learning', 'learner_certificate_offer'  # on for the site, off for email by default
 KEY = f'{APP}.{NEW_TYPE}'
 COURSE = CourseKey.from_string('course-v1:Robbo+New+2026')
 OTHER_COURSE = CourseKey.from_string('course-v1:Robbo+Other+2026')
@@ -84,11 +84,11 @@ class NewTypeFollowsAccountTests(TestCase):
 
     def test_something_on_gets_the_defaults(self):
         self._store(on=True)
-        assert self._course_channels() == (True, True)
+        assert self._course_channels() == (True, False)  # the platform default: the bell only
         assert not robbo_account.all_off(self.user)
 
     def test_no_stored_settings_gets_the_defaults(self):
-        assert self._course_channels() == (True, True)
+        assert self._course_channels() == (True, False)
 
     def test_one_click_unsubscribe_never_turns_email_on(self):
         self._store(on=True)
