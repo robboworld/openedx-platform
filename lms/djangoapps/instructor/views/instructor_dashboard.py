@@ -40,6 +40,7 @@ from common.djangoapps.util.json_request import JsonResponse
 from lms.djangoapps.bulk_email.api import is_bulk_email_feature_enabled
 from lms.djangoapps.bulk_email.models_api import is_bulk_email_disabled_for_course
 from lms.djangoapps.certificates import api as certs_api
+from lms.djangoapps.instructor import robbo_learner_access
 from lms.djangoapps.robbo_certificates import readiness as robbo_readiness
 from lms.djangoapps.robbo_course_history.views import dashboard_section as robbo_course_history_section
 from lms.djangoapps.certificates.data import CertificateStatuses
@@ -523,6 +524,13 @@ def _section_course_info(course, access):
         section_data['course_errors'] = [(escape(a), '') for (a, _unused) in modulestore().get_course_errors(course.id)]
     except Exception:  # pylint: disable=broad-except
         section_data['course_errors'] = [('Error fetching errors', '')]
+
+    # Robbo: course settings that keep learners out of the course (start date, release dates, publishing)
+    try:
+        section_data['robbo_learner_access'] = robbo_learner_access.course_checks(course)
+        section_data['robbo_learner_access_texts'] = robbo_learner_access.TEXTS
+    except Exception:  # pylint: disable=broad-except
+        log.exception('Robbo: learner access checks failed for %s', course_key)
 
     return section_data
 

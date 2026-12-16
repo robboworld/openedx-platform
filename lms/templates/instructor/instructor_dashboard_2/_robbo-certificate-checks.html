@@ -5,7 +5,9 @@
 ## Certificate checks (lms/djangoapps/robbo_certificates/readiness.py).
 ## compact=False: readiness card — summary, progress, grid of check tiles.
 ## compact=True: plain list for the «tab unavailable» notice.
-<%page args="checks, compact=False" expression_filter="h"/>
+## texts / id_prefix: the same card for other checks (lms/djangoapps/instructor/robbo_learner_access.py, TEXTS);
+## every dashboard tab is on one page, so ids must differ.
+<%page args="checks, compact=False, texts=None, id_prefix='robbo-cert'" expression_filter="h"/>
 <%! from openedx.core.djangolib.js_utils import js_escaped_string %>
 <%namespace name="icons" file="_robbo-certificate-icons.html"/>
 <%
@@ -61,19 +63,23 @@ state = 'fail' if failing else ('warn' if warnings else 'ok')
     % endfor
 </ul>
 % else:
-<section class="robbo-cert-checks is-${state}" aria-labelledby="robbo-cert-readiness-title">
+<section class="robbo-cert-checks is-${state}" aria-labelledby="${id_prefix}-readiness-title">
     <header class="robbo-cert-checks__header">
         <span class="robbo-cert-checks__badge">${icons.status(state)}</span>
         <div class="robbo-cert-checks__heading">
-            <h4 class="robbo-cert-checks__title" id="robbo-cert-readiness-title">
-                % if failing:
+            <h4 class="robbo-cert-checks__title" id="${id_prefix}-readiness-title">
+                % if texts:
+                ${texts['fail_title'] if failing else texts['ok_title']}
+                % elif failing:
                 Курс не готов к выдаче сертификатов
                 % else:
                 Курс готов к выдаче сертификатов
                 % endif
             </h4>
             <p class="robbo-cert-checks__summary">
-                % if failing:
+                % if texts:
+                ${(texts['fail_summary'] if failing else texts['warn_summary'] if warnings else texts['ok_summary']).format(failing=failing, warnings=warnings, warn_part=f'. Стоит проверить: {warnings}' if warnings else '')}
+                % elif failing:
                 Нужно исправить: ${failing}${f'. Стоит проверить: {warnings}' if warnings else ''}. Пока это не сделано, ученики не получат сертификат.
                 % elif warnings:
                 Всё необходимое настроено. Стоит проверить: ${warnings}.
@@ -84,8 +90,8 @@ state = 'fail' if failing else ('warn' if warnings else 'ok')
         </div>
         % if required:
         <div class="robbo-cert-checks__progress">
-            <span class="robbo-cert-checks__progress-label" id="robbo-cert-progress-label">Выполнено ${done} из ${len(required)}</span>
-            <progress max="${len(required)}" value="${done}" aria-labelledby="robbo-cert-progress-label"></progress>
+            <span class="robbo-cert-checks__progress-label" id="${id_prefix}-progress-label">Выполнено ${done} из ${len(required)}</span>
+            <progress max="${len(required)}" value="${done}" aria-labelledby="${id_prefix}-progress-label"></progress>
         </div>
         % endif
     </header>
