@@ -48,7 +48,7 @@
     var path = window.location.pathname;
     // Do not cover exercise controls while a unit is already open.
     var inLesson = /^\/learning\/course\/[^/]+\/[^/]+\/[^/]+\/?$/.test(path);
-    if (inLesson || !/^\/(courses|dashboard|learner-dashboard|learning|account|profile|u|discussions)(\/|$)/.test(path)) {
+    if (inLesson || !/^\/(courses|dashboard|learner-dashboard|learning|account|profile|u|discussions|practice)(\/|$)/.test(path)) {
       button.hidden = true;
       return;
     }

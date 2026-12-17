@@ -78,7 +78,10 @@ from openedx.core.djangoapps.site_configuration import helpers as configuration_
 </header>
 
 % if user.is_authenticated and user.is_active:
-<script src="${reverse('robbo_resume_widget')}?v=1" data-robbo-resume-lesson data-lang="${LANGUAGE_CODE}" defer></script>
+<script src="${reverse('robbo_resume_widget')}?v=2" data-robbo-resume-lesson data-lang="${LANGUAGE_CODE}" defer></script>
+  % if request.path.rstrip('/') == '/courses':
+<script src="${reverse('robbo_practice_widget')}?v=1" data-robbo-practice-entry data-lang="${LANGUAGE_CODE}" defer></script>
+  % endif
 % endif
 
 % if course:
