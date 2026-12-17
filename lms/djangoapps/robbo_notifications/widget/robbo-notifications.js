@@ -1148,6 +1148,22 @@
     }
   }
 
+  // The LMS serves learner widgets to its own pages and the MFE headers. Load the
+  // independent resume widget from the same authenticated header entry point.
+  function loadResumeLessonWidget(lmsUrl, lang) {
+    if (!/^\/(courses|dashboard|learner-dashboard|learning|account|profile|u|discussions)(\/|$)/.test(window.location.pathname)
+        || document.querySelector('script[data-robbo-resume-lesson]')) {
+      return;
+    }
+    var script = document.createElement('script');
+    script.src = lmsUrl + '/api/robbo/v1/resume-lesson/widget.js?v=1';
+    script.setAttribute('data-robbo-resume-lesson', '');
+    script.setAttribute('data-lms-url', lmsUrl);
+    script.setAttribute('data-lang', lang);
+    script.onerror = function () { script.remove(); };
+    document.head.appendChild(script);
+  }
+
   function mount(container, options) {
     if (!container || container.getAttribute('data-robbo-nt-mounted')) {
       return null;
@@ -1159,6 +1175,7 @@
     counter += 1;
     var lmsUrl = apiUrl(options);
     var lang = String(options.lang || document.documentElement.lang || 'ru').toLowerCase().split('-')[0];
+    loadResumeLessonWidget(lmsUrl, lang);
     var state = {
       id: counter,
       container: container,

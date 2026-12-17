@@ -77,6 +77,10 @@ from openedx.core.djangoapps.site_configuration import helpers as configuration_
     </div>
 </header>
 
+% if user.is_authenticated and user.is_active:
+<script src="${reverse('robbo_resume_widget')}?v=1" data-robbo-resume-lesson data-lang="${LANGUAGE_CODE}" defer></script>
+% endif
+
 % if course:
 <!--[if lte IE 9]>
 <div class="ie-banner" aria-hidden="true">${Text(_('{begin_strong}Warning:{end_strong} Your browser is not fully supported. We strongly recommend using {chrome_link} or {ff_link}.')).format(
