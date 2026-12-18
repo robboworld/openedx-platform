@@ -25,17 +25,41 @@ concurrency:
 
 jobs:
   shellcheck:
+    name: shellcheck (${{ matrix.os }}) / shellcheck
+    runs-on: ${{ matrix.runner }}
     strategy:
+      fail-fast: false
       matrix:
-        os: ["ubuntu", "macos"]
-    uses: openedx/.github/.github/workflows/shellcheck.yml@ccf9500c5d7e71a391d0689ffc0d46477615f88f # master
-    with:
-      # For details on the meaning of each of these arguments, see:
-      # https://github.com/openedx/.github/blob/master/.github/workflows/shellcheck.yml
-      # We exclude `./node_modules/*` by default because we want people to easily be able to
-      # copy and run the command locally.  Local copies of most of our services have a `./node_modules`
-      # directory that we want to ignore.
-      exclude-patterns: "./node_modules/*"
-      operating-system: "${{ matrix.os }}"
-      shellcheck-version: "v0.9.0"
-      #shellcheck-options: ""
+        include:
+          - os: ubuntu
+            runner: ubuntu-24.04
+            platform: linux
+            sha256: 700324c6dd0ebea0117591c6cc9d7350d9c7c5c287acbad7630fa17b1d4d9e2f
+          # The pinned Darwin build is x86_64. Avoid the overloaded macOS arm64 pool.
+          - os: macos
+            runner: macos-15-intel
+            platform: darwin
+            sha256: 7d3730694707605d6e60cec4efcb79a0632d61babc035aa16cda1b897536acf5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+
+      - name: Download and verify ShellCheck
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          SHA256: ${{ matrix.sha256 }}
+        run: |
+          archive="shellcheck-v0.9.0.$PLATFORM.x86_64.tar.xz"
+          curl --retry 3 -fsSL "https://github.com/koalaman/shellcheck/releases/download/v0.9.0/$archive" -o "$archive"
+          echo "$SHA256  $archive" | shasum -a 256 -c -
+          tar -xJf "$archive" shellcheck-v0.9.0/shellcheck
+
+      - name: Check shell scripts
+        shell: bash
+        run: |
+          "$RUNNER_TEMP/shellcheck-v0.9.0/shellcheck" --version
+          find . -name '*.sh' ! -path './node_modules/*' -print0 |
+            xargs -0 "$RUNNER_TEMP/shellcheck-v0.9.0/shellcheck"

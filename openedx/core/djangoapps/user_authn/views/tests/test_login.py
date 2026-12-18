@@ -742,6 +742,7 @@ class LoginTest(SiteMixin, CacheIsolationTestCase, OpenEdxEventsTestMixin):
 
     @patch.dict(settings.FEATURES, {"ENABLE_MAX_FAILED_LOGIN_ATTEMPTS": True})
     @override_settings(PASSWORD_POLICY_COMPLIANCE_ROLLOUT_CONFIG={'ENFORCE_COMPLIANCE_ON_LOGIN': True})
+    @override_settings(ACE_EMAIL_DEFAULT_LANGUAGE="en")
     def test_check_password_policy_compliance_exception(self):
         """
         Tests _enforce_password_policy_compliance fails with an exception thrown

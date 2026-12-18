@@ -80,7 +80,7 @@ class IntegrationTestLTI(testutil.TestCase):
             reverse('user_api_registration'),
             {
                 'email': EMAIL,
-                'name': 'Myself',
+                'name': 'LTI Test Learner',
                 'username': EDX_USER_ID,
                 'honor_code': True,
             }
