@@ -61,6 +61,11 @@ class UpdateCourseDiscussionsConfigTestCase(TestCase):
         assert DiscussionsConfiguration.objects.filter(context_key=new_key).exists()
         db_config = DiscussionsConfiguration.objects.get(context_key=new_key)
         assert db_config.provider_type == "openedx"
+        assert not db_config.enabled
+        db_config.enabled = True
+        db_config.save()
+        update_course_discussion_config(config_data)
+        assert DiscussionsConfiguration.is_enabled(new_key)
 
     def test_creating_new_links(self):
         """

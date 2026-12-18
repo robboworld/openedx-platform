@@ -110,6 +110,7 @@ from .permissions import (
     get_initializable_comment_fields,
     get_initializable_thread_fields
 )
+from .activity_counts import visible_activity
 from .serializers import (
     CommentSerializer,
     DiscussionTopicSerializer,
@@ -357,7 +358,7 @@ def get_course(request, course_key, check_tab=True):
             FORUM_ROLE_COMMUNITY_TA,
         }),
         "is_group_ta": bool(user_roles & {FORUM_ROLE_GROUP_MODERATOR}),
-        "is_user_admin": request.user.is_staff,
+        "is_user_admin": request.user.is_staff or request.user.is_superuser,
         "is_course_staff": CourseStaffRole(course_key).has_user(request.user),
         "is_course_admin": CourseInstructorRole(course_key).has_user(request.user),
         "provider": course_config.provider_type,
@@ -688,8 +689,12 @@ def get_course_topics_v2(
     Raises:
         ValidationError: If unsupported ordering is used.
     """
-    provider_type = DiscussionsConfiguration.get(context_key=course_key).provider_type
+    _get_course(course_key, user=user, check_tab=False)
+    configuration = DiscussionsConfiguration.get(context_key=course_key)
+    if not configuration.enabled:
+        return []
 
+    provider_type = configuration.provider_type
     if provider_type in [Provider.OPEN_EDX, Provider.LEGACY]:
         thread_counts = get_course_commentable_counts(course_key)
     else:
@@ -698,9 +703,7 @@ def get_course_topics_v2(
         if order_by == TopicOrdering.ACTIVITY:
             raise ValidationError("Topic ordering type not supported")
 
-    # Check access to the course
     store = modulestore()
-    _get_course(course_key, user=user, check_tab=False)
     user_is_privileged = user.is_staff or user.roles.filter(
         course_id=course_key,
         name__in=[
@@ -985,7 +988,10 @@ def get_thread_list(
                 "text_search_rewrite": None,
             })
 
-    if count_flagged and not context["has_moderation_privilege"]:
+    if flagged and not (context["has_moderation_privilege"] or request.user.is_superuser
+                        or is_privileged_user(course.id, request.user)):
+        raise PermissionDenied("Only discussion moderators can filter reported posts.")
+    if count_flagged and not (context["has_moderation_privilege"] or request.user.is_superuser):
         raise PermissionDenied("`count_flagged` can only be set by users with moderator access or higher.")
 
     group_id = None
@@ -1013,7 +1019,6 @@ def get_thread_list(
         "group_id": group_id,
         "page": page,
         "per_page": page_size,
-        "text": text_search,
         "sort_key": cc_map.get(order_by),
         "author_id": author_id,
         "flagged": flagged,
@@ -1167,7 +1172,7 @@ def get_learner_active_thread_list(request, course_key, query_params):
         comment_client_user = comment_client.User(id=user_id, course_id=course_key, group_id=group_id)
 
     try:
-        threads, page, num_pages = comment_client_user.active_threads(query_params)
+        threads, page, num_pages = comment_client_user.active_threads(query_params, viewer=request.user)
         threads = set_attribute(threads, "pinned", False)
         results = _serialize_discussion_entities(
             request, context, threads, {'profile_image'}, DiscussionEntity.thread
@@ -1918,7 +1923,7 @@ def get_course_discussion_user_stats(
         course_stats_response["user_stats"] = updated_course_stats
 
     serializer = UserStatsSerializer(
-        course_stats_response["user_stats"],
+        visible_activity(course_stats_response["user_stats"], request.user, course_key),
         context={"is_privileged": is_privileged},
         many=True,
     )

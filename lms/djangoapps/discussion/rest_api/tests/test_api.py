@@ -11,13 +11,13 @@ from django.test.client import RequestFactory
 from opaque_keys.edx.keys import CourseKey
 
 from xmodule.modulestore.tests.django_utils import SharedModuleStoreTestCase
-from xmodule.modulestore.tests.factories import CourseFactory
 
 from common.djangoapps.student.tests.factories import (
     UserFactory
 )
 from lms.djangoapps.discussion.rest_api.api import get_user_comments
 from lms.djangoapps.discussion.rest_api.tests.utils import (
+    create_discussion_course,
     ForumMockUtilsMixin,
     make_minimal_cs_comment,
 )
@@ -47,7 +47,7 @@ class GetUserCommentsTest(ForumMockUtilsMixin, SharedModuleStoreTestCase):
     def setUp(self):
         super().setUp()
 
-        self.course = CourseFactory.create()
+        self.course = create_discussion_course()
 
         # create staff user so that we don't need to worry about
         # permissions here

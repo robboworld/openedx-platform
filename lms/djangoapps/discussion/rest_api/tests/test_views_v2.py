@@ -30,6 +30,7 @@ from lms.djangoapps.discussion.django_comment_client.tests.utils import (
 )
 from lms.djangoapps.discussion.rest_api import api
 from lms.djangoapps.discussion.rest_api.tests.utils import (
+    create_discussion_course,
     CommentsServiceMockMixin,
     ForumMockUtilsMixin,
     ProfileImageTestMixin,
@@ -87,7 +88,7 @@ class DiscussionAPIViewTestMixin(ForumMockUtilsMixin, UrlResetMixin):
     def setUp(self):
         super().setUp()
         self.maxDiff = None  # pylint: disable=invalid-name
-        self.course = CourseFactory.create(
+        self.course = create_discussion_course(
             org="x",
             course="y",
             run="z",
@@ -694,6 +695,8 @@ class ThreadViewSetListTest(
         expected_response.update({"text_search_rewrite": None})
         self.assert_response_correct(response, 200, expected_response)
         self.check_mock_called("get_user_subscriptions")
+        # An omitted search term becomes '' in the form. The subscriptions API has no text argument.
+        assert "text" not in self.get_mock_func_calls("get_user_subscriptions")[-1][1]
 
     @ddt.data(False, "false", "0")
     def test_following_false(self, following):
@@ -893,7 +896,7 @@ class BulkDeleteUserPostsTest(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
     @mock.patch.dict("django.conf.settings.FEATURES", {"ENABLE_DISCUSSION_SERVICE": True})
     def setUp(self) -> None:
         super().setUp()
-        self.course = CourseFactory.create()
+        self.course = create_discussion_course()
         self.course_key = str(self.course.id)
         seed_permissions_roles(self.course.id)
         self.user = UserFactory(username='user')
@@ -1223,7 +1226,7 @@ class CourseTopicsViewTest(DiscussionAPIViewTestMixin, CommentsServiceMockMixin,
         """
         Create a course in a specified module store with discussion xblocks and topics
         """
-        course = CourseFactory.create(
+        course = create_discussion_course(
             org="a",
             course="b",
             run="c",
@@ -1389,9 +1392,9 @@ class CourseTopicsViewTest(DiscussionAPIViewTestMixin, CommentsServiceMockMixin,
             display_name='vertical',
             start=datetime(2015, 4, 1, tzinfo=UTC),
         )
-        DiscussionsConfiguration.objects.create(
+        DiscussionsConfiguration.objects.update_or_create(
             context_key=self.course.id,
-            provider_type=Provider.OPEN_EDX
+            defaults={"provider_type": Provider.OPEN_EDX, "enabled": True},
         )
         update_discussions_settings_from_course_task(str(self.course.id))
         response = json.loads(self.client.get(self.url).content.decode())
@@ -1453,7 +1456,9 @@ class CourseTopicsViewV3Test(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
             )
         ]
         course_key = self.course.id
-        self.config = DiscussionsConfiguration.objects.create(context_key=course_key, provider_type=Provider.OPEN_EDX)
+        self.config = DiscussionsConfiguration.objects.create(
+            context_key=course_key, provider_type=Provider.OPEN_EDX, enabled=True
+        )
         topic_links = []
         update_discussions_settings_from_course_task(str(course_key))
         topic_id_query = DiscussionTopicLink.objects.filter(context_key=course_key).values_list(
@@ -1510,6 +1515,11 @@ class LearnerThreadViewAPITest(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
         Sets up the test case
         """
         super().setUp()
+        private_activity = mock.patch(
+            "openedx.core.djangoapps.django_comment_common.comment_client.user._private_activity"
+        )
+        self.private_activity = private_activity.start()
+        self.addCleanup(private_activity.stop)
         self.author = self.user
         self.remove_keys = [
             "abuse_flaggers",
@@ -1619,7 +1629,7 @@ class LearnerThreadViewAPITest(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
             "page": 1,
             "num_pages": 1,
         }
-        self.register_user_active_threads(self.user.id, expected_cs_comments_response)
+        self.private_activity.return_value = expected_cs_comments_response
         self.url += f"?username={self.user.username}"
         response = self.client.get(self.url)
         assert response.status_code == 200
@@ -1680,7 +1690,7 @@ class LearnerThreadViewAPITest(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
             "num_pages": 1,
         }
         self.register_get_user_response(self.user)
-        self.register_user_active_threads(self.user.id, expected_cs_comments_response)
+        self.private_activity.return_value = expected_cs_comments_response
         response = self.client.get(
             self.url,
             {
@@ -1700,7 +1710,7 @@ class LearnerThreadViewAPITest(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
             "count_flagged": False
         }
 
-        self.check_mock_called_with("get_user_active_threads", -1, **params)
+        self.private_activity.assert_called_once_with(params, self.user.pk)
 
     @ddt.data(
         ("last_activity_at", "activity"),
@@ -1736,7 +1746,7 @@ class LearnerThreadViewAPITest(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
             "num_pages": 1,
         }
         self.register_get_user_response(self.user)
-        self.register_user_active_threads(self.user.id, expected_cs_comments_response)
+        self.private_activity.return_value = expected_cs_comments_response
         response = self.client.get(
             self.url,
             {
@@ -1754,7 +1764,7 @@ class LearnerThreadViewAPITest(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
             "sort_key": cc_query,
             "count_flagged": False
         }
-        self.check_mock_called_with("get_user_active_threads", -1, **params)
+        self.private_activity.assert_called_once_with(params, self.user.pk)
 
     @ddt.data("flagged", "unanswered", "unread", "unresponded")
     def test_status_by(self, post_status):
@@ -1785,7 +1795,7 @@ class LearnerThreadViewAPITest(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
             "num_pages": 1,
         }
         self.register_get_user_response(self.user)
-        self.register_user_active_threads(self.user.id, expected_cs_comments_response)
+        self.private_activity.return_value = expected_cs_comments_response
         response = self.client.get(
             self.url,
             {
@@ -1807,7 +1817,7 @@ class LearnerThreadViewAPITest(DiscussionAPIViewTestMixin, ModuleStoreTestCase):
                 "sort_key": 'activity',
                 "count_flagged": False
             }
-            self.check_mock_called_with("get_user_active_threads", -1, **params)
+            self.private_activity.assert_called_once_with(params, self.user.pk)
 
 
 @ddt.ddt
@@ -1822,7 +1832,7 @@ class CourseActivityStatsTest(UrlResetMixin, ForumMockUtilsMixin, APITestCase,
     @mock.patch.dict("django.conf.settings.FEATURES", {"ENABLE_DISCUSSION_SERVICE": True})
     def setUp(self) -> None:
         super().setUp()
-        self.course = CourseFactory.create()
+        self.course = create_discussion_course()
         self.course_key = str(self.course.id)
         seed_permissions_roles(self.course.id)
         self.user = UserFactory(username='user')
@@ -2043,7 +2053,7 @@ class UploadFileViewTest(ForumMockUtilsMixin, UrlResetMixin, ModuleStoreTestCase
             ),
         }
         self.user = UserFactory.create(password=self.TEST_PASSWORD)
-        self.course = CourseFactory.create(org='a', course='b', run='c', start=datetime.now(UTC))
+        self.course = create_discussion_course(org='a', course='b', run='c', start=datetime.now(UTC))
         self.url = reverse("upload_file", kwargs={"course_id": str(self.course.id)})
 
     @classmethod
@@ -2191,7 +2201,7 @@ class CourseDiscussionSettingsAPIViewTest(APITestCase, UrlResetMixin, ModuleStor
     @mock.patch.dict("django.conf.settings.FEATURES", {"ENABLE_DISCUSSION_SERVICE": True})
     def setUp(self):
         super().setUp()
-        self.course = CourseFactory.create(
+        self.course = create_discussion_course(
             org="x",
             course="y",
             run="z",
@@ -2490,7 +2500,7 @@ class CourseDiscussionRolesAPIViewTest(APITestCase, UrlResetMixin, ModuleStoreTe
     @mock.patch.dict("django.conf.settings.FEATURES", {"ENABLE_DISCUSSION_SERVICE": True})
     def setUp(self):
         super().setUp()
-        self.course = CourseFactory.create(
+        self.course = create_discussion_course(
             org="x",
             course="y",
             run="z",
