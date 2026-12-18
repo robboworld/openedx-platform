@@ -42,6 +42,7 @@ from common.djangoapps import third_party_auth
 # TODO Have the discussions code subscribe to the REGISTER_USER signal instead.
 from common.djangoapps.student.helpers import get_next_url_for_login_page, get_redirect_url_with_host
 from lms.djangoapps.discussion.notification_prefs.views import enable_notifications
+from openedx.core.djangoapps.embargo.models import GlobalRestrictedCountry
 from openedx.core.djangoapps.lang_pref import LANGUAGE_KEY
 from openedx.core.djangoapps.safe_sessions.middleware import mark_user_change_as_expected
 from openedx.core.djangoapps.site_configuration import helpers as configuration_helpers
@@ -749,6 +750,16 @@ class RegistrationView(APIView):
             errors['country'] = [{'user_message': error_message}]
         elif country and not is_valid_country_code:
             errors['country'] = [{'user_message': error_message}]
+        elif (
+            country and extra_fields.get('country', 'hidden') == 'hidden'
+            and settings.FEATURES.get('EMBARGO') and GlobalRestrictedCountry.is_country_restricted(country)
+        ):
+            # AccountCreationForm.clean_country is not called when the profile omits the field.
+            # Reject a restricted code submitted via API without storing a hidden profile field.
+            error_code = 'validation-error'
+            errors['country'] = [{
+                'user_message': _("Registration from this country is not allowed due to restrictions.")
+            }]
 
         if errors:
             return self._create_response(request, errors, status_code=400, error_code=error_code)

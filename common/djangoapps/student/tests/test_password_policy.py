@@ -23,7 +23,7 @@ class TestPasswordPolicy(TestCase):
         self.url_params = {
             'username': 'username',
             'email': 'foo_bar@bar.com',
-            'name': 'username',
+            'name': 'Test Password User',
             'terms_of_service': 'true',
             'honor_code': 'true',
         }
@@ -239,7 +239,7 @@ class TestUsernamePasswordNonmatch(TestCase):
         self.url_params = {
             'username': 'username',
             'email': 'foo_bar@bar.com',
-            'name': 'username',
+            'name': 'Test Password User',
             'terms_of_service': 'true',
             'honor_code': 'true',
         }

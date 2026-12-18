@@ -48,7 +48,7 @@ def auto_auth(request):  # pylint: disable=too-many-statements
 
     Accepts the following querystring parameters:
     * `username`, `email`, and `password` for the user account
-    * `full_name` for the user profile (the user's full name; defaults to the username)
+    * `full_name` for the user profile (defaults to "Test User" followed by the username)
     * `staff`: Set to "true" to make the user global staff.
     * `course_id`: Enroll the student in the course with `course_id`
     * `roles`: Comma-separated list of roles to grant the student in the course with `course_id`
@@ -70,7 +70,7 @@ def auto_auth(request):  # pylint: disable=too-many-statements
     username = request.GET.get('username', generated_username)
     password = request.GET.get('password', generated_password)
     email = request.GET.get('email', username + "@example.com")
-    full_name = request.GET.get('full_name', username)
+    full_name = request.GET.get('full_name', f'Test User {username}')
     is_staff = _str2bool(request.GET.get('staff', False))
     is_superuser = _str2bool(request.GET.get('superuser', False))
     course_id = request.GET.get('course_id')

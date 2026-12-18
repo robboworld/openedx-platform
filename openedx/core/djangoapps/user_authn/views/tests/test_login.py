@@ -409,6 +409,7 @@ class LoginTest(SiteMixin, CacheIsolationTestCase, OpenEdxEventsTestMixin):
 
         self._assert_response(response, success=False, error_code='nudge-password-change')
 
+    @override_settings(MARKETING_EMAILS_OPT_IN=False)
     def test_login_not_activated_no_pii(self):
         # De-activate the user
         self.user.is_active = False
@@ -423,6 +424,7 @@ class LoginTest(SiteMixin, CacheIsolationTestCase, OpenEdxEventsTestMixin):
         self._assert_audit_log(mock_audit_log, 'warning', ['Login failed', 'Account not active for user'])
         self._assert_not_in_audit_log(mock_audit_log, 'warning', ['test'])
 
+    @override_settings(MARKETING_EMAILS_OPT_IN=False)
     def test_login_not_activated_with_correct_credentials(self):
         """
         Tests that when user login with the correct credentials but with an inactive
@@ -755,7 +757,7 @@ class LoginTest(SiteMixin, CacheIsolationTestCase, OpenEdxEventsTestMixin):
             response_content = json.loads(response.content.decode('utf-8'))
         assert not response_content.get('success')
         assert len(mail.outbox) == 1
-        assert 'Password reset' in mail.outbox[0].subject
+        assert 'Сброс пароля' in mail.outbox[0].subject
         failure_record = LoginFailures.objects.get(user=self.user)
         assert failure_record.failure_count == 1
         LoginFailures.clear_lockout_counter(user=self.user)

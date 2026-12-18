@@ -36,6 +36,9 @@ from openedx.features.content_type_gating.models import ContentTypeGatingConfig
 
 QUERY_COUNT_TABLE_IGNORELIST = WAFFLE_TABLES
 
+# The ROBBO progress page reads each course setting once, regardless of course width.
+ROBBO_COURSE_TABLES = ('robbo_paid_content_paidcontentpolicy', 'robbo_curator_chat_curatorchatswitch')
+
 
 @mock.patch.dict(
     'django.conf.settings.FEATURES',
@@ -184,11 +187,18 @@ class FieldOverridePerformanceTestCase(FieldOverrideTestMixin, ProceduralCourseT
             # can actually take affect.
             OverrideFieldData.provider_classes = None
 
-            with self.assertNumQueries(sql_queries, using='default', table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST):
+            with self.assertNumQueries(
+                sql_queries + len(ROBBO_COURSE_TABLES), using='default', table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST,
+            ) as queries:
                 with self.assertNumQueries(0, using='student_module_history'):
                     with self.assertMongoCallCount(mongo_reads):
                         with self.assertXBlockInstantiations(1):
                             self.grade_course(course_key)
+
+            # Keep the original query budget for all other tables.
+            for table in ROBBO_COURSE_TABLES:
+                source = f"FROM {connections['default'].ops.quote_name(table)}"
+                assert sum(source in query['sql'] for query in queries) == 1, table
 
     @ddt.data(*itertools.product(('no_overrides', 'ccx'), list(range(1, 4)), (True, False), (True, False)))
     @ddt.unpack

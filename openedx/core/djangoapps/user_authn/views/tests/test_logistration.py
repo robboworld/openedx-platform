@@ -129,7 +129,7 @@ class LoginAndRegistrationTest(ThirdPartyAuthTestMixin, UrlResetMixin, ModuleSto
             'username': self.USERNAME,
             'password': self.PASSWORD,
             'email': self.EMAIL,
-            'name': self.USERNAME,
+            'name': 'Test Registration User',
             'terms_of_service': 'true',
             'honor_code': 'true',
         }

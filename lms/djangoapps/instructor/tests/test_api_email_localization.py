@@ -85,14 +85,27 @@ class TestInstructorAPIEnrollmentEmailLocalization(SharedModuleStoreTestCase):
 
         self.check_outbox_is_esperanto()
 
+    @override_settings(ACE_EMAIL_DEFAULT_LANGUAGE="en")
     def test_enroll_unsubscribed_student(self):
-        # Student is unknown, so the platform language should be used
+        # Unknown recipients have no preference, so ACE uses the configured email language.
         self.update_enrollement("enroll", "newuser@hotmail.com")
         self.check_outbox("You have been")
 
-    @override_settings(LANGUAGE_CODE="eo")
+    @override_settings(ACE_EMAIL_DEFAULT_LANGUAGE="eo")
     def test_user_without_preference_receives_email_in_esperanto(self):
         delete_user_preference(self.student, LANGUAGE_KEY)
         self.update_enrollement("enroll", self.student.email)
 
         self.check_outbox_is_esperanto()
+
+    def test_user_without_preference_receives_russian_enrollment_email(self):
+        """The online profile uses its Russian templates when the student has no preference."""
+        delete_user_preference(self.student, LANGUAGE_KEY)
+        self.update_enrollement("enroll", self.student.email)
+
+        assert len(mail.outbox) == 1
+        message = mail.outbox[0]
+        course_name = self.course.display_name_with_default
+        assert message.subject == f"Вас записали на курс «{course_name}»"
+        for body in (message.body, message.alternatives[0][0]):
+            assert f"Команда курса записала вас на курс «{course_name}»" in body

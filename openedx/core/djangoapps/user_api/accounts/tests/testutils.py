@@ -66,8 +66,8 @@ INVALID_COUNTRIES = [
 ]
 
 VALID_NAMES = [
-    'Validation Bot',
-    'Validation Bot'
+    'Account Validation Bot',
+    'Test Validation Bot'
 ]
 
 VALID_USERNAMES_UNICODE = [

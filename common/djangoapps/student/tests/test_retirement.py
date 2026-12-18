@@ -259,7 +259,7 @@ class TestRegisterRetiredUsername(TestCase):
         self.url_params = {
             'username': 'username',
             'email': 'foo_bar' + '@bar.com',
-            'name': 'foo bar',
+            'name': 'Test Retired User',
             'password': 'Password1234',
             'terms_of_service': 'true',
             'honor_code': 'true',

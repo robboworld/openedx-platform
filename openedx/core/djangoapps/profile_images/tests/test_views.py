@@ -5,7 +5,6 @@ from contextlib import closing
 from unittest import mock
 from unittest.mock import patch
 
-import pytest
 import datetime  # lint-amnesty, pylint: disable=wrong-import-order
 from pytz import UTC
 
@@ -350,8 +349,10 @@ class ProfileImageViewPostTestCase(ProfileImageEndpointMixin, APITestCase):
         """
         image_open.side_effect = [Exception("whoops"), None]
         with make_image_file() as image_file:
-            with pytest.raises(Exception):
-                self.client.post(self.url, {'file': image_file}, format='multipart')
+            response = self.client.post(self.url, {'file': image_file}, format='multipart')
+            self.check_response(response, 500)
+            assert response.json()['error_code'] == 'SRV-ERROR'
+            image_open.assert_called_once()
             self.check_images(False)
             self.check_has_profile_image(False)
         assert not mock_log.info.called
@@ -448,8 +449,10 @@ class ProfileImageViewDeleteTestCase(ProfileImageEndpointMixin, APITestCase):
         messages are returned.
         """
         user_profile_save.side_effect = [Exception("whoops"), None]
-        with pytest.raises(Exception):
-            self.client.delete(self.url)
+        response = self.client.delete(self.url)
+        self.check_response(response, 500)
+        assert response.json()['error_code'] == 'SRV-ERROR'
+        user_profile_save.assert_called_once()
         self.check_images(True)  # thumbnails should remain intact.
         self.check_has_profile_image(True)
         assert not mock_log.info.called

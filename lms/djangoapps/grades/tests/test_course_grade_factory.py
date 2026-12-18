@@ -71,9 +71,10 @@ class TestCourseGradeFactory(GradeTestBase):
         with self.assertNumQueries(3), mock_get_score(1, 2):
             _assert_read(expected_pass=False, expected_percent=0)  # start off with grade of 0
 
-        num_queries = 42
-        with self.assertNumQueries(num_queries), mock_get_score(1, 2):
+        # On the first pass, the certificate offer receiver also checks its Waffle switch.
+        with self.assertNumQueries(43) as queries, mock_get_score(1, 2):
             grade_factory.update(self.request.user, self.course, force_update_subsections=True)
+        assert sum('robbo_certificates.paid_certificates' in query['sql'] for query in queries) == 1
 
         with self.assertNumQueries(3):
             _assert_read(expected_pass=True, expected_percent=0.5)  # updated to grade of .5

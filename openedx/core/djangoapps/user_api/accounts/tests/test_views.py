@@ -871,8 +871,8 @@ class TestAccountsAPI(FilteredQueryCountMixin, CacheIsolationTestCase, UserAPITe
         ("country", "GB", "XY", '"XY" is not a valid choice.'),
         ("state", "MA", "PY", '"PY" is not a valid choice.'),
         ("year_of_birth", 2009, "not_an_int", "A valid integer is required."),
-        ("name", "bob", "z" * 256, "Ensure this field has no more than 255 characters."),
-        ("name", "ȻħȺɍłɇs", "   ", "The name field must be at least 1 character long."),
+        ("name", "Bob Test User", "A B " + "z" * 252, "Ensure this field has no more than 255 characters."),
+        ("name", "ȻħȺɍłɇs Test User"),
         ("goals", "Smell the roses"),
         ("mailing_address", "Sesame Street"),
         # Note that we store the raw data, so it is up to client to escape the HTML.
@@ -916,9 +916,9 @@ class TestAccountsAPI(FilteredQueryCountMixin, CacheIsolationTestCase, UserAPITe
                 messages=[developer_validation_message]
             ) == error_response.data['field_errors'][field]['developer_message']
 
-        elif field != "account_privacy":
+        elif field not in ("account_privacy", "name"):
             # If there are no values that would fail validation, then empty string should be supported;
-            # except for account_privacy, which cannot be an empty string.
+            # except for account_privacy and name, which cannot be empty.
             response = self.send_patch(client, {field: ""})
             assert '' == response.data[field]
 
@@ -984,6 +984,17 @@ class TestAccountsAPI(FilteredQueryCountMixin, CacheIsolationTestCase, UserAPITe
             response = self.send_patch(self.client, {field_name: ""})
             assert response.data[field_name] is None
 
+    @ddt.data("   ", "Only Two", "One Two Three Four")
+    def test_patch_name_word_count(self, name):
+        """Online requires three words even when the name is changed via the account API."""
+        client = self.login_client("client", "user")
+        response = self.send_patch(client, {"name": name}, expected_status=400)
+        message = 'Full name must contain three words separated by spaces.'
+        assert response.data['field_errors']['name'] == {
+            'user_message': message,
+            'developer_message': f"Error thrown from validate_name: '{message}'",
+        }
+
     def test_patch_name_metadata(self):
         """
         Test the metadata stored when changing the name field.
@@ -1016,15 +1027,15 @@ class TestAccountsAPI(FilteredQueryCountMixin, CacheIsolationTestCase, UserAPITe
         old_name = legacy_profile.name
 
         # First change the name as the user and verify meta information.
-        self.send_patch(self.client, {"name": "Mickey Mouse"})
+        self.send_patch(self.client, {"name": "Mickey Test Mouse"})
         name_change_info = get_name_change_info(1)
-        verify_change_info(name_change_info[0], old_name, self.user.username, "Mickey Mouse")
+        verify_change_info(name_change_info[0], old_name, self.user.username, "Mickey Test Mouse")
 
         # Now change the name again and verify meta information.
-        self.send_patch(self.client, {"name": "Donald Duck"})
+        self.send_patch(self.client, {"name": "Donald Test Duck"})
         name_change_info = get_name_change_info(2)
-        verify_change_info(name_change_info[0], old_name, self.user.username, "Donald Duck", )
-        verify_change_info(name_change_info[1], "Mickey Mouse", self.user.username, "Donald Duck")
+        verify_change_info(name_change_info[0], old_name, self.user.username, "Donald Test Duck", )
+        verify_change_info(name_change_info[1], "Mickey Test Mouse", self.user.username, "Donald Test Duck")
 
     @mock.patch.dict(
         'django.conf.settings.PROFILE_IMAGE_SIZES_MAP',

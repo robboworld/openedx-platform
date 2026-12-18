@@ -57,7 +57,7 @@ class ContentStoreTestCase(ModuleStoreTestCase):
             'password': password,
             'location': 'home',
             'language': 'Franglish',
-            'name': 'Fred Weasley',
+            'name': 'Fred Test Weasley',
             'terms_of_service': 'true',
             'honor_code': 'true',
         })

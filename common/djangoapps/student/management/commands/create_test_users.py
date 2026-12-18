@@ -12,7 +12,7 @@ def user_info_generator(usernames, password, domain):
             'username': username,
             'email': f'{username}@{domain}',
             'password': password,
-            'name': username,
+            'name': f'Test User {username}',
         }
 
 

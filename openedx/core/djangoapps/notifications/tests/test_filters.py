@@ -94,6 +94,14 @@ class CourseExpirationTestCase(ModuleStoreTestCase):
         )
         self.assertEqual([self.user.id, self.user_1.id], result)
 
+    @mock.patch("openedx.core.djangoapps.notifications.audience_filters.modulestore")
+    def test_unfiltered_notification_does_not_load_course(self, mock_modulestore):
+        """Enrollment notifications have no audience filters and need no course data."""
+        recipients = [self.user.id, self.user_1.id]
+        result = NotificationFilter().apply_filters(recipients, self.course.id, "learner_added_to_course")
+        self.assertEqual(result, recipients)
+        mock_modulestore.assert_not_called()
+
     @mock.patch("openedx.core.djangoapps.course_date_signals.utils.get_course_run_details")
     @mock.patch(
         "openedx.core.djangoapps.notifications.audience_filters.NotificationFilter"

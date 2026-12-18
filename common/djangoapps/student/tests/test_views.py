@@ -355,7 +355,7 @@ class StudentDashboardTests(SharedModuleStoreTestCase, MilestonesTestCaseMixin, 
         CourseEntitlementFactory.create(user=self.user, course_uuid=program['courses'][0]['uuid'])
         mock_get_programs.return_value = [program]
         course_key = CourseKey.from_string('course-v1:FAKE+FA1-MA1.X+3T2017')
-        mock_course_overview.return_value = CourseOverviewFactory.create(start=TOMORROW, id=course_key)
+        mock_course_overview.return_value = CourseOverviewFactory.create(start=TOMORROW, id=course_key, lowest_passing_grade=None)
         mock_course_runs.return_value = [
             {
                 'key': str(course_key),

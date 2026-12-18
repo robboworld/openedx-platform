@@ -1263,7 +1263,7 @@ class TestEmailChangeMiddleware(TestSafeSessionsLogMixin, TestCase):
         # Register the user with 'john_doe@example.com` email and test password in current browser
         response = self.client.post(self.register_url, {
             "email": 'john_doe@example.com',
-            "name": 'John Doe',
+            "name": 'John Test Doe',
             "username": 'john_doe',
             "password": 'password',
             "honor_code": "true",
@@ -1301,7 +1301,7 @@ class TestEmailChangeMiddleware(TestSafeSessionsLogMixin, TestCase):
         # Register the user with 'john_doe@example.com` email and test password in current browser
         response = self.client.post(self.register_url, {
             "email": 'john_doe@example.com',
-            "name": 'John Doe',
+            "name": 'John Test Doe',
             "username": 'john_doe',
             "password": 'password',
             "honor_code": "true",

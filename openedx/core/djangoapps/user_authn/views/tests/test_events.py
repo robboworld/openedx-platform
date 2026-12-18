@@ -53,7 +53,7 @@ class RegistrationEventTest(UserAPITestCase, OpenEdxEventsTestMixin):
         self.url = reverse("user_api_registration")
         self.user_info = {
             "email": "user@example.com",
-            "name": "Test User",
+            "name": "Test Registration User",
             "username": "test",
             "password": "password",
             "honor_code": "true",

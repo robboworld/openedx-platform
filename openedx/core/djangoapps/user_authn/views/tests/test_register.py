@@ -16,7 +16,6 @@ from django.test.client import RequestFactory
 from django.test.utils import override_settings
 from django.urls import reverse
 from openedx_events.tests.utils import OpenEdxEventsTestMixin
-from pytz import UTC
 from social_django.models import Partial, UserSocialAuth
 from testfixtures import LogCapture
 
@@ -284,7 +283,7 @@ class RegistrationViewValidationErrorTest(
         """
         response = self.client.post(self.url, {
             "email": "bob@example.com",
-            "name": "Bob John Smith http://test.com",
+            "name": "Bob Smith http://test.com",
             "username": "bob",
             "password": "password",
             "honor_code": "true",
@@ -325,7 +324,7 @@ class RegistrationViewValidationErrorTest(
 
         response = self.client.post(self.url, {
             "email": self.EMAIL,
-            "name": "x" * 256,
+            "name": "Bob Smith " + "x" * 246,
             "username": self.USERNAME,
             "password": self.PASSWORD,
             "honor_code": "true",
@@ -923,7 +922,6 @@ class RegistrationViewTestV1(
                     {"value": "", "name": "--", "default": True},
                     {"value": "m", "name": "Male", "default": False},
                     {"value": "f", "name": "Female", "default": False},
-                    {"value": "o", "name": "Other/Prefer Not to Say", "default": False},
                 ],
             }
         )
@@ -943,39 +941,14 @@ class RegistrationViewTestV1(
                     {"value": "", "name": "--", "default": True},
                     {"value": "m", "name": "Male TRANSLATED", "default": False},
                     {"value": "f", "name": "Female TRANSLATED", "default": False},
-                    {"value": "o", "name": "Other/Prefer Not to Say TRANSLATED", "default": False},
                 ],
             }
         )
 
-    def test_register_form_year_of_birth(self):
-        this_year = datetime.now(UTC).year
-        year_options = (
-            [
-                {
-                    "value": "",
-                    "name": "--",
-                    "default": True
-                }
-            ] + [
-                {
-                    "value": str(year),
-                    "name": str(year),
-                    "default": False
-                }
-                for year in range(this_year, this_year - 120, -1)
-            ]
-        )
-        self._assert_reg_field(
-            {"year_of_birth": "optional"},
-            {
-                "name": "year_of_birth",
-                "type": "select",
-                "required": False,
-                "label": "Year of birth",
-                "options": year_options,
-            }
-        )
+    def test_register_form_hides_birth_fields(self):
+        """Online never requests birth data, even with an outdated site configuration."""
+        for field in ('year_of_birth', 'date_of_birth'):
+            self._assert_reg_absent_field({field: 'optional'}, field)
 
     def test_register_form_marketing_emails_opt_in_field(self):
         self._assert_reg_field(
@@ -1319,6 +1292,7 @@ class RegistrationViewTestV1(
         )
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -1350,7 +1324,6 @@ class RegistrationViewTestV1(
             "state",
             "country",
             "gender",
-            "year_of_birth",
             "level_of_education",
             "mailing_address",
             "goals",
@@ -1359,6 +1332,7 @@ class RegistrationViewTestV1(
         ]
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -1404,9 +1378,10 @@ class RegistrationViewTestV1(
         form_desc = json.loads(response.content.decode('utf-8'))
         field_names = [field["name"] for field in form_desc["fields"]]
         assert field_names == ['name', 'username', 'email', 'password', 'city', 'state', 'country', 'gender',
-                               'year_of_birth', 'level_of_education', 'mailing_address', 'goals', 'honor_code']
+                               'level_of_education', 'mailing_address', 'goals', 'honor_code']
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -1449,7 +1424,6 @@ class RegistrationViewTestV1(
             "name",
             "password",
             "gender",
-            "year_of_birth",
             "level_of_education",
             "mailing_address",
             "goals",
@@ -1583,8 +1557,8 @@ class RegistrationViewTestV1(
         sent_email = mail.outbox[0]
         assert sent_email.to == [self.EMAIL]
         assert sent_email.subject == \
-               f'Action Required: Activate your {settings.PLATFORM_NAME} account'
-        assert f'high-quality {settings.PLATFORM_NAME} courses' in sent_email.body
+               f'Требуется действие: активируйте учётную запись {settings.PLATFORM_NAME}'
+        assert f'получить доступ к курсам {settings.PLATFORM_NAME}' in sent_email.body
 
     @ddt.data(
         {"email": ""},
@@ -2093,6 +2067,7 @@ class RegistrationViewTestV2(RegistrationViewTestV1):
         self.url = reverse("user_api_registration_v2")
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -2136,7 +2111,6 @@ class RegistrationViewTestV2(RegistrationViewTestV1):
             "confirm_email",
             "password",
             "gender",
-            "year_of_birth",
             "level_of_education",
             "mailing_address",
             "goals",
@@ -2150,6 +2124,7 @@ class RegistrationViewTestV2(RegistrationViewTestV1):
         ]
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -2196,10 +2171,11 @@ class RegistrationViewTestV2(RegistrationViewTestV1):
         field_names = [field["name"] for field in form_desc["fields"]]
         assert field_names == ['name', 'username', 'email', 'confirm_email',
                                'password', 'city', 'state', 'country',
-                               'gender', 'year_of_birth', 'level_of_education',
+                               'gender', 'level_of_education',
                                'mailing_address', 'goals', 'honor_code']
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -2232,7 +2208,6 @@ class RegistrationViewTestV2(RegistrationViewTestV1):
             "state",
             "country",
             "gender",
-            "year_of_birth",
             "level_of_education",
             "mailing_address",
             "goals",
@@ -2242,6 +2217,7 @@ class RegistrationViewTestV2(RegistrationViewTestV1):
 
     @override_settings(
         ENABLE_COPPA_COMPLIANCE=True,
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -2554,7 +2530,7 @@ class ThirdPartyRegistrationTestMixin(
             "honor_code": "true",
             "country": "US",
             "username": user.username if user else "test_username",
-            "name": user.first_name if user else "test name",
+            "name": user.first_name if user else "Social Test User",
             "email": user.email if user else "test@test.com"
         }
 

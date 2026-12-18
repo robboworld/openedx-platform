@@ -17,7 +17,7 @@ class TestLongUsernameEmail(TestCase):  # lint-amnesty, pylint: disable=missing-
         self.url_params = {
             'username': 'username',
             'email': 'foo_bar' + '@bar.com',
-            'name': 'foo bar',
+            'name': 'Test Email User',
             'password': '123',
             'terms_of_service': 'true',
             'honor_code': 'true',

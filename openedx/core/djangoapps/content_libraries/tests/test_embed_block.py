@@ -143,7 +143,9 @@ class LibrariesEmbedViewTestCase(ContentLibrariesRestApiTest):
             handler_url = re.search(r'<p>handler URL: ([^<]+)</p>', html).group(1)
             assert handler_url.startswith('http')
             handler_url = handler_url.replace('get_fields', 'update_fields')
-            response = self.client.post(handler_url, kwargs, format='json')
+            # Ask for an HTML response so the test client sees the original ValidationError
+            # before the ROBBO API error page can convert it into a generic JSON response.
+            response = self.client.post(handler_url, kwargs, format='json', HTTP_ACCEPT='text/html')
             assert response.status_code == 200
 
         def check_fields(display_name, setting_field, content_field):
@@ -164,12 +166,12 @@ class LibrariesEmbedViewTestCase(ContentLibrariesRestApiTest):
         # Now try changing the authored fields of the published version using a handler:
         html = self._embed_block(block_id, version="published")
         expected_msg = "Do not make changes to a component starting from the published or past versions."
-        with pytest.raises(ValidationError, match=expected_msg) as err:
+        with pytest.raises(ValidationError, match=expected_msg):
             call_update_handler(display_name="DN-X", setting_field="SV-X", content_field="CV-X")
 
         # Now try changing the authored fields of a specific past version using a handler:
         html = self._embed_block(block_id, version=2)
-        with pytest.raises(ValidationError, match=expected_msg) as err:
+        with pytest.raises(ValidationError, match=expected_msg):
             call_update_handler(display_name="DN-X", setting_field="SV-X", content_field="CV-X")
 
         # Make sure the fields were not updated:

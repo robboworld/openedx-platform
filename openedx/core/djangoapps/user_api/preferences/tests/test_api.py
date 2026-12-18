@@ -289,7 +289,7 @@ class UpdateEmailOptInTests(ModuleStoreTestCase):
             'username': username,
             'email': email,
             'password': password,
-            'name': username,
+            'name': 'Test Learner Example',
             'honor_code': 'true',
         })
         assert resp.status_code == 200

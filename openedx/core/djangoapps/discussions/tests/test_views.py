@@ -556,10 +556,14 @@ class DataTest(AuthorizedApiTest, DataTestMixin):
                 key: value,
             }
         }
-        with self.assertRaises(ValidationError):
-            response = self._post(payload)
-            if status.is_client_error(response.status_code):
-                raise ValidationError(str(response.status_code))
+        if key == 'division_scheme':
+            # DRF rejects a blank CharField before the Django model validation runs.
+            assert self._post(payload).status_code == status.HTTP_400_BAD_REQUEST
+        else:
+            # DRF renders JSON. Also accept HTML errors so the test client sees
+            # the original Django ValidationError before ROBBO wraps API errors.
+            with self.assertRaises(ValidationError):
+                self.client.post(self.url, payload, format='json', HTTP_ACCEPT='application/json, text/html')
         self.get_and_assert_defaults()
 
     def test_change_to_lti(self):

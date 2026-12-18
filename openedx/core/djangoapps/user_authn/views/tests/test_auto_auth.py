@@ -62,6 +62,7 @@ class AutoAuthEnabledTestCase(AutoAuthTestCase, ModuleStoreTestCase):
         assert User.objects.count() == 1
         user = User.objects.all()[0]
         assert user.is_active
+        assert user.profile.name == f'Test User {user.username}'
         assert not user.profile.requires_parental_consent()
 
     @patch.dict("django.conf.settings.FEATURES", {'RESTRICT_AUTOMATIC_AUTH': False})
@@ -86,7 +87,7 @@ class AutoAuthEnabledTestCase(AutoAuthTestCase, ModuleStoreTestCase):
         """
         self._auto_auth({
             'username': 'robot', 'password': 'test',
-            'email': 'robot@edx.org', 'full_name': "Robot Name"
+            'email': 'robot@edx.org', 'full_name': "Test Robot Name"
         })
 
         # Check that the user has the correct info
@@ -97,7 +98,7 @@ class AutoAuthEnabledTestCase(AutoAuthTestCase, ModuleStoreTestCase):
 
         # Check that the user has a profile
         user_profile = UserProfile.objects.get(user=user)
-        assert user_profile.name == 'Robot Name'
+        assert user_profile.name == 'Test Robot Name'
 
         # By default, the user should not be global staff
         assert not user.is_staff

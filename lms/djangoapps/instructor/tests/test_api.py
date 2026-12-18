@@ -20,7 +20,7 @@ from django.contrib.auth.models import User  # lint-amnesty, pylint: disable=imp
 from django.core import mail
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.http import HttpRequest, HttpResponse
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.test.client import MULTIPART_CONTENT
 from django.urls import reverse as django_reverse
 from django.utils.translation import gettext as _
@@ -1024,6 +1024,7 @@ class TestInstructorAPIBulkAccountCreationAndEnrollment(SharedModuleStoreTestCas
             assert enrollment.enrollment.mode == CourseMode.HONOR
 
 
+@override_settings(ACE_EMAIL_DEFAULT_LANGUAGE='en')
 @ddt.ddt
 class TestInstructorAPIEnrollment(SharedModuleStoreTestCase, LoginEnrollmentTestCase):
     """
@@ -1879,6 +1880,7 @@ class TestInstructorAPIEnrollment(SharedModuleStoreTestCase, LoginEnrollmentTest
         assert res_json['enrollment_status'] == 'Enrollment status for nonotever@example.com: never enrolled'
 
 
+@override_settings(ACE_EMAIL_DEFAULT_LANGUAGE='en')
 @ddt.ddt
 class TestInstructorAPIBulkBetaEnrollment(SharedModuleStoreTestCase, LoginEnrollmentTestCase):
     """

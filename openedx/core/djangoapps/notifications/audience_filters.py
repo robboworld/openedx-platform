@@ -242,6 +242,8 @@ class NotificationFilter:
         """
         notification_config = COURSE_NOTIFICATION_TYPES.get(notification_type, {})
         applicable_filters = notification_config.get('filters', [])
+        if not applicable_filters:
+            return user_ids
         course = modulestore().get_course(course_key)
         for filter_name in applicable_filters:
             logger.debug(

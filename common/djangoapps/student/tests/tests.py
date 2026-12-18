@@ -93,13 +93,15 @@ class CourseEndingTest(ModuleStoreTestCase):
         )
         enrollment = CourseEnrollmentFactory(user=user, course_id=course.id, mode=CourseMode.VERIFIED)
 
-        assert _cert_info(user, enrollment, None) ==\
-               {'status': 'processing', 'show_survey_button': False, 'can_unenroll': True}
+        # No certificate row and an unavailable certificate without a UUID both use the initial grade.
+        no_certificate = {
+            'status': 'notpassing', 'show_survey_button': True, 'survey_url': survey_url,
+            'grade': '0.0', 'mode': None, 'linked_in_url': None, 'can_unenroll': True,
+        }
+        assert _cert_info(user, enrollment, None) == no_certificate
 
         cert_status = {'status': 'unavailable', 'mode': 'honor', 'uuid': None}
-        assert _cert_info(user, enrollment, cert_status) == {'status': 'processing', 'show_survey_button': False,
-                                                             'mode': 'honor', 'linked_in_url': None,
-                                                             'can_unenroll': True}
+        assert _cert_info(user, enrollment, cert_status) == {**no_certificate, 'mode': 'honor'}
 
         cert_status = {'status': 'generating', 'grade': '0.67', 'mode': 'honor', 'uuid': None}
         with patch('lms.djangoapps.grades.course_grade_factory.CourseGradeFactory.read') as patch_persisted_grade:

@@ -7,7 +7,7 @@ import json
 
 from unittest import mock
 from django.contrib.auth.models import User  # lint-amnesty, pylint: disable=imported-auth-user
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from common.djangoapps.student.models import UserSignupSource
@@ -60,7 +60,7 @@ class TestSite(TestCase):
             "username": self.username,
             "email": "test@example.org",
             "password": "testpass",
-            "name": "Test User",
+            "name": "Test Site User",
             "honor_code": "true",
             "terms_of_service": "true",
         }
@@ -69,9 +69,21 @@ class TestSite(TestCase):
             "city": "foo",
             "state": "foo",
             "country": "US",
-            "company": "foo",
+            "company": "Школа",
             "title": "foo"
         }.items()))
+
+    @override_settings(REGISTRATION_MIN_COMPLETION_SECONDS=5, RATELIMIT_ENABLE=False)
+    def test_registration_duration_threshold(self):
+        """Both LMS and Studio reject missing or too short form durations when the guard is enabled."""
+        for data in (self.params, {**self.params, 'total_registration_time': '4'}):
+            response = self.client.post(self.url, data)
+            assert response.status_code == 403
+            assert response.json()['error_code'] == 'forbidden-request'
+            assert not User.objects.filter(username=self.username).exists()
+        response = self.client.post(self.url, {**self.params, 'total_registration_time': '5'})
+        assert response.status_code == 200
+        assert User.objects.filter(username=self.username).exists()
 
     @mock.patch("openedx.core.djangoapps.site_configuration.helpers.get_value", fake_site_name)
     def test_user_signup_source(self):
@@ -113,5 +125,5 @@ class TestSite(TestCase):
         meta = json.loads(user.profile.meta)
         assert meta['address1'] == 'foo'
         assert meta['state'] == 'foo'
-        assert meta['company'] == 'foo'
+        assert meta['company'] == self.extended_params['company']
         assert meta['title'] == 'foo'

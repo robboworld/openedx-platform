@@ -43,7 +43,6 @@ from lms.djangoapps.certificates import api as certs_api
 from lms.djangoapps.instructor import robbo_learner_access
 from lms.djangoapps.robbo_certificates import readiness as robbo_readiness
 from lms.djangoapps.robbo_course_history.views import dashboard_section as robbo_course_history_section
-from lms.djangoapps.robbo_curator_chat.views import dashboard_section as robbo_curator_chat_section
 from lms.djangoapps.certificates.data import CertificateStatuses
 from lms.djangoapps.certificates.models import (
     CertificateGenerationConfiguration,
@@ -249,7 +248,8 @@ def instructor_dashboard_2(request, course_id):  # lint-amnesty, pylint: disable
     if robbo_history_section is not None:
         sections.append(robbo_history_section)
 
-    # Robbo: learners' questions to the curators and the list of curators (lms/djangoapps/robbo_curator_chat)
+    # Studio loads InstructorDashboardTab, but only the LMS installs the curator chat models.
+    from lms.djangoapps.robbo_curator_chat.views import dashboard_section as robbo_curator_chat_section
     robbo_curator_section = robbo_curator_chat_section(request, course_key)
     if robbo_curator_section is not None:
         sections.append(robbo_curator_section)

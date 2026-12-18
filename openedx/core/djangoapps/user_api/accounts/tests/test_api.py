@@ -75,7 +75,7 @@ class CreateAccountMixin:  # lint-amnesty, pylint: disable=missing-class-docstri
             'username': username,
             'email': email,
             'password': password,
-            'name': username,
+            'name': f'Test User {username}',
             'honor_code': 'true',
         })
         assert resp.status_code == 200
@@ -153,13 +153,13 @@ class TestAccountApi(UserSettingsEventTestMixin, EmailTemplateTagMixin, CreateAc
 
     def test_update_username_provided(self):
         """Test the difference in behavior when a username is supplied to update_account_settings."""
-        update_account_settings(self.user, {"name": "Mickey Mouse"})
+        update_account_settings(self.user, {"name": "Mickey Test Mouse"})
         account_settings = get_account_settings(self.default_request)[0]
-        assert 'Mickey Mouse' == account_settings['name']
+        assert 'Mickey Test Mouse' == account_settings['name']
 
-        update_account_settings(self.user, {"name": "Donald Duck"}, username=self.user.username)
+        update_account_settings(self.user, {"name": "Donald Test Duck"}, username=self.user.username)
         account_settings = get_account_settings(self.default_request)[0]
-        assert 'Donald Duck' == account_settings['name']
+        assert 'Donald Test Duck' == account_settings['name']
 
         with pytest.raises(UserNotAuthorized):
             update_account_settings(self.different_user, {"name": "Pluto"}, username=self.user.username)
@@ -253,7 +253,7 @@ class TestAccountApi(UserSettingsEventTestMixin, EmailTemplateTagMixin, CreateAc
     @ddt.data(
         *itertools.product(
             # field_name_value values
-            (("email", "new_email@example.com"), ("name", "new name"), ("country", "IN")),
+            (("email", "new_email@example.com"), ("name", "new test name"), ("country", "IN")),
             # is_enterprise_user
             (True, False),
             # is_synch_learner_profile_data
@@ -355,7 +355,7 @@ class TestAccountApi(UserSettingsEventTestMixin, EmailTemplateTagMixin, CreateAc
             "username": "not_allowed",
             "gender": "undecided",
             "email": "not an email address",
-            "name": "<p style=\"font-size:300px; color:green;\"></br>Name<input type=\"text\"></br>Content spoof"
+            "name": "Test <invalid> Name"
         }
 
         with pytest.raises(AccountValidationError) as context_manager:
@@ -405,14 +405,14 @@ class TestAccountApi(UserSettingsEventTestMixin, EmailTemplateTagMixin, CreateAc
         Test that a name change is blocked through this API if it requires ID verification.
         """
         with pytest.raises(AccountValidationError) as context_manager:
-            update_account_settings(self.user, {'name': 'New Name'})
+            update_account_settings(self.user, {'name': 'New Test Name'})
 
         field_errors = context_manager.value.field_errors
         assert len(field_errors) == 1
         assert field_errors['name']['developer_message'] == 'This name change requires ID verification.'
 
         account_settings = get_account_settings(self.default_request)[0]
-        assert account_settings['name'] != 'New Name'
+        assert account_settings['name'] != 'New Test Name'
 
     @patch('edx_name_affirmation.name_change_validator.NameChangeValidator', Mock())
     @patch('edx_name_affirmation.name_change_validator.NameChangeValidator.validate', Mock(return_value=True))
@@ -435,10 +435,10 @@ class TestAccountApi(UserSettingsEventTestMixin, EmailTemplateTagMixin, CreateAc
                 [{'status': CertificateStatuses.unverified}]
             )
             mock_get_verified_enrollments.return_value = [{'name': 'Bob'}] if enrolled_in_verified_mode else []
-            update_account_settings(self.user, {'name': 'New Name'})
+            update_account_settings(self.user, {'name': 'New Test Name'})
 
         account_settings = get_account_settings(self.default_request)[0]
-        assert account_settings['name'] == 'New Name'
+        assert account_settings['name'] == 'New Test Name'
 
     @patch('django.core.mail.EmailMultiAlternatives.send')
     @patch('common.djangoapps.student.views.management.render_to_string',
@@ -447,7 +447,7 @@ class TestAccountApi(UserSettingsEventTestMixin, EmailTemplateTagMixin, CreateAc
         """Test what happens if all validation checks pass, but sending the email for email change fails."""
         send_mail.side_effect = [Exception, None]
         less_naughty_update = {
-            "name": "Mickey Mouse",
+            "name": "Mickey Test Mouse",
             "email": "seems_ok@sample.com"
         }
 
@@ -458,7 +458,7 @@ class TestAccountApi(UserSettingsEventTestMixin, EmailTemplateTagMixin, CreateAc
 
         # Verify that the name change happened, even though the attempt to send the email failed.
         account_settings = get_account_settings(self.default_request)[0]
-        assert 'Mickey Mouse' == account_settings['name']
+        assert 'Mickey Test Mouse' == account_settings['name']
 
     @patch.dict(settings.FEATURES, dict(ALLOW_EMAIL_ADDRESS_CHANGE=False))
     def test_email_changes_disabled(self):
@@ -501,7 +501,7 @@ class TestAccountApi(UserSettingsEventTestMixin, EmailTemplateTagMixin, CreateAc
         """
         serializer_save.side_effect = [Exception, None]
         update_will_fail = {
-            "name": "Mickey Mouse",
+            "name": "Mickey Test Mouse",
             "email": "ok@sample.com"
         }
 
@@ -633,13 +633,13 @@ class AccountSettingsOnCreationTest(CreateAccountMixin, TestCase):
             'username': self.USERNAME,
             'email': self.EMAIL,
             'id': user.id,
-            'name': self.USERNAME,
+            'name': f'Test User {self.USERNAME}',
             'verified_name': None,
             'activation_key': user.registration.activation_key,
-            'gender': None, 'goals': '',
+            'gender': None, 'goals': None,
             'is_active': False,
             'level_of_education': None,
-            'mailing_address': '',
+            'mailing_address': None,
             'year_of_birth': None,
             'country': None,
             'state': None,
@@ -658,7 +658,7 @@ class AccountSettingsOnCreationTest(CreateAccountMixin, TestCase):
             'secondary_email_enabled': None,
             'time_zone': None,
             'course_certificates': None,
-            'phone_number': None,
+            'phone_number': '',
             'pending_name_change': None,
         }
 

@@ -60,7 +60,7 @@ else:
       <div class="message-copy">
         % if cert_status['status'] == CertificateStatuses.downloadable or cert_status['status'] == CertificateStatuses.requesting:
             ${_("Congratulations! Your certificate is ready.")}
-        % elif cert_status['status'] == 'notpassing':
+        % elif cert_status['status'] == 'notpassing' and course_overview.lowest_passing_grade is not None:
           % if enrollment.mode != 'audit':
             ${_("Grade required for a {cert_name_short}:").format(cert_name_short=cert_name_short)}
           % else:

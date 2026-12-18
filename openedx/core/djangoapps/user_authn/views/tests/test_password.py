@@ -234,11 +234,11 @@ class TestPasswordChange(CreateAccountMixin, CacheIsolationTestCase):
         html_body = sent_message.alternatives[0][0]
 
         for email_body in [text_body, html_body]:
-            msg = 'However, there is currently no user account associated with your email address: {email}'.format(
+            msg = 'Сейчас нет учётной записи, связанной с адресом {email}'.format(
                 email=bad_email
             )
 
-            assert f'reset for your user account at {settings.PLATFORM_NAME}' in email_body
+            assert f'сброс пароля для учётной записи на {settings.PLATFORM_NAME}' in email_body
             assert 'password_reset_confirm' not in email_body, 'The link should not be added if user was not found'
             assert msg in email_body
 

@@ -297,10 +297,8 @@ class ResetPasswordTests(EventTestMixin, CacheIsolationTestCase):
         assert response.status_code == status
 
     @skip_unless_lms
-    @ddt.data(('plain_text', "You're receiving this e-mail because you requested a password reset"),
-              ('html', "You&#x27;re receiving this e-mail because you requested a password reset"))
-    @ddt.unpack
-    def test_reset_password_email(self, body_type, expected_output):
+    @ddt.data('plain_text', 'html')
+    def test_reset_password_email(self, body_type):
         """Tests contents of reset password email, and that user is not active"""
         good_req = self.request_factory.post('/password_reset/', {'email': self.user.email})
         good_req.user = self.user
@@ -326,8 +324,8 @@ class ResetPasswordTests(EventTestMixin, CacheIsolationTestCase):
 
         body = bodies[body_type]
 
-        assert 'Password reset' in sent_message.subject
-        assert expected_output in body
+        assert 'Сброс пароля' in sent_message.subject
+        assert 'Вы получили это письмо, потому что запросили сброс пароля' in body
         assert sent_message.from_email == from_email
         assert len(sent_message.to) == 1
         assert self.user.email in sent_message.to
@@ -359,7 +357,7 @@ class ResetPasswordTests(EventTestMixin, CacheIsolationTestCase):
         password_reset(req)
         sent_message = mail.outbox[0]
         msg = sent_message.body
-        expected_msg = "Please go to the following page and choose a new password:\n\n" + protocol
+        expected_msg = "Перейдите по ссылке, чтобы задать новый пароль:\n" + protocol
 
         assert expected_msg in msg
 
@@ -387,13 +385,13 @@ class ResetPasswordTests(EventTestMixin, CacheIsolationTestCase):
                 sent_message = mail.outbox[0]
                 msg = sent_message.body
 
-                reset_msg = "you requested a password reset for your user account at {}"
+                reset_msg = "запросили сброс пароля для учётной записи на {}"
                 reset_msg = reset_msg.format(site_name)
 
                 assert reset_msg in msg
                 assert settings.AUTHN_MICROFRONTEND_URL in msg
 
-                sign_off = f"The {platform_name} Team"
+                sign_off = f"команда {platform_name}"
                 assert sign_off in msg
 
                 self.assert_event_emitted(
@@ -426,7 +424,7 @@ class ResetPasswordTests(EventTestMixin, CacheIsolationTestCase):
 
         body = bodies[body_type]
 
-        reset_msg = "you requested a password reset for your user account at {}".format(
+        reset_msg = "запросили сброс пароля для учётной записи на {}".format(
             fake_get_value('PLATFORM_NAME')
         )
 
@@ -573,8 +571,8 @@ class ResetPasswordTests(EventTestMixin, CacheIsolationTestCase):
         assert expected_user_password == user.password
 
         self.assert_email_sent_successfully({
-            'subject': 'Password reset completed',
-            'body': 'This is to confirm that you have successfully changed your password'
+            'subject': f'Пароль на {settings.PLATFORM_NAME} изменён',
+            'body': f'пароль для учётной записи {settings.PLATFORM_NAME} успешно изменён'
         })
 
     @override_settings(AUTH_PASSWORD_VALIDATORS=[
@@ -943,8 +941,8 @@ class ResetPasswordAPITests(EventTestMixin, CacheIsolationTestCase):
         sent_message = mail.outbox[0]
         body = sent_message.body
 
-        assert 'Password reset completed' in sent_message.subject
-        assert 'This is to confirm that you have successfully changed your password' in body
+        assert f'Пароль на {settings.PLATFORM_NAME} изменён' in sent_message.subject
+        assert f'пароль для учётной записи {settings.PLATFORM_NAME} успешно изменён' in body
         assert sent_message.from_email == from_email
         assert len(sent_message.to) == 1
         assert updated_user.email in sent_message.to[0]

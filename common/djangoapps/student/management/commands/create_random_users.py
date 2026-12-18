@@ -16,7 +16,7 @@ def random_user_data_generator(num_users):
             'username': f'user_{identification}',
             'email': f'email_{identification}@example.com',
             'password': '12345',
-            'name': f'User {identification}',
+            'name': f'Test User {identification}',
         }
 
 
