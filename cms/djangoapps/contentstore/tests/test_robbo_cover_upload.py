@@ -28,6 +28,7 @@ class RobboCoverUploadTestCase(CourseTestCase):
         self.url = reverse_course_url('assets_handler', self.course.id)
 
     def _post(self, color, name='cover.png', **extra):
+        """Upload a generated cover image."""
         buff = BytesIO()
         Image.new('RGB', (60, 30), color).save(buff, 'PNG')
         buff.seek(0)

@@ -80,8 +80,8 @@ LINK_TEXTS_RU = {
 
 def _message(msgid):
     if robbo_ora_russian_active():
-        return LISTING_RU.get(msgid, _(msgid))
-    return _(msgid)
+        return LISTING_RU.get(msgid, _(msgid))  # pylint: disable=translation-of-non-string
+    return _(msgid)  # pylint: disable=translation-of-non-string
 
 
 def _learner_grading(course_key):

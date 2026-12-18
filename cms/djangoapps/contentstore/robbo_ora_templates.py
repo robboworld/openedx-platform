@@ -55,4 +55,4 @@ def patch_ora_creation_templates():
 
     OpenAssessmentTemplatesMixin.templates = templates
     OpenAssessmentTemplatesMixin.filter_templates = filter_templates
-    OpenAssessmentTemplatesMixin._robbo_templates_patched = True
+    OpenAssessmentTemplatesMixin._robbo_templates_patched = True  # pylint: disable=protected-access

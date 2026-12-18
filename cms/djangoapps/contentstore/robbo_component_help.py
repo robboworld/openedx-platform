@@ -38,7 +38,9 @@ ROBBO_COMPONENT_DESCRIPTIONS = {
         'Opens a tool from another site inside the course (LTI standard) and can take the grade from it.'
     ),
     'word_cloud': gettext_noop('Learners type words, and the most frequent ones form a cloud.'),
-    'split_test': gettext_noop('Shows different versions of the content to different groups of learners to compare them.'),
+    'split_test': gettext_noop(
+        'Shows different versions of the content to different groups of learners to compare them.'
+    ),
     'conditional': gettext_noop('Shows content only after the learner has done another component.'),
 }
 
@@ -46,4 +48,4 @@ ROBBO_COMPONENT_DESCRIPTIONS = {
 def component_description(category):
     """The description of an advanced component type in the current language, or None."""
     text = ROBBO_COMPONENT_DESCRIPTIONS.get(category)
-    return gettext(text) if text else None
+    return gettext(text) if text else None  # pylint: disable=translation-of-non-string

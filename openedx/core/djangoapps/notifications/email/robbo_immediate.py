@@ -67,6 +67,7 @@ def _user_language(user):
 
 
 def _render(notification, lang):
+    """Render an immediate notification in the recipient's language."""
     body = notification_html(notification.notification_type, notification.content_context, lang)
     if not body:
         return None

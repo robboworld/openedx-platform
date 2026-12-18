@@ -46,6 +46,7 @@ def _setting(name):
 
 
 def _aware(value):
+    """Normalize a timestamp for comparison with the current time."""
     if value is None:
         return None
     if isinstance(value, str):
@@ -59,6 +60,7 @@ def _aware(value):
 
 
 def active_courses(now):
+    """Find courses active at the specified time."""
     from openedx.core.djangoapps.content.course_overviews.models import CourseOverview  # pylint: disable=import-outside-toplevel
     from openedx.core.djangoapps.notifications.config.waffle import ENABLE_NOTIFICATIONS  # pylint: disable=import-outside-toplevel
     courses = CourseOverview.objects.filter(Q(start__lte=now) | Q(start__isnull=True)).filter(
@@ -97,6 +99,7 @@ class CourseState:
         self._submitted = None
 
     def _walk(self, block, parent_start=None):
+        """Visit course blocks while tracking inherited start dates."""
         if getattr(block, 'visible_to_staff_only', False):
             return
         block_id = str(block.location)
@@ -146,6 +149,7 @@ class CourseState:
 
 
 def deadlines_soon(state, now):
+    """Notify learners about upcoming deadlines for unfinished work."""
     sent = 0
     until = now + timedelta(hours=_setting('deadline_window_hours'))
     for block_id, (name, due, kind) in state.due.items():
@@ -156,11 +160,13 @@ def deadlines_soon(state, now):
                 continue
             sent += notify([learner.id], state.key, 'learning', 'learner_deadline_soon',
                            {'block_name': name, 'due': due.isoformat(), 'due_text': due.strftime('%Y-%m-%d %H:%M UTC')},
-                           lms_url(f'/courses/{state.key}/jump_to/{block_id}'), mark=f'deadline:{block_id}:{due.date()}')
+                           lms_url(f'/courses/{state.key}/jump_to/{block_id}'),
+                           mark=f'deadline:{block_id}:{due.date()}')
     return sent
 
 
 def sections_released(state, now):
+    """Notify learners about newly released sections."""
     sent = 0
     since = now - timedelta(hours=_setting('released_window_hours'))
     course_start = _aware(state.overview.start)
@@ -174,6 +180,7 @@ def sections_released(state, now):
 
 
 def missed_deadlines(state, now):
+    """Find overdue work for the course's learners."""
     sent = 0
     since = now - timedelta(hours=_setting('missed_window_hours'))
     for block_id, (name, due, kind) in state.due.items():
@@ -190,6 +197,7 @@ def missed_deadlines(state, now):
 
 
 def reviews_overdue(state, now):
+    """Notify reviewers of outstanding submissions."""
     from common.djangoapps.student.models import user_by_anonymous_id  # pylint: disable=import-outside-toplevel
     from openassessment.workflow.models import AssessmentWorkflow  # pylint: disable=import-outside-toplevel
     from submissions.models import Submission  # pylint: disable=import-outside-toplevel
@@ -232,6 +240,7 @@ def last_activity(state):
 
 
 def inactive_learners(state, now):
+    """Identify learners with prolonged inactivity."""
     sent = 0
     days = _setting('inactive_days')
     seen = last_activity(state)
@@ -246,6 +255,7 @@ def inactive_learners(state, now):
 
 
 def weekly_report(state, now):
+    """Build and send the course team's weekly activity summary."""
     from lms.djangoapps.courseware.models import StudentModule  # pylint: disable=import-outside-toplevel
     from openassessment.workflow.models import AssessmentWorkflow  # pylint: disable=import-outside-toplevel
     from submissions.models import Submission  # pylint: disable=import-outside-toplevel
@@ -271,7 +281,8 @@ def weekly_report(state, now):
     )
     from common.djangoapps.student.models import anonymous_id_for_user  # pylint: disable=import-outside-toplevel
     learner_ids = [anonymous_id_for_user(learner, state.key) for learner in state.learners]
-    answers = Submission.objects.filter(student_item__course_id=str(state.key), student_item__student_id__in=learner_ids,
+    answers = Submission.objects.filter(student_item__course_id=str(state.key),
+                                        student_item__student_id__in=learner_ids,
                                         student_item__item_id__in=list(state.oras), status='A')
     ora_submitted = answers.filter(created_at__gte=week_ago).count()
     staff_items = [ora_id for ora_id, ora in state.oras.items() if ora['staff_step']]

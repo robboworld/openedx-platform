@@ -76,8 +76,8 @@ def asset_names(raw):
     """
     raw = _TAIL_RE.sub('', html.unescape(raw))
     names = set()
-    for candidate in {raw, unquote(raw)}:
-        for variant in {candidate, unicodedata.normalize('NFC', candidate)}:
+    for candidate in (raw, unquote(raw)):
+        for variant in (candidate, unicodedata.normalize('NFC', candidate)):
             if variant:
                 names.add(AssetLocator.clean_keeping_underscores(variant.replace('/', '_')))
     return names
@@ -174,6 +174,7 @@ class _IndexBuilder:
             self.add(name, None, entry_factory)
 
     def add(self, name, triple, entry_factory, published_only=False):
+        """Record an asset reference once per usage location."""
         other_course = triple if triple and triple not in self.own else None
         entry = entry_factory()
         robbo = entry['robbo']
@@ -231,6 +232,7 @@ def _block_entry(path, field):
 
 
 def _scan_course_block(builder, course):
+    """Collect references stored on the course block itself."""
     course_key = builder.course_key
     details_url = _course_url('settings/details', course_key)
     for field_name, kind in COURSE_IMAGE_FIELDS:
@@ -276,6 +278,7 @@ def _scan_course_block(builder, course):
 
 
 def _detached_entry(block, course_key):
+    """Build a usage entry for content outside the normal course tree."""
     category = block.category
     block_id = block.location.block_id
     if category == 'course_info':
@@ -302,6 +305,7 @@ def _detached_entry(block, course_key):
 
 
 def _scan_branch(builder, published_only=False):
+    """Index asset references for the requested course branch."""
     store = modulestore()
     course_key = builder.course_key
     items = store.get_items(course_key)
@@ -356,13 +360,15 @@ def _scan_branch(builder, published_only=False):
 
 
 def _versions(course_key):
+    """Return draft and published course versions for cache invalidation."""
     store = modulestore()
-    versions = []
-    for branch in (ModuleStoreEnum.Branch.draft_preferred, ModuleStoreEnum.Branch.published_only):
+
+    def version(branch):
         with store.branch_setting(branch, course_key):
             course = store.get_course(course_key, depth=0)
-        versions.append(str(getattr(course, 'course_version', None) or '') if course else '')
-    return versions
+        return str(getattr(course, 'course_version', None) or '') if course else ''
+
+    return version(ModuleStoreEnum.Branch.draft_preferred), version(ModuleStoreEnum.Branch.published_only)
 
 
 def get_usage_index(course_key):
@@ -394,6 +400,7 @@ def get_usage_index(course_key):
 
 
 def _sort_key(entry):
+    """Order asset references for display in Studio."""
     robbo = entry['robbo']
     kind = robbo['kind']
     order = KIND_ORDER.index(kind) if kind in KIND_ORDER else len(KIND_ORDER)

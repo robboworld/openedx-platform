@@ -118,6 +118,7 @@ def left_to_notifications(status):
 
 
 def _title(key):
+    """Build the task email title for this course."""
     if isinstance(key, LibraryLocator):
         from xmodule.modulestore.django import modulestore  # pylint: disable=import-outside-toplevel
         try:
@@ -129,6 +130,7 @@ def _title(key):
 
 
 def _url(operation, key):
+    """Choose the Studio link for the completed operation."""
     studio = (getattr(settings, 'CMS_ROOT_URL', '') or f"//{getattr(settings, 'CMS_BASE', '')}").rstrip('/')
     if isinstance(key, LibraryLocator):
         return f'{studio}/{operation}/{key}' if operation in ('export', 'import') else f'{studio}/library/{key}'
@@ -179,7 +181,8 @@ def render(status, lang, olx_validation_text=None):
         f'<p style="margin:0 0 8px;color:{TEXT};font-size:16px;line-height:1.5"><strong>{escape(headline)}</strong></p>'
         + (f'<p style="margin:0 0 8px;color:{TEXT};font-size:14px;line-height:1.5">'
            f'{escape(texts["reason"])}: {escape(reason)}</p>' if reason else '')
-        + (f'<p style="margin:0 0 20px;color:{MUTED};font-size:14px;line-height:1.5">{escape(hint)}</p>' if hint else '')
+        + (f'<p style="margin:0 0 20px;color:{MUTED};font-size:14px;line-height:1.5">'
+           f'{escape(hint)}</p>' if hint else '')
         + button(url, label) + lists
     )
     html = frame(lang, inner, texts['note'])

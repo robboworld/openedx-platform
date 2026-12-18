@@ -68,6 +68,7 @@ def _new_learner_progress(user, overview) -> Dict[Any, Dict[str, int]]:
 
 
 def _serialize_preview_card(user, overview) -> Dict[str, Any]:
+    """Build a dashboard preview of a course card."""
     course_key = overview.id
     enrollment = CourseEnrollment(
         user=user,

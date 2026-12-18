@@ -100,6 +100,7 @@ class ImportAssetLinks:
         return self._known[name]
 
     def _in_store(self, name):
+        """Check whether the named asset exists in storage."""
         if self.content_store is None:
             return False
         try:
@@ -112,6 +113,7 @@ class ImportAssetLinks:
             return False
 
     def _is_own_course(self, course):
+        """Check whether the reference belongs to this course."""
         try:
             course_key = CourseLocator.from_string(f'course-v1:{course}')
         except InvalidKeyError:

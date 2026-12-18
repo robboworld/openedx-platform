@@ -27,6 +27,7 @@ DEFAULT_TTL = 3600
 
 
 class Command(BaseCommand):
+    """Enable the course asset cache."""
     help = 'Set the browser cache TTL for unlocked course assets (default: 1 hour).'
 
     def add_arguments(self, parser):

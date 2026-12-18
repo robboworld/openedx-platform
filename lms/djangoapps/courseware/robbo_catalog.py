@@ -504,7 +504,6 @@ def _catalog_course_image_url(course) -> str:
     return course_image_or_placeholder(url)
 
 
-
 def _catalog_course_uses_placeholder_image(course) -> bool:
     """True when the card will show the platform default / missing-course artwork."""
     raw = (_catalog_course_image_url(course) or '').strip()

@@ -120,7 +120,11 @@ ROBBO_ORA_RU_STRINGS = {
     "Select file types above to set their size limits.": "Выберите типы файлов выше, чтобы задать для них ограничения.",
     "Maximum file size:": "Максимальный размер файла:",
     "%(ext)s — up to %(mb)s MB": "%(ext)s — до %(mb)s МБ",
-    "Learners must enter a short description for each file before uploading. This requirement is built into Open Response Assessment and cannot be turned off in these settings.": (
+    (
+        "Learners must enter a short description for each file before uploading. This "
+        "requirement is built into Open Response Assessment and cannot be turned off in these "
+        "settings."
+    ): (
         "Перед загрузкой учащийся должен указать краткое описание каждого файла. Это требование встроено "
         "в задание с развёрнутым ответом и не отключается в этих настройках."
     ),
@@ -185,7 +189,12 @@ ROBBO_ORA_RU_STRINGS = {
     "You have not yet received all necessary peer reviews to determine your final grade.": (
         "Вы ещё не получили все необходимые взаимные оценки для итоговой оценки."
     ),
-    "You have completed your steps in the assignment, but some assessments still need to be done on your response. When the assessments of your response are complete, you will see feedback from everyone who assessed your response, and you will receive your final grade.": (
+    (
+        "You have completed your steps in the assignment, but some assessments still need to "
+        "be done on your response. When the assessments of your response are complete, you "
+        "will see feedback from everyone who assessed your response, and you will receive "
+        "your final grade."
+    ): (
         "Вы выполнили свои шаги, но по вашему ответу ещё нужны оценки. "
         "Когда проверка завершится, вы увидите отзывы оценивших и получите итоговую оценку."
     ),
@@ -247,6 +256,7 @@ class _RobboOraTranslatorWrapper:
         self._inner = inner
 
     def _translate(self, msgid):
+        """Prefer the Russian ORA catalog when active, then use the original translator."""
         if not robbo_ora_russian_active():
             if hasattr(self._inner, 'gettext'):
                 return self._inner.gettext(msgid)
@@ -283,7 +293,7 @@ def patch_ora_xblock_i18n():
             self.translator = _RobboOraTranslatorWrapper(self.translator)
 
     XBlockI18nService.__init__ = patched_init
-    XBlockI18nService._robbo_ora_i18n_patched = True
+    XBlockI18nService._robbo_ora_i18n_patched = True  # pylint: disable=protected-access
 
 
 # JS gettext() in ORA iframe (djangojs.js may be en or missing entries).
@@ -356,7 +366,10 @@ ROBBO_ORA_JS_CATALOG = {
     "Grade Status": "Статус оценки",
     "Staff Grader": "Оценивание персоналом",
     "View and grade responses": "Просмотр и оценка ответов",
-    "If you leave this page without saving or submitting your response, you will lose any work you have done on the response.": (
+    (
+        "If you leave this page without saving or submitting your response, you will lose any "
+        "work you have done on the response."
+    ): (
         "Если вы покинете страницу без сохранения или отправки ответа, введённый текст будет потерян."
     ),
     # File upload UI (client-side). ORA builds labels from gettext('Describe ')+name+gettext('(required):');
@@ -391,7 +404,10 @@ ROBBO_ORA_JS_CATALOG = {
         "Удалить этот файл? Восстановить его будет нельзя.\nФайл: "
     ),
     "Your file has been deleted or path has been changed: ": "Файл удалён или путь изменён: ",
-    "Too many files: the limit is {max}. Already uploaded: {saved}, selected: {selected}. Choose no more than {left}.": (
+    (
+        "Too many files: the limit is {max}. Already uploaded: {saved}, selected: {selected}. "
+        "Choose no more than {left}."
+    ): (
         "Слишком много файлов: можно прикрепить не более {max}. Уже загружено: {saved}, выбрано: {selected}. "
         "Выберите не больше {left}."
     ),
@@ -422,7 +438,7 @@ def robbo_ora_catalog_message(msgid, **kwargs):
     """
     from django.utils.translation import gettext as _
 
-    text = get_robbo_ora_runtime_catalog().get(msgid, _(msgid))
+    text = get_robbo_ora_runtime_catalog().get(msgid, _(msgid))  # pylint: disable=translation-of-non-string
     if kwargs:
         return text % kwargs
     return text
@@ -440,7 +456,7 @@ def patch_robbo_ora_django_catalog():
         catalog = trans_real.translation('ru')
         # TranslationCatalog.update(dict) raises on Django 4.x; assign entries directly.
         for msgid, msgstr in merged.items():
-            catalog._catalog[msgid] = msgstr
+            catalog._catalog[msgid] = msgstr  # pylint: disable=protected-access
     except Exception:  # pylint: disable=broad-except
         pass
 

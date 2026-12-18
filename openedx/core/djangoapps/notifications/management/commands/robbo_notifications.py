@@ -18,6 +18,7 @@ from openedx.core.djangoapps.notifications.robbo_scheduled import CHECKS, run
 
 
 class Command(BaseCommand):
+    """Run scheduled ROBBO notifications."""
     help = 'Robbo: send time-based notifications (deadlines, new sections, overdue reviews, weekly report).'
 
     def add_arguments(self, parser):
@@ -30,6 +31,8 @@ class Command(BaseCommand):
         unknown = set(only) - set(CHECKS)
         if unknown:
             raise CommandError(f'Unknown checks: {", ".join(sorted(unknown))}')
-        totals = run(only=only or None, weekly=True if options['weekly'] else None, course_ids=options['course'] or None)
+        totals = run(
+            only=only or None, weekly=True if options['weekly'] else None, course_ids=options['course'] or None
+        )
         for name, count in totals.items():
             self.stdout.write(f'{name}: {count}')

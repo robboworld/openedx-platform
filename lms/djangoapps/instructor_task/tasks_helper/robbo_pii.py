@@ -56,6 +56,7 @@ _TITLE_RE = re.compile(r"course_title='((?:\\'|[^'])*)'")
 
 
 def _profile_meta(profile) -> Dict[str, object]:
+    """Decode optional profile metadata for the report."""
     if profile is None or not getattr(profile, 'meta', ''):
         return {}
     try:
@@ -78,6 +79,7 @@ def _interest_titles_from_profile(profile) -> Set[str]:
 
 
 def _interest_log_paths() -> List[str]:
+    """Locate the course interest records used in the report."""
     configured = getattr(settings, 'ROBBO_COURSE_INTEREST_LOG_PATHS', [])
     if isinstance(configured, str):
         configured = [configured]
@@ -87,6 +89,7 @@ def _interest_log_paths() -> List[str]:
 
 
 def _interest_titles_from_logs() -> Dict[int, Set[str]]:
+    """Group requested course titles by user ID."""
     by_user: Dict[int, Set[str]] = {}
     for path in _interest_log_paths():
         try:
@@ -106,6 +109,7 @@ def _interest_titles_from_logs() -> Dict[int, Set[str]]:
 
 
 def _released_graded_test_percents(course_grade) -> List[float]:
+    """Return percentages for released graded tests."""
     percents: List[float] = []
     for chapter in course_grade.chapter_grades.values():
         for section in chapter['sections']:
@@ -167,6 +171,7 @@ def _prefix_row_values(
     user,
     course_id,
 ) -> List[object]:
+    """Build the leading columns of the learner row."""
     enrolled = 'yes' if CourseEnrollment.is_enrolled(user, course_id) else 'no'
     active = 'yes' if user.is_active else 'no'
     cells: List[object] = []
@@ -184,6 +189,7 @@ def _prefix_row_values(
 
 
 def _trailer_column_names(leading_features: List[str]) -> List[str]:
+    """List the columns following the standard profile fields."""
     names = ['report_course_id']
     if 'external_user_key' in leading_features:
         names.append('external_user_key')
@@ -198,6 +204,7 @@ def _trailer_row_values(
     _user,
     course_id,
 ) -> List[object]:
+    """Build the trailing columns of the learner row."""
     cells: List[object] = [str(course_id)]
     if 'external_user_key' in leading_features:
         cells.append(base_row.get('external_user_key', ''))
@@ -317,6 +324,7 @@ def _theory_path_xyz(user, course_id) -> str:
 
 
 def _middle_headers() -> List[str]:
+    """Return the headers between the leading and trailing groups."""
     interest_headers = [
         f'interest_{_slugify_interest_column(stub["id"])}'
         for stub in get_robbo_catalog_stubs()
@@ -340,6 +348,7 @@ def _all_users_for_robbo_csv(query_features: List[str]):
 
 
 def _batch_external_user_key_map(users: List[User]) -> Dict[int, object]:
+    """Load external identifiers for this batch of learners."""
     mapping: Dict[int, object] = {}
     if not users:
         return mapping

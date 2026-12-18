@@ -59,10 +59,10 @@ def _russian_display_name(name):
     if not name:
         return name
     with translation.override('ru'):
-        return _(name)
+        return _(name)  # pylint: disable=translation-of-non-string
 
 
-def create_xblock(parent_locator, user, category, display_name, boilerplate=None, is_entrance_exam=False):
+def create_xblock(parent_locator, user, category, display_name, boilerplate=None, is_entrance_exam=False):  # pylint: disable=too-many-statements
     """
     Performs the actual grunt work of creating items/xblocks -- knows nothing about requests, views, etc.
     """

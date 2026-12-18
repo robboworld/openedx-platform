@@ -58,6 +58,7 @@ def learner_name(user):
 
 
 def course_team(course_key, exclude=()):
+    """Return course team members except the specified users."""
     from common.djangoapps.student.models import CourseAccessRole  # pylint: disable=import-outside-toplevel
     from openedx.core.djangoapps.notifications.utils import ROBBO_COURSE_TEAM_ROLES  # pylint: disable=import-outside-toplevel
     ids = set(CourseAccessRole.objects.filter(
@@ -113,6 +114,7 @@ def on_certificate_created(signal, sender, certificate, **kwargs):  # pylint: di
 
 
 def on_enrollment_created(signal, sender, enrollment, **kwargs):  # pylint: disable=unused-argument
+    """Handle a new course enrollment."""
     course_key = enrollment.course.course_key
     learner = User.objects.filter(id=enrollment.user.id).select_related('profile').first()
     if learner is None or learner.id in course_team(course_key):
@@ -127,6 +129,7 @@ def on_enrollment_created(signal, sender, enrollment, **kwargs):  # pylint: disa
 
 
 def on_unenrollment(signal, sender, enrollment, **kwargs):  # pylint: disable=unused-argument
+    """Handle removal of a course enrollment."""
     course_key = enrollment.course.course_key
     learner = User.objects.filter(id=enrollment.user.id).select_related('profile').first()
     if learner is None or learner.id in course_team(course_key):
@@ -181,6 +184,7 @@ def on_subsection_override_saved(sender, instance, **kwargs):  # pylint: disable
 # --- Studio ---------------------------------------------------------------------------------------
 
 def on_course_published(sender, course_key, **kwargs):  # pylint: disable=unused-argument
+    """Notify followers of published course changes."""
     actor = _actor()
     if actor is None or not isinstance(course_key, CourseKey) or getattr(course_key, 'deprecated', False):
         return

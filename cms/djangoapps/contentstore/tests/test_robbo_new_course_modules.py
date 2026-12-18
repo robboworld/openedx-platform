@@ -30,6 +30,7 @@ class NewCourseModulesTest(CourseTestCase):
         return response.data['robbo_new_course_modules']
 
     def create(self, run, advanced_modules):
+        """Create a course with the requested advanced modules."""
         response = self.client.ajax_post('/course/', {
             'org': 'RobboX',
             'number': 'Mods',

@@ -24,6 +24,7 @@ class StudioHistoryTest(CourseTestCase):
         return list(CourseAction.objects.filter(course_key=self.course.id).order_by('id'))
 
     def create_chapter(self, name='Раздел'):
+        """Create a chapter for the history tests."""
         response = self.client.ajax_post(reverse('xblock_handler'), {
             'parent_locator': str(self.course.location), 'category': 'chapter', 'display_name': name,
         })

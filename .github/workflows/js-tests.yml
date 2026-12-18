@@ -1,10 +1,14 @@
 name: Javascript tests
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches:
       - master
+      - robbo/online
+      - robbo/courses
+      - robbo/skill
 
 jobs:
   run_tests:
@@ -19,8 +23,6 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
-      - name: Fetch master to compare coverage
-        run: git fetch --depth=1 origin master
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -50,7 +52,7 @@ jobs:
       - name: Get pip cache dir
         id: pip-cache-dir
         run: |
-          echo "dir=$(pip cache dir)" >> $GITHUB_OUTPUT
+          echo "dir=$(pip cache dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache pip dependencies
         id: cache-dependencies

@@ -62,6 +62,7 @@ def _existing_attrs(asset_key):
 
 
 def _upload_md5(upload_file):
+    """Compute the content digest of the uploaded file."""
     digest = hashlib.md5()
     for chunk in upload_file.chunks():
         digest.update(chunk)

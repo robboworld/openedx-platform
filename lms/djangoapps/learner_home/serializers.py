@@ -102,6 +102,7 @@ class CourseSerializer(serializers.Serializer):
         return urljoin(lms_root.rstrip("/") + "/", url)
 
     def get_bannerImgIsPlaceholder(self, obj):
+        """Indicate whether the course banner is a placeholder."""
         from lms.djangoapps.courseware.robbo_catalog import (  # pylint: disable=import-outside-toplevel
             _catalog_course_uses_placeholder_image,
         )

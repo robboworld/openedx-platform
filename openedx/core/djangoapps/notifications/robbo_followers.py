@@ -20,6 +20,7 @@ FOLLOW_KEY = 'robbo_notification_learners'
 
 
 def _load(raw):
+    """Decode per-course learner selections for notifications."""
     try:
         value = json.loads(raw) if raw else {}
     except ValueError:

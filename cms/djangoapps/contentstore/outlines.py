@@ -248,7 +248,9 @@ def _make_section_data(section, unique_sequences):
     # Robbo: a paid section (lms/djangoapps/robbo_paid_content) — the LMS hides it from the free path when
     # the course policy says «hidden»
     section_user_partition_groups.update(
-        paid_content_policy.outline_partition_groups(section, paid_content_policy.get_policy(section.location.course_key))
+        paid_content_policy.outline_partition_groups(
+            section, paid_content_policy.get_policy(section.location.course_key)
+        )
     )
     # Invalid user partition errors aren't fatal. Just log and continue on.
     if error:

@@ -90,6 +90,7 @@ def _scores(user_id, course_key, problems):
 
 
 def _test_points(test, scores):
+    """Calculate the points for a graded test."""
     earned = possible = 0
     for problem, weight in test['problems'].items():
         grade, max_grade = scores.get(problem, (0, 0))
@@ -103,6 +104,7 @@ def _test_points(test, scores):
 
 
 def _submitted_oras(user, course_key, oras):
+    """Find ORA submissions by this learner in the course."""
     from common.djangoapps.student.models import anonymous_id_for_user  # pylint: disable=import-outside-toplevel
     from submissions.models import Submission  # pylint: disable=import-outside-toplevel
     if not oras:
@@ -115,6 +117,7 @@ def _submitted_oras(user, course_key, oras):
 
 
 def _course_team(course_key, learner_id):
+    """Identify the course team members to notify about this learner."""
     from common.djangoapps.student.models import CourseAccessRole  # pylint: disable=import-outside-toplevel
     team = set(CourseAccessRole.objects.filter(
         course_id=course_key, role__in=ROBBO_COURSE_TEAM_ROLES, user__is_active=True,
@@ -251,6 +254,7 @@ def on_problem_score(sender, **kwargs):  # pylint: disable=unused-argument
 
 
 def on_ora_submission(signal, sender, submission, **kwargs):  # pylint: disable=unused-argument
+    """Handle a new ORA submission."""
     from common.djangoapps.student.models import user_by_anonymous_id  # pylint: disable=import-outside-toplevel
     user = user_by_anonymous_id(submission.anonymous_user_id)
     if user is None or not submission.location:

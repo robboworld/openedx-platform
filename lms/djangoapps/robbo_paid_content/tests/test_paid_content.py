@@ -37,6 +37,7 @@ class PaidContentTests(ModuleStoreTestCase):
         super().setUp()
         self.course = CourseFactory.create()
         self.key = self.course.id
+
         def add(parent, block_type, block_id, **metadata):
             return BlockFactory.create(
                 parent=parent, category=block_type, location=self.key.make_usage_key(block_type, block_id),

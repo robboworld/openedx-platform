@@ -49,7 +49,8 @@ class ImportAssetLinksTest(TestCase):
         for url in (
             'https://lms2.robbo.world/asset-v1:Robbo+SRC+2025+type@asset+block@pic.png',
             'https://online.robbo.ru/asset-v1:Robbo+SRC+2025+type@asset+block/pic.png',
-            f'http://test.lms.robbo.ru:8000/assets/courseware/v1/{MD5}/asset-v1:Robbo+SRC+2025+type@asset+block/pic.png',
+            f'http://test.lms.robbo.ru:8000/assets/courseware/v1/{MD5}/'
+            'asset-v1:Robbo+SRC+2025+type@asset+block/pic.png',
             '//online.robbo.ru/asset-v1:Robbo+DEST+2026+type@asset+block@pic.png',
             f'/assets/courseware/v1/{MD5}/asset-v1:Robbo+SRC+2025+type@asset+block/pic.png',
             '/asset-v1:Robbo+SRC+2025+type@asset+block@pic.png',
@@ -74,7 +75,8 @@ class ImportAssetLinksTest(TestCase):
         text = (
             '<img src="https://lms2.robbo.world/asset-v1:Robbo+SRC+2025+type@asset+block@missing.png">'
             '<img src="https://online.robbo.ru/asset-v1:Robbo+OLD+2024+type@asset+block@pic.png">'
-            f'<img src="https://online.robbo.ru/assets/courseware/v1/{MD5}/asset-v1:Robbo+OLD+2024+type@asset+block/pic.png">'
+            f'<img src="https://online.robbo.ru/assets/courseware/v1/{MD5}/'
+            'asset-v1:Robbo+OLD+2024+type@asset+block/pic.png">'
         )
         assert links.rewrite_text(text, to_static=True) == (
             '<img src="/asset-v1:Robbo+SRC+2025+type@asset+block@missing.png">'

@@ -18,6 +18,7 @@ from cms.djangoapps.contentstore.robbo_ora_defaults import (
 
 
 class Command(BaseCommand):
+    """Repair prompts in existing ORA blocks."""
     help = 'Replace upstream ORA sample prompts, rubric, and title with Robbo Russian defaults.'
 
     def add_arguments(self, parser):
