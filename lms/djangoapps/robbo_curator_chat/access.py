@@ -6,8 +6,8 @@
 Who is who in the curator chat.
 
 - Learner: an active enrollment in the course. Writes only in their own conversation.
-- Curator: a member of the course team chosen in «Кураторы курса»; if nobody is chosen (or nobody of
-  the chosen is still in the team), the whole team. Curators get the notifications and answer.
+- Curators: selected team members and platform admins who selected themselves. If no selection
+  remains valid, the whole course team gets the questions.
 - Platform staff and superusers read and answer every conversation, but get no notifications unless
   they are curators.
 - The list of curators is edited by the course admin (instructor role), platform staff and superusers.
@@ -15,6 +15,8 @@ Who is who in the curator chat.
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.db import transaction
+from django.db.models import F, Q
 from django.utils import timezone
 
 from common.djangoapps.student.models import CourseAccessRole, CourseEnrollment
@@ -31,21 +33,28 @@ def _platform_admin(user):
 
 
 def team_ids(course_key):
-    """Active members of the course team: the only people who can be curators."""
+    """Active members of the course team, the default recipients."""
     return set(CourseAccessRole.objects.filter(
         course_id=course_key, role__in=ROBBO_COURSE_TEAM_ROLES, user__is_active=True,
     ).values_list('user_id', flat=True))
 
 
-def chosen_ids(course_key):
-    return set(CourseCurator.objects.filter(course_key=course_key).values_list('user_id', flat=True))
+def chosen_ids(course_key, team=None):
+    """Outside the team only active platform admins who chose themselves remain eligible."""
+    if team is None:
+        team = team_ids(course_key)
+    self_assigned = Q(user_id=F('added_by_id'), user__is_active=True) & (
+        Q(user__is_staff=True) | Q(user__is_superuser=True)
+    )
+    return set(CourseCurator.objects.filter(
+        Q(user_id__in=team) | self_assigned, course_key=course_key,
+    ).values_list('user_id', flat=True))
 
 
 def curator_ids(course_key):
-    """Who gets the questions: the chosen curators still in the team, otherwise the whole team."""
+    """Who gets the questions: the eligible selection, otherwise the whole team."""
     team = team_ids(course_key)
-    chosen = chosen_ids(course_key) & team
-    return chosen or team
+    return chosen_ids(course_key, team) or team
 
 
 def is_team_or_staff(user, course_key):
@@ -91,11 +100,21 @@ def can_ask(user, course_key):
     )
 
 
+def _candidate_ids(team, chosen, viewer):
+    """Managers can keep or remove existing curators. Only the viewer can opt in outside the team."""
+    candidates = team | chosen
+    if _platform_admin(viewer) and viewer.is_active:
+        candidates.add(viewer.id)
+    return candidates
+
+
+@transaction.atomic
 def set_curators(course_key, user_ids, by_user):
-    """Replaces the chosen curators; ids outside the course team are ignored. Returns the chosen ids."""
-    wanted = set(user_ids) & team_ids(course_key)
-    current = chosen_ids(course_key)
-    CourseCurator.objects.filter(course_key=course_key, user_id__in=current - wanted).delete()
+    """Apply the same choices as the dashboard, discarding obsolete assignments."""
+    team = team_ids(course_key)
+    current = chosen_ids(course_key, team)
+    wanted = set(user_ids) & _candidate_ids(team, current, by_user)
+    CourseCurator.objects.filter(course_key=course_key).exclude(user_id__in=current & wanted).delete()
     CourseCurator.objects.bulk_create([
         CourseCurator(course_key=course_key, user_id=user_id, added_by=by_user)
         for user_id in sorted(wanted - current)
@@ -103,15 +122,20 @@ def set_curators(course_key, user_ids, by_user):
     return wanted
 
 
-def team_members(course_key):
-    """The course team for the «Кураторы курса» form: users with their roles, sorted by name."""
+def curator_candidates(course_key, viewer):
+    """The «Кураторы курса» form: candidates with their roles, sorted by name."""
     roles = {}
     for user_id, role in CourseAccessRole.objects.filter(
         course_id=course_key, role__in=ROBBO_COURSE_TEAM_ROLES, user__is_active=True,
     ).values_list('user_id', 'role'):
         roles.setdefault(user_id, set()).add(role)
-    users = User.objects.filter(id__in=roles).select_related('profile')
-    members = [{'user': user, 'roles': roles[user.id]} for user in users]
+    team = set(roles)
+    chosen = chosen_ids(course_key, team)
+    candidates = _candidate_ids(team, chosen, viewer)
+    users = User.objects.filter(id__in=candidates).select_related('profile')
+    members = [{
+        'user': user, 'roles': roles.get(user.id, set()), 'checked': user.id in chosen,
+    } for user in users]
     return sorted(members, key=lambda member: display_name(member['user']).lower())
 
 

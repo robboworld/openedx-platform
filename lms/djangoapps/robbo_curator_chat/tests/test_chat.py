@@ -160,7 +160,7 @@ class CuratorChatTest(SharedModuleStoreTestCase):
         self.login(self.admin)
         url = reverse('robbo_curator_chat:curators', kwargs={'course_id': str(self.course.id)})
         self.client.post(url, {'curator': [str(self.staff.id), str(self.stranger.id)]})
-        assert access.chosen_ids(self.course.id) == {self.staff.id}  # only the team can be chosen
+        assert access.chosen_ids(self.course.id) == {self.staff.id}
         self.ask()
         [(user_ids, *_rest)] = self.sent(chat.QUESTION_TYPE)
         assert set(user_ids) == {self.staff.id}
@@ -173,6 +173,67 @@ class CuratorChatTest(SharedModuleStoreTestCase):
         self.login(self.staff)
         assert self.client.post(url, {'curator': [str(self.staff.id)]}).status_code == 404
         assert not CourseCurator.objects.exists()
+
+    def test_platform_staff_can_choose_only_themselves_outside_team(self):
+        manager = UserFactory.create(is_staff=True)
+        other = UserFactory.create(is_staff=True)
+        request = RequestFactory().get('/')
+        request.user = manager
+        checkbox = f'name="curator" value="{manager.id}"'
+        html = dashboard_section(request, self.course.id)['robbo_html']
+        assert html.count(checkbox) == 1
+        assert f'name="curator" value="{other.id}"' not in html
+        assert access.curator_ids(self.course.id) == {self.admin.id, self.staff.id}
+
+        self.login(manager)
+        url = reverse('robbo_curator_chat:curators', kwargs={'course_id': str(self.course.id)})
+        response = self.client.post(url, {'curator': [manager.id, other.id, self.stranger.id]})
+        assert response.status_code == 302
+        assert CourseCurator.objects.get(course_key=self.course.id).user_id == manager.id
+        assert manager.id not in access.team_ids(self.course.id)
+        assert f'{checkbox} checked' in dashboard_section(request, self.course.id)['robbo_html']
+        self.ask()
+        [(user_ids, *_rest)] = self.sent(chat.QUESTION_TYPE)
+        assert set(user_ids) == {manager.id}
+
+    def test_superuser_can_opt_in_and_course_admin_can_manage_existing_selection(self):
+        manager = UserFactory.create(is_staff=False, is_superuser=True)
+        key = self.course.id
+        assert access.set_curators(key, [manager.id], self.admin) == set()
+        assert access.set_curators(key, [manager.id], manager) == {manager.id}
+        request = RequestFactory().get('/')
+        request.user = self.admin
+        html = dashboard_section(request, key)['robbo_html']
+        assert f'name="curator" value="{manager.id}" checked' in html
+        access.set_curators(key, [manager.id, self.staff.id], self.admin)
+        assert access.curator_ids(key) == {manager.id, self.staff.id}
+        access.set_curators(key, [], self.admin)
+        assert access.curator_ids(key) == {self.admin.id, self.staff.id}
+
+    def test_platform_self_assignment_requires_active_privileges(self):
+        manager = UserFactory.create(is_staff=True)
+        key = self.course.id
+        access.set_curators(key, [manager.id], manager)
+        for is_active, is_staff in ((False, True), (True, False)):
+            manager.is_active, manager.is_staff = is_active, is_staff
+            manager.save(update_fields=['is_active', 'is_staff'])
+            assert access.curator_ids(key) == {self.admin.id, self.staff.id}
+
+    def test_platform_staff_in_team_appears_once(self):
+        manager = UserFactory.create(is_staff=True)
+        CourseStaffRole(self.course.id).add_users(manager)
+        members = access.curator_candidates(self.course.id, manager)
+        assert [m['roles'] for m in members if m['user'] == manager] == [{'staff'}]
+
+    def test_former_team_member_must_opt_in_to_continue_as_platform_staff(self):
+        manager = UserFactory.create(is_staff=True)
+        key = self.course.id
+        CourseStaffRole(key).add_users(manager)
+        access.set_curators(key, [manager.id], self.admin)
+        CourseStaffRole(key).remove_users(manager)
+        assert access.curator_ids(key) == {self.admin.id, self.staff.id}
+        access.set_curators(key, [manager.id], manager)
+        assert access.curator_ids(key) == {manager.id}
 
     def test_left_team_falls_back_to_whole_team(self):
         access.set_curators(self.course.id, [self.staff.id], self.admin)

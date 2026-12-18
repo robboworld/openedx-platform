@@ -41,8 +41,8 @@ class CuratorChatSwitch(models.Model):
 class CourseCurator(models.Model):
     """
     An explicit curator of a course. No rows for a course: the curators are its whole team (staff,
-    instructor, limited staff). Only members of the course team can be chosen: the questions are read
-    in the instructor dashboard.
+    instructor, limited staff). Platform staff and superusers can also select themselves outside
+    the team. In that case added_by identifies the self-assignment.
 
     .. no_pii:
     """
