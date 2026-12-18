@@ -1148,6 +1148,30 @@
     }
   }
 
+  // The LMS serves independent learner widgets to its own pages and MFE headers.
+  function loadLearnerWidget(lmsUrl, lang, name, marker) {
+    if (document.querySelector('script[' + marker + ']')) {
+      return;
+    }
+    var script = document.createElement('script');
+    script.src = lmsUrl + '/api/robbo/v1/' + name + '/widget.js?v=1';
+    script.setAttribute(marker, '');
+    script.setAttribute('data-lms-url', lmsUrl);
+    script.setAttribute('data-lang', lang);
+    script.onerror = function () { script.remove(); };
+    document.head.appendChild(script);
+  }
+
+  function loadLearnerWidgets(lmsUrl, lang) {
+    var path = window.location.pathname;
+    if (/^\/(courses|dashboard|learner-dashboard|learning|account|profile|u|discussions)(\/|$)/.test(path)) {
+      loadLearnerWidget(lmsUrl, lang, 'resume-lesson', 'data-robbo-resume-lesson');
+    }
+    if (/^\/(courses|dashboard|learner-dashboard)\/?$/.test(path)) {
+      loadLearnerWidget(lmsUrl, lang, 'practice', 'data-robbo-practice-entry');
+    }
+  }
+
   function mount(container, options) {
     if (!container || container.getAttribute('data-robbo-nt-mounted')) {
       return null;
@@ -1159,6 +1183,7 @@
     counter += 1;
     var lmsUrl = apiUrl(options);
     var lang = String(options.lang || document.documentElement.lang || 'ru').toLowerCase().split('-')[0];
+    loadLearnerWidgets(lmsUrl, lang);
     var state = {
       id: counter,
       container: container,
