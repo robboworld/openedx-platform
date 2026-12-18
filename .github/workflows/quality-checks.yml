@@ -10,7 +10,6 @@ on:
       - robbo/online
       - robbo/courses
       - robbo/skill
-      - open-release/lilac.master
 
 permissions:
   contents: read
