@@ -76,14 +76,15 @@ TEXTS = {
         'open_thread': 'Открыть',
         'more': 'Показаны последние {count}.',
         'curators': 'Кураторы курса',
-        'curators_intro': 'Кто получает вопросы учеников и отвечает на них. Если никто не отмечен, вопросы '
-                          'получает вся команда курса. Выбрать можно только участников команды курса.',
+        'curators_intro': 'Выберите, кто будет получать вопросы учеников и отвечать на них. '
+                          'Если никого не отметить, вопросы получит вся команда курса.',
         'curators_all': 'Сейчас вопросы получает вся команда курса.',
         'curators_none_team': 'В команде курса пока никого нет.',
         'save': 'Сохранить',
         'role_instructor': 'администратор курса',
         'role_staff': 'команда курса',
         'role_limited_staff': 'ограниченный доступ',
+        'role_platform': 'глобальный персонал',
         'no_access': 'Вопросы учеников видят кураторы курса.',
     },
     'en': {
@@ -150,14 +151,15 @@ TEXTS = {
         'open_thread': 'Open',
         'more': 'The latest {count} are shown.',
         'curators': 'Course curators',
-        'curators_intro': 'Who gets the questions of learners and answers them. If nobody is checked, the '
-                          'whole course team gets them. Only members of the course team can be chosen.',
+        'curators_intro': 'Choose who receives and answers learner questions. '
+                          'If nobody is selected, the whole course team receives them.',
         'curators_all': 'The whole course team gets the questions now.',
         'curators_none_team': 'The course team is empty.',
         'save': 'Save',
         'role_instructor': 'course admin',
         'role_staff': 'course team',
         'role_limited_staff': 'limited access',
+        'role_platform': 'platform staff',
         'no_access': 'Learner questions are seen by the curators of the course.',
     },
 }

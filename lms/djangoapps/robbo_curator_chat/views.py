@@ -287,17 +287,18 @@ def dashboard_section(request, course_key):
             ).exclude(block_key='').order_by('block_label').values_list('block_key', 'block_label').distinct()),
         })
     if manager:
-        chosen = access.chosen_ids(course_key)
-        members = access.team_members(course_key)
+        members = access.curator_candidates(course_key, user)
         context.update({
             'members': [{
                 'id': member['user'].id,
                 'name': access.display_name(member['user']),
                 'username': member['user'].username,
-                'roles': ', '.join(t[f'role_{role}'] for role in sorted(member['roles'])),
-                'checked': member['user'].id in chosen,
+                'roles': ', '.join(t[f'role_{role}'] for role in sorted(member['roles'])) or t['role_platform'],
+                'checked': member['checked'],
             } for member in members],
-            'curators_all': not (chosen & {member['user'].id for member in members}),
+            'curators_all': (
+                any(member['roles'] for member in members) and not any(member['checked'] for member in members)
+            ),
             'save_url': reverse('robbo_curator_chat:curators', kwargs={'course_id': str(course_key)}),
         })
     html = render_to_string('robbo_curator_chat/tab.html', context, request=request)
