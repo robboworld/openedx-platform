@@ -575,6 +575,19 @@ class SerializerTestMixin(UrlResetMixin, ForumMockUtilsMixin):
         self.request.user = self.user
         self.author = UserFactory.create()
 
+    @ddt.data((True, False), (False, True), (False, False))
+    @ddt.unpack
+    def test_global_anonymous_author_visibility(self, staff, superuser):
+        """Keep both anonymity flags intact when showing a privileged reader the author."""
+        self.register_get_user_response(self.user)
+        self.user.is_staff = staff
+        self.user.is_superuser = superuser
+        for flag in ("anonymous", "anonymous_to_peers"):
+            content = self.make_cs_content({flag: True})
+            data = self.serialize(content)
+            assert data[flag] is True
+            assert data["author"] == (content["username"] if staff or superuser else None)
+
     def create_role(self, role_name, users, course=None):
         """Create a Role in self.course with the given name and users"""
         course = course or self.course

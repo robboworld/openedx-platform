@@ -23,6 +23,7 @@ from lms.djangoapps.courseware.tabs import (
 from lms.djangoapps.courseware.tests.helpers import LoginEnrollmentTestCase
 from lms.djangoapps.courseware.views.views import StaticCourseTabView, get_static_tab_fragment
 from lms.djangoapps.discussion.toggles import ENABLE_DISCUSSIONS_MFE
+from openedx.core.djangoapps.discussions.models import DiscussionsConfiguration
 from openedx.core.djangoapps.discussions.url_helpers import get_discussions_mfe_url
 from openedx.core.djangolib.testing.utils import get_mock_request
 from openedx.core.lib.courses import get_course_by_id
@@ -746,6 +747,7 @@ class DiscussionLinkTestCase(TabTestCase):
     def setUp(self):
         super().setUp()
 
+        DiscussionsConfiguration.objects.update_or_create(context_key=self.course.id, defaults={"enabled": True})
         self.tabs_with_discussion = [
             xmodule_tabs.CourseTab.load('discussion'),
         ]

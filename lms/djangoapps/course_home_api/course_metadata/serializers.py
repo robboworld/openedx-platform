@@ -22,6 +22,15 @@ class CourseTabSerializer(serializers.Serializer):
     title = serializers.SerializerMethodField()
     url = serializers.SerializerMethodField()
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if data['tab_id'] == 'discussion':
+            from lms.djangoapps.discussion.rest_api.report_counts import pending_reports
+            count = pending_reports(self.context['request'].user, self.context['course'].id)
+            if count is not None:
+                data['pending_reports'] = count
+        return data
+
     def get_title(self, tab):
         title = tab.title or tab.get('name', '')
         return _(title)  # pylint: disable=translation-of-non-string

@@ -28,10 +28,12 @@ class DiscussionsTopicLinkTransformer(BlockStructureTransformer):
         """
         loads override data into blocks
         """
-        provider_type = DiscussionsConfiguration.get(usage_info.course_key).provider_type
+        configuration = DiscussionsConfiguration.get(usage_info.course_key)
+        if not configuration.enabled:
+            return
         topic_links = DiscussionTopicLink.objects.filter(
             context_key=usage_info.course_key,
-            provider_id=provider_type,
+            provider_id=configuration.provider_type,
             enabled_in_context=True,
         )
         for topic_link in topic_links:

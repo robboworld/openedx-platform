@@ -71,6 +71,7 @@ from lms.djangoapps.discussion.rest_api.exceptions import (
 )
 from lms.djangoapps.discussion.rest_api.serializers import TopicOrdering
 from lms.djangoapps.discussion.rest_api.tests.utils import (
+    create_discussion_course,
     CommentsServiceMockMixin,
     ForumMockUtilsMixin,
     make_paginated_api_response,
@@ -116,7 +117,7 @@ def _discussion_disabled_course_for(user):
 
     The user passed in will be enrolled in the course.
     """
-    course_with_disabled_forums = CourseFactory.create()
+    course_with_disabled_forums = create_discussion_course()
     CourseEnrollmentFactory.create(user=user, course_id=course_with_disabled_forums.id)
     _remove_discussion_tab(course_with_disabled_forums, user.id)
 
@@ -144,7 +145,7 @@ def _create_course_and_cohort_with_user_role(course_is_cohorted, user, role_name
 
     Returns: a tuple of the created course and the created cohort
     """
-    cohort_course = CourseFactory.create(
+    cohort_course = create_discussion_course(
         cohort_config={
             "cohorted": course_is_cohorted,
             "always_cohort_inline_discussions": True,
@@ -242,7 +243,7 @@ class CreateThreadTest(
     )
     def setUp(self):
         super().setUp()
-        self.course = CourseFactory.create()
+        self.course = create_discussion_course()
         httpretty.reset()
         httpretty.enable()
         self.addCleanup(httpretty.reset)
@@ -475,7 +476,7 @@ class CreateThreadTest(
         role is a student, user can create a thread.
         """
 
-        cohort_course = CourseFactory.create(
+        cohort_course = create_discussion_course(
             discussion_topics={"Test Topic": {"id": "test_topic"}},
             cohort_config={
                 "cohorted": course_is_cohorted,
@@ -608,7 +609,7 @@ class CreateCommentTest(
     def setUpClass(cls):
         super().setUpClass()
         super().setUpClassAndForumMock()
-        cls.course = CourseFactory.create()
+        cls.course = create_discussion_course()
 
     @classmethod
     def tearDownClass(cls):
@@ -625,7 +626,7 @@ class CreateCommentTest(
         httpretty.enable()
         self.addCleanup(httpretty.reset)
         self.addCleanup(httpretty.disable)
-        self.course = CourseFactory.create()
+        self.course = create_discussion_course()
         self.user = UserFactory.create()
         self.register_get_user_response(self.user)
         self.request = RequestFactory().get("/test_path")
@@ -1045,7 +1046,7 @@ class UpdateThreadTest(
     def setUpClass(cls):
         super().setUpClass()
         super().setUpClassAndForumMock()
-        cls.course = CourseFactory.create()
+        cls.course = create_discussion_course()
 
     @classmethod
     def tearDownClass(cls):
@@ -1704,7 +1705,7 @@ class UpdateCommentTest(
     def setUpClass(cls):
         super().setUpClass()
         super().setUpClassAndForumMock()
-        cls.course = CourseFactory.create()
+        cls.course = create_discussion_course()
 
     @classmethod
     def tearDownClass(cls):
@@ -2307,7 +2308,7 @@ class DeleteThreadTest(
     def setUpClass(cls):
         super().setUpClass()
         super().setUpClassAndForumMock()
-        cls.course = CourseFactory.create()
+        cls.course = create_discussion_course()
 
     @classmethod
     def tearDownClass(cls):
@@ -2485,7 +2486,7 @@ class DeleteCommentTest(
     def setUpClass(cls):
         super().setUpClass()
         super().setUpClassAndForumMock()
-        cls.course = CourseFactory.create()
+        cls.course = create_discussion_course()
 
     @classmethod
     def tearDownClass(cls):
@@ -2673,7 +2674,7 @@ class RetrieveThreadTest(
     def setUpClass(cls):
         super().setUpClass()
         super().setUpClassAndForumMock()
-        cls.course = CourseFactory.create()
+        cls.course = create_discussion_course()
 
     @classmethod
     def tearDownClass(cls):
@@ -2827,7 +2828,7 @@ class GetThreadListTest(
     def setUpClass(cls):
         super().setUpClass()
         super().setUpClassAndForumMock()
-        cls.course = CourseFactory.create()
+        cls.course = create_discussion_course()
 
     @classmethod
     def tearDownClass(cls):
@@ -3054,7 +3055,7 @@ class GetThreadListTest(
     )
     @ddt.unpack
     def test_request_group(self, role_name, course_is_cohorted):
-        cohort_course = CourseFactory.create(
+        cohort_course = create_discussion_course(
             cohort_config={"cohorted": course_is_cohorted}
         )
         CourseEnrollmentFactory.create(user=self.user, course_id=cohort_course.id)
@@ -3462,7 +3463,7 @@ class GetCommentListTest(
     def setUpClass(cls):
         super().setUpClass()
         super().setUpClassAndForumMock()
-        cls.course = CourseFactory.create()
+        cls.course = create_discussion_course()
 
     @classmethod
     def tearDownClass(cls):
@@ -3566,7 +3567,7 @@ class GetCommentListTest(
     def test_group_access(
         self, role_name, course_is_cohorted, topic_is_cohorted, thread_group_state
     ):
-        cohort_course = CourseFactory.create(
+        cohort_course = create_discussion_course(
             discussion_topics={"Test Topic": {"id": "test_topic"}},
             cohort_config={
                 "cohorted": course_is_cohorted,
@@ -4081,7 +4082,7 @@ class CourseTopicsV2Test(ModuleStoreTestCase):
         )
         self.course_key = course_key = self.course.id
         self.config = DiscussionsConfiguration.objects.create(
-            context_key=course_key, provider_type=Provider.OPEN_EDX
+            context_key=course_key, provider_type=Provider.OPEN_EDX, enabled=True
         )
         topic_links = []
         update_discussions_settings_from_course_task(str(self.course_key))
@@ -4145,6 +4146,12 @@ class CourseTopicsV2Test(ModuleStoreTestCase):
         )
         patcher.start()
         self.addCleanup(patcher.stop)
+
+    def test_disabled_course_has_no_topics(self):
+        """The topic list bypasses the tab check but must respect the course setting."""
+        self.config.enabled = False
+        self.config.save()
+        assert get_course_topics_v2(course_key=self.course_key, user=self.user) == []
 
     def test_default_response(self):
         """
@@ -4242,7 +4249,7 @@ class GetCourseTopicsTest(ForumMockUtilsMixin, UrlResetMixin, ModuleStoreTestCas
             [Group(0, "Cohort A"), Group(1, "Cohort B")],
             scheme_id="cohort"
         )
-        self.course = CourseFactory.create(
+        self.course = create_discussion_course(
             org="x",
             course="y",
             run="z",
@@ -4668,7 +4675,7 @@ class GetCourseTest(UrlResetMixin, SharedModuleStoreTestCase):
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
-        cls.course = CourseFactory.create(org="x", course="y", run="z")
+        cls.course = create_discussion_course(org="x", course="y", run="z")
 
     @mock.patch.dict("django.conf.settings.FEATURES", {"ENABLE_DISCUSSION_SERVICE": True})
     def setUp(self):
@@ -4751,7 +4758,7 @@ class GetCourseTestBlackouts(UrlResetMixin, ModuleStoreTestCase):
     @mock.patch.dict("django.conf.settings.FEATURES", {"ENABLE_DISCUSSION_SERVICE": True})
     def setUp(self):
         super().setUp()
-        self.course = CourseFactory.create(org="x", course="y", run="z")
+        self.course = create_discussion_course(org="x", course="y", run="z")
         self.user = UserFactory.create()
         CourseEnrollmentFactory.create(user=self.user, course_id=self.course.id)
         self.request = RequestFactory().get("/dummy")

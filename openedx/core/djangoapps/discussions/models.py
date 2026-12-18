@@ -55,7 +55,8 @@ class PostingRestriction(models.TextChoices):
     SCHEDULED = 'scheduled'
 
 
-DEFAULT_CONFIG_ENABLED = True
+# ROBBO: opt in per course, both before and after the first publish.
+DEFAULT_CONFIG_ENABLED = False
 
 
 def get_default_provider_type() -> str:
@@ -423,7 +424,7 @@ class DiscussionsConfiguration(TimeStampedModel):
         verbose_name=_("Learning Context Key"),
     )
     enabled = models.BooleanField(
-        default=True,
+        default=DEFAULT_CONFIG_ENABLED,
         help_text=_("If disabled, the discussions in the associated learning context/course will be disabled.")
     )
     posting_restrictions = models.CharField(
@@ -522,11 +523,7 @@ class DiscussionsConfiguration(TimeStampedModel):
         try:
             configuration = cls.objects.get(context_key=context_key)
         except cls.DoesNotExist:
-            configuration = cls(
-                context_key=context_key,
-                enabled=DEFAULT_CONFIG_ENABLED,
-                provider_type=get_default_provider_type(),
-            )
+            configuration = cls(context_key=context_key)
         return configuration
 
     @property

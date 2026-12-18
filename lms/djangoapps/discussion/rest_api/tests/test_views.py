@@ -13,7 +13,6 @@ from pytz import UTC
 from rest_framework import status
 
 from xmodule.modulestore.tests.django_utils import ModuleStoreTestCase
-from xmodule.modulestore.tests.factories import CourseFactory
 
 from common.djangoapps.student.roles import CourseInstructorRole, CourseStaffRole, GlobalStaff
 from common.djangoapps.student.tests.factories import (
@@ -22,6 +21,7 @@ from common.djangoapps.student.tests.factories import (
 )
 from common.djangoapps.util.testing import UrlResetMixin
 from lms.djangoapps.discussion.rest_api.tests.utils import (
+    create_discussion_course,
     ForumMockUtilsMixin,
     make_minimal_cs_comment,
     make_minimal_cs_thread,
@@ -59,7 +59,7 @@ class CommentViewSetListByUserTest(
         self.other_user = UserFactory.create(password=self.TEST_PASSWORD)
         self.register_get_user_response(self.other_user)
 
-        self.course = CourseFactory.create(org="a", course="b", run="c", start=datetime.now(UTC))
+        self.course = create_discussion_course(org="a", course="b", run="c", start=datetime.now(UTC))
         CourseEnrollmentFactory.create(user=self.user, course_id=self.course.id)
 
         self.url = self.build_url(self.user.username, self.course.id)

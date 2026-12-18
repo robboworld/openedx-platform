@@ -9,6 +9,7 @@ from lms.djangoapps.course_blocks.api import get_course_blocks
 from lms.djangoapps.course_blocks.transformers.tests.helpers import TransformerRegistryTestMixin
 from openedx.core.djangoapps.discussions.models import (
     DiscussionTopicLink,
+    DiscussionsConfiguration,
     get_default_provider_type,
 )
 from openedx.core.djangoapps.discussions.transformers import DiscussionsTopicLinkTransformer
@@ -56,6 +57,7 @@ class DiscussionsTopicLinkTransformerTestCase(TransformerRegistryTestMixin, Modu
         Tests that a unit that has a discussion topic link created will return the link
         and topic id in the course block data.
         """
+        DiscussionsConfiguration.objects.update_or_create(context_key=self.course.id, defaults={'enabled': True})
         block_structure = get_course_blocks(self.user, self.course.location, self.transformers)
 
         embed_url = block_structure.get_xblock_field(
@@ -81,3 +83,9 @@ class DiscussionsTopicLinkTransformerTestCase(TransformerRegistryTestMixin, Modu
             self.TRANSFORMER_CLASS_TO_TEST.EXTERNAL_ID,
         )
         assert external_id is None
+
+    def test_disabled_course_has_no_discussion_links(self):
+        """Stored topics must not add links to a disabled course."""
+        blocks = get_course_blocks(self.user, self.course.location, self.transformers)
+        for field in (DiscussionsTopicLinkTransformer.EMBED_URL, DiscussionsTopicLinkTransformer.EXTERNAL_ID):
+            assert blocks.get_xblock_field(self.discussable_unit.location, field) is None

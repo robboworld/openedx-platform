@@ -15,10 +15,19 @@ from PIL import Image
 from pytz import UTC
 
 from lms.djangoapps.discussion.django_comment_client.tests.mixins import MockForumApiMixin
+from openedx.core.djangoapps.discussions.models import DiscussionsConfiguration
 from openedx.core.djangoapps.django_comment_common.comment_client.utils import CommentClientRequestError
 from openedx.core.djangoapps.profile_images.images import create_profile_images
 from openedx.core.djangoapps.profile_images.tests.helpers import make_image_file
 from openedx.core.djangoapps.user_api.accounts.image_helpers import get_profile_image_names, set_has_profile_image
+from xmodule.modulestore.tests.factories import CourseFactory
+
+
+def create_discussion_course(**kwargs):
+    """Forum API tests require a course that has opted in to discussions."""
+    course = CourseFactory.create(**kwargs)
+    DiscussionsConfiguration.objects.update_or_create(context_key=course.id, defaults={'enabled': True})
+    return course
 
 
 def _get_thread_callback(thread_data):

@@ -168,7 +168,7 @@ class DiscussionsConfigurationModelTest(TestCase):
         configuration = DiscussionsConfiguration.objects.get(context_key=self.course_key_with_defaults)
         assert configuration is not None
         assert configuration.posting_restrictions == PostingRestriction.DISABLED
-        assert configuration.enabled  # by default
+        assert not configuration.enabled
         assert configuration.lti_configuration is None
         assert len(configuration.plugin_configuration.keys()) == 0
         assert configuration.provider_type == get_default_provider_type()
@@ -193,7 +193,7 @@ class DiscussionsConfigurationModelTest(TestCase):
         """
         configuration = DiscussionsConfiguration.objects.get(context_key=self.course_key_with_defaults)
         configuration.posting_restrictions = PostingRestriction.DISABLED
-        configuration.enabled = False
+        configuration.enabled = True
         configuration.plugin_configuration = {
             'url': 'http://localhost',
         }
@@ -202,24 +202,24 @@ class DiscussionsConfigurationModelTest(TestCase):
         configuration = DiscussionsConfiguration.objects.get(context_key=self.course_key_with_defaults)
         assert configuration is not None
         assert configuration.posting_restrictions == PostingRestriction.DISABLED
-        assert not configuration.enabled
+        assert configuration.enabled
         assert configuration.lti_configuration is None
         assert configuration.plugin_configuration['url'] == 'http://localhost'
         assert configuration.provider_type == 'legacy'
 
     def test_is_enabled_nonexistent(self):
         """
-        Assert that discussions are enabled by default even when no configuration exists
+        Discussions stay off even before the first publication creates a configuration.
         """
         is_enabled = DiscussionsConfiguration.is_enabled(context_key=self.course_key_without_config)
-        assert is_enabled == DEFAULT_CONFIG_ENABLED
+        assert not is_enabled
 
     def test_is_enabled_default(self):
         """
-        Assert that discussions are enabled by default, when a configuration exists
+        Discussions stay off after the default configuration is saved.
         """
         is_enabled = DiscussionsConfiguration.is_enabled(self.course_key_with_defaults)
-        assert is_enabled
+        assert not is_enabled
 
     def test_is_enabled_explicit(self):
         """
@@ -235,7 +235,7 @@ class DiscussionsConfigurationModelTest(TestCase):
     @ddt.unpack
     def test_get_nonexistent_defaults(self, new_structure_enabled, default_provider_type):
         """
-        Assert we get default provider "legacy" and default enabled model instance back for nonexistent records
+        Check the default provider for a course without stored settings.
         """
         with override_waffle_flag(ENABLE_NEW_STRUCTURE_DISCUSSIONS, active=new_structure_enabled):
             configuration = DiscussionsConfiguration.get(self.course_key_without_config)
@@ -253,7 +253,7 @@ class DiscussionsConfigurationModelTest(TestCase):
         configuration = DiscussionsConfiguration.get(self.course_key_with_defaults)
         assert configuration is not None
         assert configuration.posting_restrictions == PostingRestriction.DISABLED
-        assert configuration.enabled
+        assert not configuration.enabled
         assert not configuration.lti_configuration
         assert not configuration.plugin_configuration
         assert configuration.provider_type == 'legacy'

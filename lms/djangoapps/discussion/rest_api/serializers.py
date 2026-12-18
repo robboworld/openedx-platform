@@ -197,8 +197,13 @@ class _ContentSerializer(serializers.Serializer):
 
     def get_author(self, obj):
         """
-        Returns the author's username, or None if the content is anonymous.
+        Reveal the username to active global staff and superusers only as
+        an exception to the usual anonymity rules. Keep the anonymity flags
+        and the separate protections for endorsements and author roles.
         """
+        viewer = self.context["request"].user
+        if viewer.is_active and (self.context.get("is_global_staff") or viewer.is_superuser):
+            return obj["username"]
         return None if self._is_anonymous(obj) else obj["username"]
 
     def _get_user_label(self, user_id):

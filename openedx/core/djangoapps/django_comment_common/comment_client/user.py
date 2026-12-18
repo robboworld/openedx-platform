@@ -3,7 +3,49 @@
 
 from . import models, settings, utils
 from forum import api as forum_api
+from forum.backend import get_backend
+from forum.serializers.thread import ThreadSerializer
 from forum.utils import ForumV2RequestError, str_to_bool
+
+
+def _private_activity(params, viewer_id):
+    """Include anonymous contributions only for the owner or a global administrator.
+
+    The forum's public activity API always discards both kinds of anonymous
+    content. Use its backend to apply the usual filters before pagination.
+    """
+    course_id = params["course_id"]
+    backend = get_backend(course_id)()
+    contents = backend.get_contents(course_id=course_id, author_id=params["user_id"])
+    flagged = params.get("flagged", False)
+    ids = {
+        item["comment_thread_id"] if item["_type"] == "Comment" else item["_id"]
+        for item in contents if not flagged or item.get("abuse_flaggers")
+    }
+    if not ids:
+        return {}
+    group = params.get("group_id")
+    data = backend.handle_threads_query(
+        comment_thread_ids=list(ids), course_id=course_id, user_id=str(viewer_id),
+        group_ids=[int(group)] if group else [], author_id=None,
+        thread_type=params.get("thread_type"), filter_flagged=flagged,
+        filter_unread=params.get("unread", False),
+        filter_unanswered=params.get("unanswered", False),
+        filter_unresponded=params.get("unresponded", False),
+        count_flagged=params.get("count_flagged", False), sort_key=params["sort_key"],
+        page=params["page"], per_page=params["per_page"], context="course",
+    )
+    collection = data.get("collection") or data.get("result", [])
+    if not data.get("collection"):
+        for thread in collection:
+            thread["_id"] = str(thread["_id"])
+            thread["type"] = thread.get("_type", "").lower()
+    data["collection"] = ThreadSerializer(
+        collection, many=True, backend=backend,
+        context={"count_flagged": params.get("count_flagged", False),
+                 "include_endorsed": True, "include_read_state": True},
+    ).data
+    return data
 
 
 class User(models.Model):
@@ -94,7 +136,7 @@ class User(models.Model):
 
         voteable._update_from_response(response)
 
-    def active_threads(self, query_params=None):
+    def active_threads(self, query_params=None, *, viewer=None):
         if query_params is None:
             query_params = {}
         if not self.course_id:
@@ -113,7 +155,12 @@ class User(models.Model):
         if not params.get("course_id"):
             params["course_id"] = str(course_key)
         params = _clean_forum_params(params)
-        response = forum_api.get_user_active_threads(**params)
+        if viewer and viewer.is_active and (
+            str(viewer.pk) == params.get("user_id") or viewer.is_staff or viewer.is_superuser
+        ):
+            response = _private_activity(params, viewer.pk)
+        else:
+            response = forum_api.get_user_active_threads(**params)
         return response.get('collection', []), response.get('page', 1), response.get('num_pages', 1)
 
     def subscribed_threads(self, query_params=None):
