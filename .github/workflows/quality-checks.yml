@@ -6,7 +6,6 @@ on:
   push:
     branches:
       - master
-      - open-release/lilac.master
 
 jobs:
   run_tests:
