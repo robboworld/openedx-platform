@@ -2,6 +2,7 @@
 Test the Learning-Core-based XBlock runtime and content libraries together.
 """
 import json
+from unittest.mock import patch
 
 from completion.test_utils import CompletionWaffleTestMixin
 from django.db import connections, transaction
@@ -150,7 +151,10 @@ class ContentLibraryRuntimeTests(ContentLibraryContentTestMixin, TestCase):
         library_api.publish_changes(self.library.key)
         dnd_block = xblock_api.load_block(dnd_block_key, self.student_a)
         i18n_service = dnd_block.runtime.service(dnd_block, 'i18n')
-        assert i18n_service.translator is django.utils.translation
+        # Studio wraps the translator for ORA. Verify that DnD still uses Django for missing strings.
+        with patch.object(django.utils.translation, 'gettext', return_value='Translated') as fallback:
+            assert i18n_service.gettext('DnD fallback probe') == 'Translated'
+            fallback.assert_called_once_with('DnD fallback probe')
 
     def test_has_score(self):
         """

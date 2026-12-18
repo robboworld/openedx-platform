@@ -70,7 +70,7 @@ def course_team(course_key, exclude=()):
 def already_sent(user_id, notification_type, mark):
     from openedx.core.djangoapps.notifications.models import Notification  # pylint: disable=import-outside-toplevel
     return Notification.objects.filter(
-        user_id=user_id, notification_type=notification_type, content_context__contains={'mark': mark},
+        user_id=user_id, notification_type=notification_type, content_context__mark=mark,
     ).exists()
 
 

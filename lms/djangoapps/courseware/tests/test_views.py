@@ -343,7 +343,8 @@ class IndexQueryTestCase(ModuleStoreTestCase):
         self.client.login(username=self.user.username, password=self.user_password)
         CourseEnrollment.enroll(self.user, course.id)
 
-        with self.assertNumQueries(152, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST):
+        # The course navigation also reads the curator chat switch.
+        with self.assertNumQueries(153, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST):
             with check_mongo_calls(3):
                 url = reverse(
                     'courseware_section',
@@ -1473,10 +1474,10 @@ class ProgressPageTests(ProgressPageBaseTests):
             self.assertContains(resp, "Your certificate is available")
             self.assertContains(resp, "earned a certificate for this course.")
 
-    # Robbo: 55, + the paid content policy of the course (robbo_paid_content)
+    # ROBBO navigation reads the paid content policy and curator chat switch.
     @ddt.data(
-        (True, 55),
-        (False, 55),
+        (True, 56),
+        (False, 56),
     )
     @ddt.unpack
     def test_progress_queries_paced_courses(self, self_paced, query_count):
@@ -1491,13 +1492,13 @@ class ProgressPageTests(ProgressPageBaseTests):
         ContentTypeGatingConfig.objects.create(enabled=True, enabled_as_of=datetime(2018, 1, 1))
         self.setup_course()
         with self.assertNumQueries(
-            55, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST  # Robbo: + the paid content policy
+            56, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST  # Includes the course navigation switches
         ), check_mongo_calls(2):
             self._get_progress_page()
 
         for _ in range(2):
             with self.assertNumQueries(
-                40, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST  # Robbo: + the paid content policy
+                41, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST  # Includes the course navigation switches
             ), check_mongo_calls(2):
                 self._get_progress_page()
 

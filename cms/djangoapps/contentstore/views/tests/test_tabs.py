@@ -51,20 +51,23 @@ class TabsPageTests(CourseTestCase):
         with self.assertRaises(NotImplementedError):
             self.client.get(self.url)
 
-        # JSON POST request not supported
-        with self.assertRaises(NotImplementedError):
-            self.client.ajax_post(
+        # Send JSON without AJAX headers so the client sees the view exception
+        # before the ROBBO middleware converts it into an AJAX error response.
+        with self.assertRaisesRegex(NotImplementedError, 'Unsupported request to edit tab'):
+            self.client.post(
                 self.url,
-                data=json.dumps({
+                content_type='application/json',
+                data={
                     'tab_id_locator': {'tab_id': 'courseware'},
                     'unsupported_request': None,
-                }),
+                },
             )
 
         # invalid JSON POST request
-        with self.assertRaises(NotImplementedError):
-            self.client.ajax_post(
+        with self.assertRaisesRegex(NotImplementedError, 'Creating or changing tab content is not supported'):
+            self.client.post(
                 self.url,
+                content_type='application/json',
                 data={'invalid_request': None},
             )
 

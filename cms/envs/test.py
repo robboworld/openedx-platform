@@ -41,6 +41,8 @@ from lms.envs.test import (  # pylint: disable=wrong-import-order, disable=unuse
     PLATFORM_NAME,
     PROFILE_MICROFRONTEND_URL,
     REGISTRATION_EXTRA_FIELDS,
+    REGISTRATION_MIN_COMPLETION_SECONDS,
+    ROBBO_LANGUAGE_FROM_ACCOUNT,
     GRADES_DOWNLOAD,
     SITE_NAME,
     WIKI_ENABLED,

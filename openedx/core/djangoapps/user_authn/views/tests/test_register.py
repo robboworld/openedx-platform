@@ -923,7 +923,6 @@ class RegistrationViewTestV1(
                     {"value": "", "name": "--", "default": True},
                     {"value": "m", "name": "Male", "default": False},
                     {"value": "f", "name": "Female", "default": False},
-                    {"value": "o", "name": "Other/Prefer Not to Say", "default": False},
                 ],
             }
         )
@@ -943,7 +942,6 @@ class RegistrationViewTestV1(
                     {"value": "", "name": "--", "default": True},
                     {"value": "m", "name": "Male TRANSLATED", "default": False},
                     {"value": "f", "name": "Female TRANSLATED", "default": False},
-                    {"value": "o", "name": "Other/Prefer Not to Say TRANSLATED", "default": False},
                 ],
             }
         )
@@ -1319,6 +1317,7 @@ class RegistrationViewTestV1(
         )
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -1359,6 +1358,7 @@ class RegistrationViewTestV1(
         ]
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -1407,6 +1407,7 @@ class RegistrationViewTestV1(
                                'year_of_birth', 'level_of_education', 'mailing_address', 'goals', 'honor_code']
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -2093,6 +2094,7 @@ class RegistrationViewTestV2(RegistrationViewTestV1):
         self.url = reverse("user_api_registration_v2")
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -2150,6 +2152,7 @@ class RegistrationViewTestV2(RegistrationViewTestV1):
         ]
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -2200,6 +2203,7 @@ class RegistrationViewTestV2(RegistrationViewTestV1):
                                'mailing_address', 'goals', 'honor_code']
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",
             "gender": "optional",
@@ -2241,6 +2245,7 @@ class RegistrationViewTestV2(RegistrationViewTestV1):
         ]
 
     @override_settings(
+        MARKETING_EMAILS_OPT_IN=False,
         ENABLE_COPPA_COMPLIANCE=True,
         REGISTRATION_EXTRA_FIELDS={
             "level_of_education": "optional",

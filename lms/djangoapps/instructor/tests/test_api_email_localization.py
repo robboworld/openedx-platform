@@ -90,7 +90,7 @@ class TestInstructorAPIEnrollmentEmailLocalization(SharedModuleStoreTestCase):
         self.update_enrollement("enroll", "newuser@hotmail.com")
         self.check_outbox("You have been")
 
-    @override_settings(LANGUAGE_CODE="eo")
+    @override_settings(ACE_EMAIL_DEFAULT_LANGUAGE="eo")
     def test_user_without_preference_receives_email_in_esperanto(self):
         delete_user_preference(self.student, LANGUAGE_KEY)
         self.update_enrollement("enroll", self.student.email)

@@ -711,15 +711,20 @@ class CertificatesDetailHandlerTestCase(
         )
         self.assertEqual(response.status_code, 404)
 
-    @ddt.data(C4X_SIGNATORY_PATH, SIGNATORY_PATH)
+    @ddt.data(None, C4X_SIGNATORY_PATH, SIGNATORY_PATH)
     def test_can_delete_signatory(self, signatory_path):
         """
-        Delete an existing certificate signatory
+        Delete the signatory, but only remove signature files owned by this course.
         """
+        own_asset = signatory_path is None
+        if own_asset:
+            key = self.course.id.make_asset_key('asset', 'Signature.png')
+            signatory_path = str(key).replace('Signature.png', 'Signature{}.png')
         self._add_course_certificates(count=2, signatory_count=3, asset_path_format=signatory_path)
         certificates = self.course.certificates['certificates']
         signatory = certificates[1].get("signatories")[1]
         image_asset_location = AssetKey.from_string(signatory['signature_image_path'])
+        self.assertEqual(image_asset_location.course_key == self.course.id, own_asset)
         content = contentstore().find(image_asset_location)
         self.assertIsNotNone(content)
         test_url = f'{self._url(cid=1)}/signatories/1'
@@ -735,8 +740,11 @@ class CertificatesDetailHandlerTestCase(
         # Verify that certificates are properly updated in the course.
         certificates = self.course.certificates['certificates']
         self.assertEqual(len(certificates[1].get("signatories")), 2)
-        # make sure signatory signature image is deleted too
-        self.assertRaises(NotFoundError, contentstore().find, image_asset_location)
+        self.assertNotIn(signatory['id'], [s['id'] for s in certificates[1]['signatories']])
+        if own_asset:
+            self.assertRaises(NotFoundError, contentstore().find, image_asset_location)
+        else:
+            self.assertEqual(contentstore().find(image_asset_location).data, content.data)
 
     @ddt.data(C4X_SIGNATORY_PATH, SIGNATORY_PATH)
     def test_deleting_signatory_without_signature(self, signatory_path):

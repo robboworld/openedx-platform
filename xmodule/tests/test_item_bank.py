@@ -160,7 +160,10 @@ class TestItemBankForCms(ItemBankTestBase):
         assert len(self.item_bank.selected_children()) == 0
         assert not (result := self.item_bank.validate())
         assert StudioValidationMessage.ERROR == result.summary.type
-        assert 'configured to show 0 problems. Please specify' in result.summary.text
+        assert result.summary.text == (
+            'The problem bank has been configured to show 0 problems. '
+            'Choose how many problems to show in the problem bank settings.'
+        )
 
         # Finally, set max_count to -1, and ensure the validation error goes away.
         self.item_bank.max_count = -1
@@ -192,7 +195,7 @@ class TestItemBankForCms(ItemBankTestBase):
         """ Test author view rendering """
         self._bind_course_block(self.item_bank)
         rendered = self.item_bank.render(AUTHOR_VIEW, {})
-        assert 'Learners will see 1 of the 4 selected components' in rendered.content
+        assert 'Each learner will see 1 of the 4 components of the bank, picked at random:' in rendered.content
         assert '<li>My Item 0</li>' in rendered.content
         assert '<li>My Item 1</li>' in rendered.content
         assert '<li>My Item 2</li>' in rendered.content

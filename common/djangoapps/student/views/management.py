@@ -152,7 +152,9 @@ def index(request, extra_context=None, user=AnonymousUser()):
 
     # Guest homepage (robbo-theme): full-page landing with local header/footer. Omit LMS
     # global header/footer so fixed-header spacing and chrome are not in the DOM.
-    if not user.is_authenticated:
+    if not user.is_authenticated and (
+        getattr(theming_helpers.get_current_site_theme(), 'theme_dir_name', None) == 'robbo-theme'
+    ):
         context['disable_header'] = True
         context['disable_footer'] = True
         context['robbo_guest_homepage'] = True

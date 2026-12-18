@@ -109,6 +109,8 @@ GITHUB_REPO_ROOT = ENV_ROOT / "data"
 
 USE_I18N = True
 LANGUAGE_CODE = 'en'  # tests assume they will get English.
+# Exercise the standard language middleware unless a test explicitly opts into the account locale.
+ROBBO_LANGUAGE_FROM_ACCOUNT = False
 
 XQUEUE_INTERFACE = {
     "url": "http://sandbox-xqueue.edx.org",

@@ -67,6 +67,10 @@ jobs:
           # (import debug_toolbar) that aren't in testing.txt.
           make dev-requirements
           bash .github/scripts/check-mysqlclient.sh
+          # Tutor installs this optional SDK when building the payments plugin.
+          if [ "${{ matrix.module-name }}" = "lms-robbo" ]; then
+            python -m pip install 'yookassa==3.14.0'
+          fi
           # After all requirements are installed, check that they're consistent with each other
           pip check
 

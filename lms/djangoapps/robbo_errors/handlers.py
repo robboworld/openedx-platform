@@ -34,6 +34,8 @@ def handler403(request, exception=None):
 
 @fix_crum_request
 def handler404(request, exception=None):  # pylint: disable=unused-argument
+    # The enterprise context processor skips customer lookups on missing pages.
+    request.view_name = '404'
     # Not counted: most 404s are bots and stale links, the counter would say nothing.
     return error_answer(request, 'NOT-FOUND', 404, journal=False)
 

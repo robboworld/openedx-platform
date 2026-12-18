@@ -7,6 +7,7 @@ from uuid import uuid4
 
 from django.conf import settings
 from django.contrib.auth.models import User  # lint-amnesty, pylint: disable=imported-auth-user
+from django.contrib.messages import get_messages
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils.http import urlencode
@@ -134,50 +135,30 @@ class TestActivateAccount(TestCase):
         user = User.objects.get(username=self.user.username)
         assert user.is_active == expected_active_state
 
-    def test_account_activation_notification_on_logistration(self):
-        """
-        Verify that logistration page displays success/error/info messages
-        about account activation.
-        """
-        login_page_url = "{login_url}?next={redirect_url}".format(
-            login_url=reverse('signin_user'),
-            redirect_url=reverse('dashboard'),
-        )
+    def _assert_activation_message(self, key, expected):
+        """ROBBO redirects to the catalog. Check the message on the redirect itself."""
+        response = self.client.get(reverse('activate', args=[key]))
+        self.assertRedirects(response, reverse('courses'), fetch_redirect_response=False)
+        messages = list(get_messages(response.wsgi_request))
+        assert 'account-activation' in messages[-1].tags
+        assert expected in str(messages[-1])
+
+    @override_settings(MARKETING_EMAILS_OPT_IN=False)
+    def test_account_activation_notification(self):
+        """Activation, repeated activation and unknown keys have different messages."""
         self._assert_user_active_state(expected_active_state=False)
-
-        # Access activation link, message should say that account has been activated.
-        response = self.client.get(reverse('activate', args=[self.registration.activation_key]), follow=True)
-        self.assertRedirects(response, login_page_url)
-        self.assertContains(response, 'Success! You have activated your account.')
+        self._assert_activation_message(self.registration.activation_key, 'Success! You have activated your account.')
         self._assert_user_active_state(expected_active_state=True)
-
-        # Access activation link again, message should say that account is already active.
-        response = self.client.get(reverse('activate', args=[self.registration.activation_key]), follow=True)
-        self.assertRedirects(response, login_page_url)
-        self.assertContains(response, 'This account has already been activated.')
+        self._assert_activation_message(self.registration.activation_key, 'This account has already been activated.')
         self._assert_user_active_state(expected_active_state=True)
-
-        # Open account activation page with an invalid activation link,
-        # there should be an error message displayed.
-        response = self.client.get(reverse('activate', args=[uuid4().hex]), follow=True)
-        self.assertRedirects(response, login_page_url)
-        self.assertContains(response, 'Your account could not be activated')
+        self._assert_activation_message(uuid4().hex, 'Your account could not be activated')
 
     @override_settings(MARKETING_EMAILS_OPT_IN=True)
-    def test_email_confirmation_notification_on_logistration(self):
-        """
-        Verify that logistration page displays success/error/info messages
-        about email confirmation instead of activation when MARKETING_EMAILS_OPT_IN
-        is set to True.
-        """
-        response = self.client.get(reverse('activate', args=[self.registration.activation_key]), follow=True)
-        self.assertContains(response, 'Success! You have confirmed your email.')
-
-        response = self.client.get(reverse('activate', args=[self.registration.activation_key]), follow=True)
-        self.assertContains(response, 'This email has already been confirmed.')
-
-        response = self.client.get(reverse('activate', args=[uuid4().hex]), follow=True)
-        self.assertContains(response, 'Your email could not be confirmed')
+    def test_email_confirmation_notification(self):
+        """With marketing opt-in enabled, the same messages refer to email confirmation."""
+        self._assert_activation_message(self.registration.activation_key, 'Success! You have confirmed your email.')
+        self._assert_activation_message(self.registration.activation_key, 'This email has already been confirmed.')
+        self._assert_activation_message(uuid4().hex, 'Your email could not be confirmed')
 
     @override_settings(LOGIN_REDIRECT_WHITELIST=['localhost:1991'])
     @override_settings(FEATURES={**FEATURES_WITH_AUTHN_MFE_ENABLED, 'ENABLE_ENTERPRISE_INTEGRATION': True})
@@ -209,13 +190,8 @@ class TestActivateAccount(TestCase):
         self._assert_user_active_state(expected_active_state=True)
 
     @override_settings(LOGIN_REDIRECT_WHITELIST=['localhost:9876'])
-    def test_account_activation_invalid_next_url_redirects_dashboard(self):
-        """
-        Verify that an activation link with an invalid next URL (i.e. it's for a domain
-        not in the allowed list of redirect destinations) will redirect
-        the activated, but unauthenticated, user to a login URL
-        that points to 'dashboard' as the next URL.
-        """
+    def test_account_activation_invalid_next_url_redirects_to_catalog(self):
+        """A disallowed external destination must fall back to the local course catalog."""
         self._assert_user_active_state(expected_active_state=False)
 
         redirect_url = 'http://localhost:1991/pied-piper/learn'
@@ -225,13 +201,8 @@ class TestActivateAccount(TestCase):
             params=urlencode({'next': redirect_url}),
         )
 
-        response = self.client.get(activation_url, follow=True, HTTP_ACCEPT='*/*')
-
-        expected_destination = "{login_url}?next={redirect_url}".format(
-            login_url=reverse('signin_user'),
-            redirect_url=reverse('dashboard'),
-        )
-        self.assertRedirects(response, expected_destination)
+        response = self.client.get(activation_url, HTTP_ACCEPT='*/*')
+        self.assertRedirects(response, reverse('courses'), fetch_redirect_response=False)
         self._assert_user_active_state(expected_active_state=True)
 
     @override_settings(FEATURES=FEATURES_WITH_AUTHN_MFE_ENABLED)
@@ -289,6 +260,7 @@ class TestActivateAccount(TestCase):
         response = self.client.get(activation_url, HTTP_ACCEPT='*/*')
         assert response.url == (login_page_url + 'info&' + encoded_next_param)
 
+    @override_settings(MARKETING_EMAILS_OPT_IN=False)
     def test_authenticated_user_cannot_activate_another_account(self):
         """
         Verify that if a user is authenticated and tries to activate another account,
@@ -306,8 +278,7 @@ class TestActivateAccount(TestCase):
         # Login first user
         self.login()
         # Try activating second user's account
-        response = self.client.get(reverse('activate', args=[registration.activation_key]), follow=True)
-        self.assertContains(response, 'Your account could not be activated')
+        self._assert_activation_message(registration.activation_key, 'Your account could not be activated')
 
         # verify that both users have their is_active state set to False
         self._assert_user_active_state(expected_active_state=False)

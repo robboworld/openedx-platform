@@ -1522,7 +1522,7 @@ class GradebookViewTest(GradebookViewTestBase):
         )
 
     def test_full_name__full_course(self):
-        """ Test that masters students have full_name and that no one else in the course does. """
+        """ Course staff see names and email addresses for every enrollment mode. """
         self.login_course_staff()
         with override_waffle_flag(self.waffle_flag, active=True):
             with self._mock_all_course_grade_reads():
@@ -1538,14 +1538,12 @@ class GradebookViewTest(GradebookViewTestBase):
             username = row['username']
             usernames.add(username)
             enrollment = CourseEnrollment.objects.get(user__username=username, course_id=self.course.id)
+            assert row['full_name'] == enrollment.user.profile.name
+            assert row['email'] == enrollment.user.email
             if enrollment.mode == CourseMode.MASTERS:
                 masters_students.add(username)
-                assert 'full_name' in row
-                assert row['full_name'] == enrollment.user.profile.name
-            else:
-                assert 'full_name' not in row
         assert self.program_masters_student.username in masters_students
-        assert self.program_masters_student.username in usernames
+        assert self.student.username in usernames - masters_students
 
     def test_full_name__single_student(self):
         """ Test that a request for a masters student includes a full name """

@@ -2,6 +2,7 @@
 Since we have defined the test matrix manually in quality checks to achieve an optimized test build time,
 this file is added to keep track if the ci matrices are up-to-date
 """
+import glob
 import os
 
 import yaml
@@ -32,7 +33,10 @@ def test_quality_matrix_is_complete():
 
         matrix_dirs = []
         for matrix_item in quality_yaml['jobs']['run-pylint']['strategy']['matrix']['include']:
-            matrix_dirs.extend(matrix_item['path'].split(' '))
+            # The runner expands paths such as lms/djangoapps/robbo_*/ before invoking pylint.
+            for path in matrix_item['path'].split():
+                if not path.startswith('-'):
+                    matrix_dirs.extend(glob.glob(path))
 
         for module in ['lms', 'lms/djangoapps', 'openedx', 'openedx/core', 'openedx/core/djangoapps']:
             directories = [f.path for f in os.scandir(module) if f.is_dir() and valid_directory(f.path)]

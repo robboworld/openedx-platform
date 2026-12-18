@@ -3,7 +3,6 @@ Tests for static templates
 """
 
 
-from django.conf import settings
 from django.test import TestCase
 from django.urls import reverse
 
@@ -81,12 +80,7 @@ class MarketingSiteViewTests(TestCase):
         assert resp.status_code == 500
         assert resp['Content-Type'] == 'text/html; charset=utf-8'
 
-        # check response with branding
-        resp = self.client.get(url)
-        self.assertContains(
-            resp,
-            'There has been a 500 error on the <em>{platform_name}</em> servers'.format(
-                platform_name=settings.PLATFORM_NAME
-            ),
-            status_code=500
-        )
+        # ROBBO's handler renders a support code and incident number, including on repeat visits.
+        for response in (resp, self.client.get(url)):
+            self.assertContains(response, 'data-robbo-error-code', status_code=500)
+            self.assertRegex(response.content.decode(), r'SRV-ERROR · [0-9A-F]{4}-[0-9A-F]{4}')
