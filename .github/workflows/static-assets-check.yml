@@ -1,3 +1,4 @@
+# Modifications Copyright (C) 2026 Robbo. See NOTICE at repository root.
 name: static assets check for lms and cms
 
 on:
@@ -9,6 +10,13 @@ on:
       - robbo/online
       - robbo/courses
       - robbo/skill
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   static_assets_check:
@@ -39,38 +47,31 @@ jobs:
 
     steps:
       - name: Checkout repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
       - name: Setup Python ${{ matrix.python-version }}
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
+          cache: pip
+          cache-dependency-path: |
+            requirements/pip.txt
+            requirements/pip-tools.txt
+            requirements/edx/base.txt
+            requirements/edx/assets.txt
 
       - name: Install system Packages
         run: |
           sudo apt-get update
-          sudo apt-get install libxmlsec1-dev pkg-config
+          sudo apt-get install -y libmysqlclient-dev pkg-config libxmlsec1-dev
 
       - name: Setup Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ matrix.node-version }}
 
       - name: Setup npm
         run: npm i -g npm@${{ matrix.npm-version }}
-
-      - name: Get pip cache dir
-        id: pip-cache-dir
-        run: |
-          echo "dir=$(pip cache dir)" >> "$GITHUB_OUTPUT"
-
-      - name: Cache pip dependencies
-        id: cache-dependencies
-        uses: actions/cache@v4
-        with:
-          path: ${{ steps.pip-cache-dir.outputs.dir }}
-          key: ${{ runner.os }}-pip-${{ hashFiles('requirements/edx/development.txt') }}
-          restore-keys: ${{ runner.os }}-pip-
 
       - name: Install Limited Python Deps for Build
         run: |
@@ -97,6 +98,7 @@ jobs:
         run: |
           # Use the same pinned build tools as the other workflows (loremipsum needs pkg_resources).
           make base-requirements
+          bash .github/scripts/check-mysqlclient.sh
 
       - name: Check Assets Collection
         env:

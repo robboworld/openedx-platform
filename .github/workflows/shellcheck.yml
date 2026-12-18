@@ -1,3 +1,4 @@
+# Modifications Copyright (C) 2026 Robbo. See NOTICE at repository root.
 # Run ShellCheck on PRs and integration branches
 
 # For more context, see:
@@ -18,12 +19,16 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   shellcheck:
     strategy:
       matrix:
         os: ["ubuntu", "macos"]
-    uses: openedx/.github/.github/workflows/shellcheck.yml@master
+    uses: openedx/.github/.github/workflows/shellcheck.yml@ccf9500c5d7e71a391d0689ffc0d46477615f88f # master
     with:
       # For details on the meaning of each of these arguments, see:
       # https://github.com/openedx/.github/blob/master/.github/workflows/shellcheck.yml
