@@ -139,6 +139,8 @@ def run(dry_run=False):
 
 
 class Command(BaseCommand):
+    """Update stored notification settings for the new certificate email default."""
+
     help = ('Robbo: turn the certificate offer letter off in saved notification settings (old default), '
             'except for users subscribed to news and mailings.')
 

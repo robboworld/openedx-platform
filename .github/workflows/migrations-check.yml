@@ -6,6 +6,9 @@ on:
   push:
     branches:
       - master
+      - robbo/online
+      - robbo/courses
+      - robbo/skill
 
 jobs:
   check_migrations:
@@ -85,7 +88,7 @@ jobs:
       - name: Get pip cache dir
         id: pip-cache-dir
         run: |
-          echo "dir=$(pip cache dir)" >> $GITHUB_OUTPUT
+          echo "dir=$(pip cache dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache pip dependencies
         id: cache-dependencies

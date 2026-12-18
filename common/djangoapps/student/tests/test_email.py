@@ -46,7 +46,7 @@ def robbo_ace_text(msgid, **params):
     strings are compared with their Russian translation from the installed catalogs, whatever it is.
     """
     with translation.override('ru'):
-        return gettext(msgid) % params
+        return gettext(msgid) % params  # pylint: disable=translation-of-non-string
 
 
 class TestException(Exception):
@@ -712,7 +712,9 @@ class SecondaryEmailChangeRequestTests(EventTestMixin, EmailTemplateTagMixin, Ca
             # Robbo: upstream {% blocktrans %} templates, rendered in Russian
             subject=robbo_ace_text('Confirm your recovery email for %(platform_name)s', platform_name='édX'),
             body_fragments=[
-                robbo_ace_text('You\'ve registered this recovery email address for %(platform_name)s.', platform_name='édX'),
+                robbo_ace_text(
+                    'You\'ve registered this recovery email address for %(platform_name)s.', platform_name='édX'
+                ),
                 robbo_ace_text(
                     'If you set this email address, click "confirm email."  '
                     'If you didn\'t request this change, you can disregard this email.'

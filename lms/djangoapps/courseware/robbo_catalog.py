@@ -37,6 +37,7 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.core.cache import cache
 from django.urls import reverse
+from django.utils.translation import gettext as _
 from opaque_keys import InvalidKeyError
 from opaque_keys.edx.keys import CourseKey
 from organizations import api as organizations_api
@@ -484,7 +485,6 @@ def _catalog_course_image_url(course) -> str:
             settings.STATIC_URL + settings.DEFAULT_COURSE_ABOUT_IMAGE_URL
         )
     return course_image_or_placeholder(url)
-
 
 
 def _catalog_course_uses_placeholder_image(course) -> bool:

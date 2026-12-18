@@ -43,6 +43,7 @@ def _with_descendants(block):
 @require_POST
 @login_required
 def reset_section_group_access(request, usage_key_string):
+    """Reset group access for the selected section."""
     try:
         usage_key = UsageKey.from_string(usage_key_string)
     except InvalidKeyError as exc:

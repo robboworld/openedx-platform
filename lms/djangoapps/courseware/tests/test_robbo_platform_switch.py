@@ -27,7 +27,8 @@ def test_course_key_of_block():
 
 @pytest.mark.parametrize('path,query,expected', [
     (f'/learning/course/{COURSE}/{SEQ}/{UNIT}', '', f'/container/{UNIT}'),
-    (f'/learning/course/{COURSE}/{SEQ}', '', f'/course/{COURSE}?show=block-v1%3AOrg%2BC1%2B2026%2Btype%40sequential%2Bblock%40s1'),
+    (f'/learning/course/{COURSE}/{SEQ}', '',
+     f'/course/{COURSE}?show=block-v1%3AOrg%2BC1%2B2026%2Btype%40sequential%2Bblock%40s1'),
     (f'/learning/course/{COURSE}/home', '', f'/course/{COURSE}'),
     (f'/learning/course/{COURSE}/dates', '', f'/settings/details/{COURSE}'),
     (f'/learning/course/{COURSE}/progress', '', f'/settings/grading/{COURSE}'),
@@ -67,6 +68,8 @@ def test_studio_to_lms(path, query, expected):
     assert lms_url_for_studio_path(path, query, LMS) == LMS.rstrip('/') + expected
 
 
-@pytest.mark.parametrize('path', ['/home', '/authoring/home', '/library/lib:Org:l1', '/authoring/library/lib:Org:l1', '/'])
+@pytest.mark.parametrize('path', [
+    '/home', '/authoring/home', '/library/lib:Org:l1', '/authoring/library/lib:Org:l1', '/'
+])
 def test_studio_off_course(path):
     assert lms_url_for_studio_path(path, '', LMS) is None

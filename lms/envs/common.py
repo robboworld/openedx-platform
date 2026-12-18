@@ -396,7 +396,7 @@ FEATURES = {
     # .. toggle_description: If True, after clearing the LMS session the browser is redirected immediately to the
     #   post-logout target (``next`` / ``redirect_url`` or ``/``). Skips ``logout.html`` and IDA logout iframes.
     #   Not applied when the TPA manual SSO sign-out link would be shown or for enterprise enrollment redirect targets.
-    # .. toggle_use_cases: custom
+    # .. toggle_use_cases: opt_in
     # .. toggle_creation_date: 2026-04-28
     # .. toggle_warning: OAuth/OIDC sessions in other IDAs may remain active without the iframe logout step.
     'SKIP_INTERMEDIATE_LOGOUT_PAGE': False,

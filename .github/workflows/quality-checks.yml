@@ -1,10 +1,14 @@
 name: Quality checks
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches:
       - master
+      - robbo/online
+      - robbo/courses
+      - robbo/skill
       - open-release/lilac.master
 
 jobs:
@@ -23,9 +27,6 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Fetch base branch for comparison
-        run: git fetch --depth=1 origin ${{ github.base_ref }}
-
       - name: Install Required System Packages
         run: sudo apt-get update && sudo apt-get install libxmlsec1-dev
 
@@ -33,6 +34,20 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: ${{ matrix.python-version }}
+
+      - name: Report all XSS findings and block new ones
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" == 0000000000000000000000000000000000000000 ]]; then
+            BASE_SHA=$(git rev-parse HEAD^)
+          elif ! git cat-file -e "$BASE_SHA^{commit}"; then
+            git fetch --depth=1 origin "$BASE_SHA"
+          fi
+          python -m unittest -b scripts.xsslint.tests.test_check_changes
+          mkdir -p reports
+          python -m scripts.xsslint.check_changes "$BASE_SHA" | tee reports/xsslint.txt
 
       - name: Setup Node
         uses: actions/setup-node@v4
@@ -45,7 +60,7 @@ jobs:
       - name: Get pip cache dir
         id: pip-cache-dir
         run: |
-          echo "dir=$(pip cache dir)" >> $GITHUB_OUTPUT
+          echo "dir=$(pip cache dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache pip dependencies
         id: cache-dependencies
@@ -75,10 +90,8 @@ jobs:
       - name: Run Quality Tests
         env:
           PIP_SRC: ${{ runner.temp }}
-          TARGET_BRANCH: ${{ github.base_ref }}
         run: |
             make pycodestyle
-            make xsslint
             make pii_check
             make check_keywords
 

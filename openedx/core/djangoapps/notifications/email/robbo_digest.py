@@ -37,7 +37,10 @@ TEXTS = {
         'title': {'Daily': 'Уведомления за день', 'Weekly': 'Уведомления за неделю'},
         'subject': {'Daily': 'Уведомления РОББО за {date}', 'Weekly': 'Уведомления РОББО за неделю: {date}'},
         'note': {'Daily': 'Вы получили эту сводку, потому что в настройках уведомлений выбрали письма «раз в день».',
-                 'Weekly': 'Вы получили эту сводку, потому что в настройках уведомлений выбрали письма «раз в неделю».'},
+                 'Weekly': (
+                     'Вы получили эту сводку, потому что в настройках уведомлений выбрали письма '
+                     '«раз в неделю».'
+                 )},
         'more': 'Ещё {count} — во всех уведомлениях',
         'open': 'Открыть',
         'all': 'Все уведомления',
@@ -66,6 +69,7 @@ def ru_count(n):
 
 
 def _zone(user, lang):
+    """Choose a time zone for this recipient's digest."""
     name = UserPreference.get_value(user, 'time_zone') or ('Europe/Moscow' if lang == 'ru' else 'UTC')
     try:
         return pytz.timezone(name)
@@ -74,6 +78,7 @@ def _zone(user, lang):
 
 
 def _day(moment, lang, with_year=True):
+    """Format a date in the recipient's language."""
     months = MONTHS_RU if lang == 'ru' else MONTHS_EN
     if lang == 'ru':
         text = f'{moment.day} {months[moment.month - 1]}'
@@ -89,6 +94,7 @@ def _period(start, end, cadence, lang):
 
 
 def _app_section(app, items, more, texts, lang, zone):
+    """Render one application section of the digest."""
     rows = []
     for notification in items:
         course = notification.content_context.get('course_name', '') or getattr(notification, 'course_name', '')

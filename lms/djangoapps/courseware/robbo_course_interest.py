@@ -58,6 +58,7 @@ def _get_profile(user):
 
 
 def _get_profile_meta(profile) -> Dict[str, Any]:
+    """Decode the metadata stored on the learner profile."""
     if profile is None or not getattr(profile, 'meta', ''):
         return {}
     try:
@@ -142,6 +143,7 @@ def build_course_interest_payload(request, stub: Dict[str, Any]) -> Dict[str, An
 
 
 def _build_email_body(payload: Dict[str, Any]) -> str:
+    """Format the notification for a course interest request."""
     course = payload['course']
     learner = payload['learner']
     request_info = payload['request']
@@ -165,6 +167,7 @@ def _build_email_body(payload: Dict[str, Any]) -> str:
 
 
 def _send_interest_email(payload: Dict[str, Any]) -> None:
+    """Send the course interest notification."""
     recipients = _normalize_recipients(getattr(settings, 'ROBBO_COURSE_INTEREST_RECIPIENTS', []))
     if not recipients:
         log.warning(
@@ -188,6 +191,7 @@ def _send_interest_email(payload: Dict[str, Any]) -> None:
 @login_required
 @require_POST
 def course_interest(request) -> JsonResponse:
+    """Handle a request to be notified when a course opens."""
     data = _load_json_body(request)
     stub_id = data.get('stub_id')
 

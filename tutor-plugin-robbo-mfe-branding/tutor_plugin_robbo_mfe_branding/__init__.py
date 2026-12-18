@@ -54,6 +54,7 @@ _AUTHORING_STUDIO_HELP_CONTENT_SLOT = """
             },
 """
 
+
 @hooks.Filters.ENV_TEMPLATE_ROOTS.add(priority=hooks.priorities.LOW)
 def _prepend_robbo_template_root(roots: list[str]) -> list[str]:
     """Put Robbo templates first so overrides (e.g. MFE Dockerfile) win over tutormfe."""
@@ -575,13 +576,13 @@ _RUNTIME_DEF_PREFIX = "mfe-env-config-runtime-definitions-"
 def _mfe_post_npm_install_app_id(patch_name: str) -> str | None:
     if not patch_name.startswith(_POST_NPM_INSTALL_PREFIX):
         return None
-    return patch_name[len(_POST_NPM_INSTALL_PREFIX) :]
+    return patch_name[len(_POST_NPM_INSTALL_PREFIX):]
 
 
 def _mfe_runtime_definitions_app_id(patch_name: str) -> str | None:
     if not patch_name.startswith(_RUNTIME_DEF_PREFIX):
         return None
-    return patch_name[len(_RUNTIME_DEF_PREFIX) :]
+    return patch_name[len(_RUNTIME_DEF_PREFIX):]
 
 
 def _is_indigo_mfe_dockerfile_post_npm_patch(name: str, content: str) -> bool:
@@ -726,11 +727,11 @@ def _wrap_dockerfile_npm_install_runs(content: str) -> str:
             and "npm install" in stripped
             and not already_wrapped
         ):
-            raw = stripped[len("RUN ") :].strip()
+            raw = stripped[len("RUN "):].strip()
             if not raw.startswith("npm install"):
                 lines_out.append(line)
                 continue
-            pkg = raw[len("npm install") :].strip().strip("'\"")
+            pkg = raw[len("npm install"):].strip().strip("'\"")
             # Double quotes: safe inside `{ …; }` and for `@scope@^ver`.
             cmd = f'npm install "{pkg}"'
             lines_out.extend(

@@ -1592,6 +1592,7 @@ class GetRobboExtendedStudentsFeatures(DeveloperErrorViewMixin, APIView):
     @method_decorator(ensure_csrf_cookie)
     @method_decorator(transaction.non_atomic_requests)
     def post(self, request, course_id, csv=False):  # pylint: disable=redefined-outer-name
+        """Queue the extended student profile export for the instructor."""
         if not csv:
             raise MethodNotAllowed('POST')
 

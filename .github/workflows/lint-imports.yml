@@ -1,10 +1,14 @@
 name: Lint Python Imports
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches:
       - master
+      - robbo/online
+      - robbo/courses
+      - robbo/skill
 
 jobs:
   lint-imports:
@@ -28,7 +32,7 @@ jobs:
 
       - name: Get pip cache dir
         id: pip-cache-dir
-        run: echo "dir=$(pip cache dir)" >> $GITHUB_OUTPUT
+        run: echo "dir=$(pip cache dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache pip dependencies
         id: cache-dependencies

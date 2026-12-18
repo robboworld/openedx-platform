@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Robbo <https://robbo.ru>
 # SPDX-License-Identifier: AGPL-3.0-only
 #
-# Part of the Robbo Open edX distribution (course type: paid access and paid certificate). See NOTICE at repository root.
+# Part of the Robbo Open edX distribution. See NOTICE at repository root.
 """
 Tests for the Studio «Тип курса» API: paid full access (verified mode) and paid certificate.
 """
@@ -95,8 +95,10 @@ class CourseTypeViewTest(CourseTestCase):
             ({'certificate': {'issued': True, 'paid': True, 'price': 0}}, 'Цена'),
             ({'certificate': {'issued': True, 'paid': True, 'price': '99.5'}}, 'Цена'),
             ({'full_access': {'paid': True, 'price': 'abc'}}, 'Цена'),
-            ({'certificate': {'issued': True, 'paid': True, 'price': 990, 'min_percent': 30}}, 'проходного балла курса (50 %)'),
-            ({'certificate': {'issued': True, 'paid': True, 'price': 990, 'free_for_cohorts': [999999]}}, 'группы этого курса'),
+            ({'certificate': {'issued': True, 'paid': True, 'price': 990, 'min_percent': 30}},
+             'проходного балла курса (50 %)'),
+            ({'certificate': {'issued': True, 'paid': True, 'price': 990, 'free_for_cohorts': [999999]}},
+             'группы этого курса'),
             ({'certificate': {'paid': True, 'price': 990}}, 'сначала включите «Курс выдаёт сертификат»'),
         ):
             response = self._put(body)

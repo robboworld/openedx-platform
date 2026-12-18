@@ -75,6 +75,26 @@
       "lms/tests.py"
     ]
   },
+  "lms-robbo": {
+    "settings": "lms.envs.test",
+    "paths": [
+      "lms/djangoapps/robbo_certificates/",
+      "lms/djangoapps/robbo_changelog/",
+      "lms/djangoapps/robbo_course_history/",
+      "lms/djangoapps/robbo_curator_chat/",
+      "lms/djangoapps/robbo_errors/",
+      "lms/djangoapps/robbo_gradebook/",
+      "lms/djangoapps/robbo_groups/",
+      "lms/djangoapps/robbo_lang/",
+      "lms/djangoapps/robbo_lk_accounts/",
+      "lms/djangoapps/robbo_lk_handoff/",
+      "lms/djangoapps/robbo_notifications/",
+      "lms/djangoapps/robbo_ora/",
+      "lms/djangoapps/robbo_paid_content/",
+      "lms/djangoapps/robbo_payments/",
+      "lms/djangoapps/robbo_unenroll/"
+    ]
+  },
   "openedx-1-with-lms": {
     "settings": "lms.envs.test",
     "paths": [

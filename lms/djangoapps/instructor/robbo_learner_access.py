@@ -98,6 +98,7 @@ def _top_most(pairs, matches):
 
 
 def _start_check(course, now):
+    """Check the start date against the current time."""
     start = course.start
     schedule_url = studio_schedule_url(course.id)
     if start is None or start <= now:

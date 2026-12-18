@@ -116,7 +116,7 @@ def delete_expired_notifications():
 
 @shared_task
 @set_code_owner_attribute
-def send_notifications(user_ids, course_key: str, app_name, notification_type, context, content_url):
+def send_notifications(user_ids, course_key: str, app_name, notification_type, context, content_url):  # pylint: disable=too-many-statements
     """
     Send notifications to the users.
     """

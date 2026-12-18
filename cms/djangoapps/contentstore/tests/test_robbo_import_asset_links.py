@@ -88,6 +88,7 @@ class ImportAssetLinksTest(ModuleStoreTestCase):
                 f.write(text)
 
     def import_course(self):
+        """Run the course import used by the link tests."""
         store = modulestore()
         import_course_from_xml(
             store, self.user.id, self.data_dir, ['olx'],

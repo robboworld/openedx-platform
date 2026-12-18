@@ -27,8 +27,11 @@ SINGLE = """<problem>
 </problem>"""
 MULTI = """<problem><choiceresponse><checkboxgroup><choice correct="true">2</choice>
 <choice correct="false">3</choice></checkboxgroup></choiceresponse></problem>"""
-SCRIPTED = """<problem><script type="loncapa/python">x = 1</script>
-<multiplechoiceresponse><choicegroup><choice correct="true">A</choice></choicegroup></multiplechoiceresponse></problem>"""
+SCRIPTED = (
+    '<problem><script type="loncapa/python">x = 1</script>\n'
+    '<multiplechoiceresponse><choicegroup><choice correct="true">A</choice></choicegroup>'
+    '</multiplechoiceresponse></problem>'
+)
 TEXT = """<problem><stringresponse answer="Moscow"><textline/></stringresponse></problem>"""
 
 
@@ -144,7 +147,10 @@ class ProblemSettingsTest(CourseTestCase):
 
 
 def test_with_shuffle_changes_only_the_group_tags():
-    olx = '<problem><choicegroup  shuffle="false" type="MultipleChoice"><choice>A &amp; B</choice></choicegroup></problem>'
+    olx = (
+        '<problem><choicegroup  shuffle="false" type="MultipleChoice">'
+        '<choice>A &amp; B</choice></choicegroup></problem>'
+    )
     assert _with_shuffle(olx, True) == (
         '<problem><choicegroup type="MultipleChoice" shuffle="true"><choice>A &amp; B</choice></choicegroup></problem>'
     )

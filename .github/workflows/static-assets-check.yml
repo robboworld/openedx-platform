@@ -1,10 +1,14 @@
 name: static assets check for lms and cms
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches:
       - master
+      - robbo/online
+      - robbo/courses
+      - robbo/skill
 
 jobs:
   static_assets_check:
@@ -58,7 +62,7 @@ jobs:
       - name: Get pip cache dir
         id: pip-cache-dir
         run: |
-          echo "dir=$(pip cache dir)" >> $GITHUB_OUTPUT
+          echo "dir=$(pip cache dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache pip dependencies
         id: cache-dependencies
@@ -73,7 +77,7 @@ jobs:
           pip install -r requirements/edx/assets.txt
 
       - name: Add node_modules bin to $Path
-        run: echo $GITHUB_WORKSPACE/node_modules/.bin >> $GITHUB_PATH
+        run: echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
 
       - name: Check Dev Assets Build
         env:
@@ -91,7 +95,8 @@ jobs:
 
       - name: Install Full Python Deps for Collection
         run: |
-          pip install -r requirements/edx/base.txt -e .
+          # Use the same pinned build tools as the other workflows (loremipsum needs pkg_resources).
+          make base-requirements
 
       - name: Check Assets Collection
         env:

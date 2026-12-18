@@ -212,7 +212,10 @@ define(
                     expect($('#notification-error-title').text().trim()).toEqual(
                         "Studio's having trouble saving your work"
                     );
-                    expect($('#notification-error-description').text().trim()).toEqual('500 server errror');
+                    const label = document.documentElement.lang.startsWith('en') ? 'Code' : 'Код';
+                    expect($('#notification-error-description').text().trim()).toEqual(
+                        `500 server errror (${label}: SRV-ERROR)`
+                    );
                 });
 
                 it('should correctly parse and show S3 error response xml', function() {

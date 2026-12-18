@@ -42,6 +42,7 @@ class AssetUploadCheckView(DeveloperErrorViewMixin, APIView):
 
     @course_author_access_required
     def post(self, request: Request, course_key):
+        """Check upload names against the course asset inventory."""
         files = _list_param(request, 'files')
         if files is None or len(files) > MAX_ITEMS:
             raise self.api_error(status.HTTP_400_BAD_REQUEST, 'Expected "files": [{name, size}].', 'invalid_files')
@@ -63,6 +64,7 @@ class AssetFolderMoveView(DeveloperErrorViewMixin, APIView):
 
     @course_author_access_required
     def post(self, request: Request, course_key):
+        """Move the selected assets into a course folder."""
         asset_ids = _list_param(request, 'asset_ids')
         folder = request.data.get('folder', '')
         if asset_ids is None or len(asset_ids) > MAX_ITEMS or not isinstance(folder, str):

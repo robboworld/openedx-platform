@@ -1,3 +1,4 @@
+#!/bin/bash
 # Assign robbo-theme to LMS/CMS/preview sites and seed platform-wide HTML certificate config.
 # Runs on Tutor init; safe to re-run (updates existing SiteTheme rows).
 ./manage.py lms shell -c "

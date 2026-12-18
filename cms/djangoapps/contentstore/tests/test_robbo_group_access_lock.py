@@ -32,6 +32,7 @@ class GroupAccessSourceTest(ModuleStoreTestCase):
         self.open = self.make_section('open', {})
 
     def make_section(self, name, group_access):
+        """Build a section with the given access rules."""
         section = BlockFactory.create(
             parent=self.course, category='chapter', display_name=f'Section {name}', group_access=group_access,
         )

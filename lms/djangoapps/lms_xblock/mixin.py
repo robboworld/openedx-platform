@@ -139,7 +139,9 @@ class LmsBlockMixin(XBlockMixin):
                 if group_ids:  # skip if the "local" group_access for this partition is None or empty.
                     if is_deny_key(partition_id):
                         # Robbo: «hide from groups» rules (openedx/core/lib/robbo_group_access.py) add up.
-                        merged_access[partition_id] = sorted(set(merged_access.get(partition_id) or []) | set(group_ids))
+                        merged_access[partition_id] = sorted(
+                            set(merged_access.get(partition_id) or []) | set(group_ids)
+                        )
                     elif partition_id in merged_access:
                         if merged_access[partition_id] is False:
                             # special case - means somewhere up the hierarchy, merged access rules have eliminated

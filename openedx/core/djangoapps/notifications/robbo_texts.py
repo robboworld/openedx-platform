@@ -35,7 +35,10 @@ TEXTS = {
         'content_reported': 'Жалоба на {content_type_ru} пользователя [username]: [content]',
         'response_endorsed_on_thread': 'Ответ [replier_name] отмечен как верный в вашей теме [post_title]',
         'response_endorsed': 'Ваш ответ отмечен как верный в теме [post_title]',
-        'learner_test_completed': '[learner_name] — пройден тест [test_name]: {points_earned} из {points_possible_points}',
+        'learner_test_completed': (
+            '[learner_name] — пройден тест [test_name]: {points_earned} из '
+            '{points_possible_points}'
+        ),
         'learner_all_tests_completed': '[learner_name] — пройдены все тесты курса ({count})',
         'learner_ora_submitted': '[learner_name] — сдано задание [ora_name]',
         'learner_all_ora_submitted': '[learner_name] — сданы все задания с развёрнутым ответом ({count})',
@@ -44,17 +47,27 @@ TEXTS = {
         'learner_section_released': 'Открылся новый раздел: [section_name]',
         'learner_certificate_issued': 'Сертификат по курсу [course_name] готов',
         'learner_certificate_offer': 'Курс [course_name] пройден — сертификат можно оформить за {price_display}',
-        'learner_grade_changed': 'Преподаватель изменил оценку за [item_name]: {points_earned} из {points_possible_points}',
+        'learner_grade_changed': (
+            'Преподаватель изменил оценку за [item_name]: {points_earned} из '
+            '{points_possible_points}'
+        ),
         'learner_added_to_course': 'Вас записали на курс [course_name]',
         'learner_enrolled': 'Новый ученик в курсе: [learner_name]',
         'curator_question': 'Вопрос куратору от [learner_name]: {question}',
         'curator_answer': 'Куратор ответил на ваш вопрос по курсу [course_name]',
         'learner_unenrolled': 'Ученик покинул курс: [learner_name]',
-        'learner_low_score': '[learner_name] — низкий балл за тест [test_name]: {points_earned} из {points_possible_points}',
+        'learner_low_score': (
+            '[learner_name] — низкий балл за тест [test_name]: {points_earned} из '
+            '{points_possible_points}'
+        ),
         'learner_missed_deadline': '[learner_name] — срок сдачи [block_name] прошёл, работа не сдана',
         'learner_inactive': '[learner_name] — нет активности в курсе {days_ru}',
         'submission_review_overdue': 'Ответ [learner_name] на задание [ora_name] ждёт проверки {days_ru}',
-        'course_weekly_report': 'Неделя в курсе [course_name]: пройдено тестов — {tests_done}, сдано заданий — {ora_submitted}, ждут проверки — {waiting_review}, не заходили больше двух недель — {inactive}',
+        'course_weekly_report': (
+            'Неделя в курсе [course_name]: пройдено тестов — {tests_done}, сдано заданий '
+            '— {ora_submitted}, ждут проверки — {waiting_review}, не заходили больше двух '
+            'недель — {inactive}'
+        ),
         'course_published_by_coauthor': 'Новые изменения в курсе [course_name] от [author_name]',
         'course_import_export': '{operation_ru} курса [course_name] {result_ru}',
         'added_to_course_team': 'Вас добавили в команду курса [course_name]',
@@ -95,8 +108,15 @@ TEXTS = {
         'learner_low_score': '[learner_name] — low score on [test_name]: {points_earned} of {points_possible}',
         'learner_missed_deadline': '[learner_name] missed the deadline for [block_name]',
         'learner_inactive': '[learner_name] has not been active for {days} days',
-        'submission_review_overdue': 'The answer of [learner_name] to [ora_name] has been waiting for review for {days} days',
-        'course_weekly_report': 'Week in [course_name]: {tests_done} tests completed, {ora_submitted} answers submitted, {waiting_review} waiting for review, {inactive} inactive for two weeks',
+        'submission_review_overdue': (
+            'The answer of [learner_name] to [ora_name] has been waiting for review for '
+            '{days} days'
+        ),
+        'course_weekly_report': (
+            'Week in [course_name]: {tests_done} tests completed, {ora_submitted} answers '
+            'submitted, {waiting_review} waiting for review, {inactive} inactive for two '
+            'weeks'
+        ),
         'course_published_by_coauthor': '[author_name] published changes in [course_name]',
         'course_import_export': 'Course {operation} {result_en}: [course_name]',
         'added_to_course_team': 'You were added to the team of [course_name]',
@@ -230,7 +250,7 @@ def format_moment(iso, lang, zone_name=None):
     except ValueError:
         return str(iso)
     if moment.tzinfo is None:
-        moment = pytz.UTC.localize(moment)
+        moment = moment.replace(tzinfo=pytz.UTC)
     zone = pytz.timezone(zone_name or ('Europe/Moscow' if lang == 'ru' else 'UTC'))
     moment = moment.astimezone(zone)
     if lang == 'ru':
@@ -239,6 +259,7 @@ def format_moment(iso, lang, zone_name=None):
 
 
 def _values(context):
+    """Prepare substitution values for notification text."""
     values = {key: '' if value is None else str(value) for key, value in (context or {}).items()}
     values['course_update_content'] = re.sub(r'\s+', ' ', strip_tags(values.get('course_update_content', ''))).strip()
     values['content'] = strip_tags(values.get('content', '')).strip()

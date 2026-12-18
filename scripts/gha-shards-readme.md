@@ -33,3 +33,17 @@ You'd have to update the `unit-test-shards.json` file manually to fix this.
 pytest --collect-only --ds=cms.envs.test cms/
 ```
 For more details on how this check collects and compares the unit tests count please take a look at [verify unit tests count](../.github/workflows/unit-tests.yml)
+
+#### ROBBO
+
+Add new LMS apps to `lms-robbo` in `unit-test-shards.json`. Keep shard names in sync with
+the matrix in `unit-tests.yml`. The verification job compares test counts per file and
+fails on collection errors. It counts shared modules once under LMS and collects
+`content_staging` and `content_tagging` with Studio. The actual jobs still run shared
+modules with both settings.
+
+To run the ROBBO shard with a local test MongoDB, use the following command.
+
+```bash
+python -m pytest -p no:randomly --ds=lms.envs.test $(python scripts/unit_test_shards_parser.py --shard-name=lms-robbo)
+```

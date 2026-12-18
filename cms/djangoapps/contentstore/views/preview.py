@@ -304,7 +304,9 @@ def _studio_wrap_xblock(xblock, view, frag, context, display_name_only=False):
             # Robbo: «Доступ ограничен: **…**», the groups or, for a block hidden from them, «everyone except …»
             # (openedx/core/lib/robbo_group_access.py) in bold; the same label as the authoring MFE shows.
             if partition_info.get('access_mode') == 'deny':
-                selected_groups_label = _('everyone except {list_of_groups}').format(list_of_groups=selected_groups_label)
+                selected_groups_label = _('everyone except {list_of_groups}').format(
+                    list_of_groups=selected_groups_label
+                )
             selected_groups_label = Text(_('Access restricted to: {list_of_groups}')).format(
                 list_of_groups=HTML('<strong>{}</strong>').format(selected_groups_label),
             )

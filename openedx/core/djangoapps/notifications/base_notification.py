@@ -437,7 +437,10 @@ COURSE_NOTIFICATION_TYPES = {
         'push': False,
         'email_cadence': EmailCadence.DAILY,
         'non_editable': [],
-        'content_template': _('<{p}>Your grade for <{strong}>{item_name}</{strong}> was changed: {points_earned} of {points_possible}</{p}>'),
+        'content_template': _(
+            '<{p}>Your grade for <{strong}>{item_name}</{strong}> was changed: '
+            '{points_earned} of {points_possible}</{p}>'
+        ),
         'content_context': {
             'item_name': 'item_name',
             'points_earned': 'points_earned',
@@ -531,7 +534,10 @@ COURSE_NOTIFICATION_TYPES = {
         'push': False,
         'email_cadence': EmailCadence.DAILY,
         'non_editable': [],
-        'content_template': _('<{p}><{strong}>{learner_name}</{strong}> scored {points_earned} of {points_possible} on <{strong}>{test_name}</{strong}></{p}>'),
+        'content_template': _(
+            '<{p}><{strong}>{learner_name}</{strong}> scored {points_earned} of '
+            '{points_possible} on <{strong}>{test_name}</{strong}></{p}>'
+        ),
         'content_context': {
             'learner_name': 'learner_name',
             'test_name': 'test_name',
@@ -552,7 +558,10 @@ COURSE_NOTIFICATION_TYPES = {
         'push': False,
         'email_cadence': EmailCadence.DAILY,
         'non_editable': [],
-        'content_template': _('<{p}><{strong}>{learner_name}</{strong}> missed the deadline for <{strong}>{block_name}</{strong}></{p}>'),
+        'content_template': _(
+            '<{p}><{strong}>{learner_name}</{strong}> missed the deadline for '
+            '<{strong}>{block_name}</{strong}></{p}>'
+        ),
         'content_context': {
             'learner_name': 'learner_name',
             'block_name': 'block_name',
@@ -590,7 +599,11 @@ COURSE_NOTIFICATION_TYPES = {
         'push': False,
         'email_cadence': EmailCadence.DAILY,
         'non_editable': [],
-        'content_template': _('<{p}>The answer of <{strong}>{learner_name}</{strong}> to <{strong}>{ora_name}</{strong}> has been waiting for review for {days} days</{p}>'),
+        'content_template': _(
+            '<{p}>The answer of <{strong}>{learner_name}</{strong}> to '
+            '<{strong}>{ora_name}</{strong}> has been waiting for review for {days} '
+            'days</{p}>'
+        ),
         'content_context': {
             'learner_name': 'learner_name',
             'ora_name': 'ora_name',
@@ -610,7 +623,11 @@ COURSE_NOTIFICATION_TYPES = {
         'push': False,
         'email_cadence': EmailCadence.DAILY,
         'non_editable': [],
-        'content_template': _('<{p}>Week in <{strong}>{course_name}</{strong}>: {tests_done} tests completed, {ora_submitted} answers submitted, {waiting_review} waiting for review</{p}>'),
+        'content_template': _(
+            '<{p}>Week in <{strong}>{course_name}</{strong}>: {tests_done} tests '
+            'completed, {ora_submitted} answers submitted, {waiting_review} waiting for '
+            'review</{p}>'
+        ),
         'content_context': {
             'course_name': 'course_name',
             'tests_done': 'tests_done',
@@ -631,7 +648,10 @@ COURSE_NOTIFICATION_TYPES = {
         'push': False,
         'email_cadence': EmailCadence.DAILY,
         'non_editable': [],
-        'content_template': _('<{p}><{strong}>{author_name}</{strong}> published changes in <{strong}>{course_name}</{strong}></{p}>'),
+        'content_template': _(
+            '<{p}><{strong}>{author_name}</{strong}> published changes in '
+            '<{strong}>{course_name}</{strong}></{p}>'
+        ),
         'content_context': {
             'author_name': 'author_name',
             'course_name': 'course_name',

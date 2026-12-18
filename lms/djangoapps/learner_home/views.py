@@ -672,6 +672,7 @@ class RobboProgressView(APIView):
     permission_classes = InitializeView.permission_classes
 
     def get(self, request, *args, **kwargs):  # pylint: disable=unused-argument
+        """Return pending progress values for the learner's enrolled courses."""
         from lms.djangoapps.courseware.robbo_course_progress import (  # pylint: disable=import-outside-toplevel
             get_courses_progress,
         )

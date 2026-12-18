@@ -53,7 +53,10 @@ SHUFFLE_RANDOMIZATION = {
     'every_attempt': RANDOMIZATION.ALWAYS,
 }
 SHOWANSWER_VALUES = {value for name, value in vars(SHOWANSWER).items() if name.isupper()}
-CHOICE_GROUPS_XPATH = '//multiplechoiceresponse/choicegroup | //choiceresponse/checkboxgroup | //choiceresponse/radiogroup'
+CHOICE_GROUPS_XPATH = (
+    '//multiplechoiceresponse/choicegroup | //choiceresponse/checkboxgroup '
+    '| //choiceresponse/radiogroup'
+)
 GROUP_TAG = re.compile(r'<(choicegroup|checkboxgroup|radiogroup)\b([^>]*?)(/?)>')
 SHUFFLE_ATTRIBUTE = re.compile(r'''\s+shuffle\s*=\s*("[^"]*"|'[^']*')''')
 
@@ -66,6 +69,7 @@ class InvalidSettings(ValueError):
 
 
 def _problems(block):
+    """Find the problem blocks under this block."""
     if block.category == 'problem':
         yield block
     elif block.has_children:
@@ -181,6 +185,7 @@ def _summary(container):
 @require_http_methods(['GET', 'POST'])
 @login_required
 def problem_settings(request, usage_key_string):
+    """Read or update problem settings for the selected block."""
     try:
         usage_key = UsageKey.from_string(usage_key_string)
     except InvalidKeyError as exc:

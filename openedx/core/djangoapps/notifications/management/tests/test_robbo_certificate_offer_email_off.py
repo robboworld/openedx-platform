@@ -39,6 +39,7 @@ class CertificateOfferEmailOffTests(TestCase):
     """Old default (email on) goes off; subscribers, the bell and other types are left alone."""
 
     def _user(self, account_email=None, course_emails=(), marketable=None):
+        """Create a user with the requested account and course preferences."""
         user = UserFactory.create()
         for course, email in zip((COURSE, OTHER_COURSE), course_emails):
             CourseNotificationPreference.objects.create(
@@ -70,6 +71,7 @@ class CertificateOfferEmailOffTests(TestCase):
         ), out.getvalue()
 
     def _run_with_edits_after_scan(self, account, values, course, config):
+        """Simulate preference changes between the initial scan and the update."""
         iterator = QuerySet.iterator
 
         def edit_after_scan(queryset, *args, **kwargs):
@@ -131,7 +133,9 @@ class CertificateOfferEmailOffTests(TestCase):
     def test_locked_email_is_left_alone(self):
         config = _course_config(True)
         config[APP].setdefault('non_editable', {})[TYPE_ID] = ['email']
-        CourseNotificationPreference.objects.filter(user=self.no_attribute).update(notification_preference_config=config)
+        CourseNotificationPreference.objects.filter(user=self.no_attribute).update(
+            notification_preference_config=config,
+        )
         totals, _ = self._run()
         assert totals['course_settings_changed'] == 2
         assert self._courses(self.no_attribute)[0]['email'] is True

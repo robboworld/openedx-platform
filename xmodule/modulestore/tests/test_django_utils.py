@@ -50,11 +50,14 @@ def test_i18n_service_translator_with_modern_xblock(mock_modern_xblock):
 
     with django.utils.translation.override('fr'):
         i18n_service = XBlockI18nService(block)
-        assert i18n_service.translator is django.utils.translation, 'French is not pulled by `mock_modern_xblock`.'
+        # ROBBO wraps the translator for ORA. Check the actual fallback through that wrapper.
+        with patch.object(django.utils.translation, 'gettext', return_value='Bonjour') as fallback:
+            assert i18n_service.gettext('Hello') == 'Bonjour'
+            fallback.assert_called_once_with('Hello')
 
     with django.utils.translation.override('tr'):
         i18n_service = XBlockI18nService(block)
-        assert i18n_service.translator is not django.utils.translation, 'Turkish is pulled by `mock_modern_xblock`.'
+        assert i18n_service.gettext('Hello') == 'Merhaba'
 
 
 def test_i18n_service_missing_string_falls_back_to_django(mock_modern_xblock):

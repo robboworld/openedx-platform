@@ -61,6 +61,7 @@ def _course_preferences(user):
 
 
 def _stored(user):
+    """Load saved account notification preferences."""
     raw = UserPreference.get_value(user, ACCOUNT_KEY)
     try:
         return json.loads(raw) if raw else None
@@ -83,7 +84,9 @@ def _initial(user, template):
     for app, type_id, type_config, _ in _types(template):
         key = _key(app, type_id)
         values[key] = {
-            channel: (votes[(key, channel)].most_common(1)[0][0] if (key, channel) in votes else type_config.get(channel))
+            channel: (
+                votes[(key, channel)].most_common(1)[0][0] if (key, channel) in votes else type_config.get(channel)
+            )
             for channel in CHANNELS
         }
     return values
@@ -166,6 +169,7 @@ def set_account_value(user, app, type_id, channel, value):
 
 
 def _visible_config(user, preference):
+    """Filter course preferences to the channels visible to the user."""
     from openedx.core.djangoapps.notifications.utils import (  # pylint: disable=import-outside-toplevel
         filter_out_visible_preferences_by_course_ids,
     )
@@ -194,7 +198,9 @@ def course_differs(user, preference, values=None):
 
 def customized_course_ids(user):
     values = account_values(user)
-    return {preference.course_id for preference in _course_preferences(user) if course_differs(user, preference, values)}
+    return {
+        preference.course_id for preference in _course_preferences(user) if course_differs(user, preference, values)
+    }
 
 
 def reset_courses(user, course_ids):

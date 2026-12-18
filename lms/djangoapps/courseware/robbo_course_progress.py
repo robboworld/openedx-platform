@@ -47,6 +47,7 @@ def _cache_key(user_id, course_key, overview_modified, last_completion) -> str:
 
 
 def _compute_progress(user, course_key) -> Dict[str, int]:
+    """Compute the learner's completion counts for a course."""
     from lms.djangoapps.courseware.courses import get_course_blocks_completion_summary  # pylint: disable=import-outside-toplevel
 
     summary = get_course_blocks_completion_summary(course_key, user)

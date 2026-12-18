@@ -27,6 +27,7 @@ LARGE = (1500, 800)
 
 
 class Command(BaseCommand):
+    """Enable course thumbnails."""
     help = 'Enable course image thumbnails (750×400 / 1500×800) and rebuild them for all courses.'
 
     def add_arguments(self, parser):

@@ -66,13 +66,13 @@ def robbo_poll_catalog_script(language):
 def _label(item):
     """(key, {'label': text, ...}) with the label translated."""
     key, data = item
-    return (key, dict(data, label=gettext(data['label'])) if data.get('label') else data)
+    return (key, dict(data, label=gettext(data['label'])) if data.get('label') else data)  # pylint: disable=translation-of-non-string
 
 
 def _text(item):
     """(key, text) with the text translated."""
     key, text = item
-    return (key, gettext(text) if text else text)
+    return (key, gettext(text) if text else text)  # pylint: disable=translation-of-non-string
 
 
 def _translate_default(field, translate):
@@ -92,6 +92,7 @@ def _translate_default(field, translate):
 
 def _patch_sample_content(poll_block, survey_block):
     """Translated sample content of new Poll and Survey blocks."""
+    # pylint: disable-next=translation-of-non-string
     text = lambda value: gettext(value) if value else value  # noqa: E731
     items = lambda value, one: [one(item) for item in value]  # noqa: E731
     for name in ('display_name', 'question'):
@@ -115,6 +116,7 @@ def _patch_staff_graded():
         from staff_graded.staff_graded import StaffGradedXBlock  # pylint: disable=import-outside-toplevel
     except ImportError:
         return
+    # pylint: disable-next=translation-of-non-string
     text = lambda value: gettext(value) if value else value  # noqa: E731
     for name in ('display_name', 'instructions'):
         _translate_default(StaffGradedXBlock.fields[name], text)

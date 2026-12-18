@@ -1,7 +1,7 @@
 # Copyright (C) 2026 Robbo <https://robbo.ru>
 # SPDX-License-Identifier: AGPL-3.0-only
 #
-# Part of the Robbo Open edX distribution (course type: paid access and paid certificate). See NOTICE at repository root.
+# Part of the Robbo Open edX distribution. See NOTICE at repository root.
 """
 Studio API for the «Тип курса» settings page: what is paid in a course.
 
@@ -105,6 +105,7 @@ def course_type_payload(user, course_key):
 
 
 def _paid_content_payload(course_key):
+    """Serialize the course's paid content policy."""
     content_policy = PaidContentPolicy.objects.filter(course_key=course_key).first()
     course = modulestore().get_course(course_key, depth=1)
     sections = course.get_children() if course else []
@@ -126,10 +127,13 @@ def _paid_content_payload(course_key):
 def _ensure_free_mode(course_key):
     """Paid parts sit on top of a free enrollment: without «honor» or «audit» nobody could enroll for free."""
     if not CourseMode.objects.filter(course_id=course_key, mode_slug__in=(CourseMode.HONOR, CourseMode.AUDIT)).exists():
-        CourseMode.objects.create(course_id=course_key, mode_slug=CourseMode.HONOR, mode_display_name='Honor', min_price=0)
+        CourseMode.objects.create(
+            course_id=course_key, mode_slug=CourseMode.HONOR, mode_display_name='Honor', min_price=0
+        )
 
 
 def _save_full_access(course_key, data):
+    """Save the full access option for this course."""
     mode = _verified_mode(course_key)
     if data.get('paid'):
         price = _price(data.get('price'))
@@ -159,6 +163,7 @@ def _save_full_access(course_key, data):
 
 def _save_certificate(user, course_key, data):
     # Turning certificates on only: off is not offered here (learners in «honor» would lose them)
+    """Save the certificate settings and offer for this course."""
     if data.get('issued'):
         certificate_modes.enable_certificates(course_key, user)
     offer = CertificateOffer.objects.filter(course_key=course_key).first()
@@ -171,7 +176,8 @@ def _save_certificate(user, course_key, data):
 
     if not certificate_modes.issues_certificates(course_key):
         raise CourseTypeError(
-            'Платный сертификат возможен только у курса, который выдаёт сертификат: сначала включите «Курс выдаёт сертификат».'
+            'Платный сертификат возможен только у курса, который выдаёт сертификат: '
+            'сначала включите «Курс выдаёт сертификат».'
         )
     price = _price(data.get('price'))
     min_percent = data.get('min_percent')
@@ -208,6 +214,7 @@ def _save_certificate(user, course_key, data):
 
 
 def _save_paid_content(user, course_key, data):
+    """Apply paid content settings for the course."""
     content_policy = PaidContentPolicy.objects.filter(course_key=course_key).first()
     if not data.get('enabled'):
         if content_policy is None or not content_policy.is_enabled:
@@ -271,6 +278,7 @@ class CourseTypeView(DeveloperErrorViewMixin, APIView):
 
     @verify_course_exists()
     def get(self, request: Request, course_id: str):
+        """Return the current course type settings."""
         course_key = CourseKey.from_string(course_id)
         if not has_studio_read_access(request.user, course_key):
             self.permission_denied(request)
@@ -278,6 +286,7 @@ class CourseTypeView(DeveloperErrorViewMixin, APIView):
 
     @verify_course_exists()
     def put(self, request: Request, course_id: str):
+        """Validate and update the course type settings."""
         course_key = CourseKey.from_string(course_id)
         if not can_edit_course_type(request.user):
             self.permission_denied(request)

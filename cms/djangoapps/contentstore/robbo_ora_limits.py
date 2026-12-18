@@ -294,7 +294,7 @@ def patch_ora_runtime_limits():
         return
 
     OpenAssessmentBlock.MAX_FILES_COUNT = property(
-        lambda self: _effective_max_files_count(self),
+        _effective_max_files_count,
     )
     _patch_ora_auto_score(OpenAssessmentBlock)
     patch_ora_retake(OpenAssessmentBlock)
@@ -302,7 +302,7 @@ def patch_ora_runtime_limits():
     _patch_ora_staff_list_unknown_scorer()
     _patch_ora_submission_files_in_storage()
     _patch_ora_submit_required_parts()
-    OpenAssessmentBlock._robbo_runtime_limits_patched = True
+    OpenAssessmentBlock._robbo_runtime_limits_patched = True  # pylint: disable=protected-access
 
 
 def _patch_ora_olx(open_assessment_block):
@@ -479,7 +479,7 @@ def _patch_ora_submit_required_parts():
     submissions_actions.submit = submit
 
 
-def patch_ora_studio_editor():
+def patch_ora_studio_editor():  # pylint: disable=too-many-statements
     """Studio editor schema, template override, and save handler (CMS only)."""
     from openassessment.xblock import studio_mixin as studio_mixin_module
     from openassessment.xblock.openassessmentblock import OpenAssessmentBlock
@@ -612,7 +612,7 @@ def patch_ora_studio_editor():
         return fragment
 
     OpenAssessmentBlock.studio_view = studio_view
-    OpenAssessmentBlock._robbo_studio_editor_patched = True
+    OpenAssessmentBlock._robbo_studio_editor_patched = True  # pylint: disable=protected-access
 
 
 _ORA_TEMPLATE_OVERRIDES = {
@@ -622,6 +622,7 @@ _ORA_TEMPLATE_OVERRIDES = {
 
 
 def _robbo_ora_template_override(template_name):
+    """Resolve the ROBBO override for a given ORA template."""
     override_path = _ORA_TEMPLATE_OVERRIDES.get(template_name)
     if override_path and override_path.is_file():
         from django.template import engines
@@ -631,6 +632,7 @@ def _robbo_ora_template_override(template_name):
 
 
 def _robbo_ora_settings_list_template():
+    """Load the overridden settings list for the ORA editor."""
     if not _TEMPLATE_OVERRIDE.is_file():
         return None
     from django.template import engines
@@ -670,7 +672,7 @@ def _patch_ora_template_loader():
 
     template_loader.get_template = robbo_get_template
     oa_block_module.get_template = robbo_get_template
-    template_loader._robbo_ora_template_loader_patched = True
+    template_loader._robbo_ora_template_loader_patched = True  # pylint: disable=protected-access
 
 
 def _wrap_ora_learner_fragment(original_view, max_bytes, max_mb, patch_js_path):
@@ -757,7 +759,7 @@ def patch_ora_student_view():
         original_author_view, max_bytes, max_mb, _patch_js_path,
     )
     OpenAssessmentBlock.render_assessment = render_assessment
-    OpenAssessmentBlock._robbo_ora_student_view_patched = True
+    OpenAssessmentBlock._robbo_ora_student_view_patched = True  # pylint: disable=protected-access
 
 
 # Backward-compatible alias (LMS app imports this name).

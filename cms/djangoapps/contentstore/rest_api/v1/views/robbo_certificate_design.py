@@ -88,6 +88,7 @@ class CourseCertificateDesignView(DeveloperErrorViewMixin, APIView):
 
     @verify_course_exists()
     def put(self, request: Request, course_id: str):
+        """Update the course certificate design."""
         course_key = CourseKey.from_string(course_id)
         self._check_access(request, course_key)
 
@@ -213,6 +214,7 @@ class CertificateDesignDetailView(DeveloperErrorViewMixin, APIView):
         return _save_design(request, design, created=False)
 
     def delete(self, request: Request, design_id: str):
+        """Remove the selected certificate design."""
         design, error = self._get(design_id)
         if error:
             return error
@@ -222,6 +224,7 @@ class CertificateDesignDetailView(DeveloperErrorViewMixin, APIView):
 
 
 def _save_design(request, design, created):
+    """Validate and persist a new or edited certificate design."""
     title = str(request.data.get('title') or '').strip()
     if not title:
         return _error('Введите название оформления.')

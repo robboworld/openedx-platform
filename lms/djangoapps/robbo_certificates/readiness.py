@@ -43,6 +43,7 @@ OK, FAIL, WARN, INFO, NOTE = 'ok', 'fail', 'warn', 'info', 'note'
 # Name Studio puts into a new certificate (cms/static/js/certificates/models/certificate.js) when the author keeps it
 STUDIO_DEFAULT_CERT_NAME = 'Name of the certificate'
 
+
 def _check(key, status, title, detail='', link=None, link_label=None, action=None, admin_only=False):
     return {
         'key': key, 'status': status, 'title': title, 'detail': detail,
