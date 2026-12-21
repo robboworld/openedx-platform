@@ -619,6 +619,7 @@ class CourseTabListTestCase(TabListTestCase):
         "ENABLE_EDXNOTES": True,
     })
     def test_iterate_displayable(self):
+        DiscussionsConfiguration.objects.update_or_create(context_key=self.course.id, defaults={"enabled": True})
         self.course.hide_progress_tab = False
 
         # create 1 book per textbook type

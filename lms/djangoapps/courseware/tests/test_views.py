@@ -344,7 +344,7 @@ class IndexQueryTestCase(ModuleStoreTestCase):
         CourseEnrollment.enroll(self.user, course.id)
 
         # The course navigation also reads the curator chat switch.
-        with self.assertNumQueries(153, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST):
+        with self.assertNumQueries(152, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST):
             with check_mongo_calls(3):
                 url = reverse(
                     'courseware_section',
@@ -1476,8 +1476,8 @@ class ProgressPageTests(ProgressPageBaseTests):
 
     # ROBBO navigation reads the paid content policy and curator chat switch.
     @ddt.data(
-        (True, 56),
-        (False, 56),
+        (True, 55),
+        (False, 55),
     )
     @ddt.unpack
     def test_progress_queries_paced_courses(self, self_paced, query_count):
@@ -1492,13 +1492,13 @@ class ProgressPageTests(ProgressPageBaseTests):
         ContentTypeGatingConfig.objects.create(enabled=True, enabled_as_of=datetime(2018, 1, 1))
         self.setup_course()
         with self.assertNumQueries(
-            56, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST  # Includes the course navigation switches
+            55, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST  # Includes the course navigation switches
         ), check_mongo_calls(2):
             self._get_progress_page()
 
         for _ in range(2):
             with self.assertNumQueries(
-                41, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST  # Includes the course navigation switches
+                40, table_ignorelist=QUERY_COUNT_TABLE_IGNORELIST  # Includes the course navigation switches
             ), check_mongo_calls(2):
                 self._get_progress_page()
 

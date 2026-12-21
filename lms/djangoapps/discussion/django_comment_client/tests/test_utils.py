@@ -30,6 +30,7 @@ from lms.djangoapps.teams.tests.factories import CourseTeamFactory
 from openedx.core.djangoapps.course_groups import cohorts
 from openedx.core.djangoapps.course_groups.cohorts import set_course_cohorted
 from openedx.core.djangoapps.course_groups.tests.helpers import CohortFactory, config_course_cohorts
+from openedx.core.djangoapps.discussions.models import DiscussionsConfiguration
 from openedx.core.djangoapps.discussions.utils import (
     available_division_schemes,
     get_accessible_discussion_xblocks,
@@ -1165,6 +1166,7 @@ class DiscussionTabTestCase(ModuleStoreTestCase):
         return any(tab.type == 'discussion' for tab in all_tabs)
 
     def test_tab_access(self):
+        DiscussionsConfiguration.objects.update_or_create(context_key=self.course.id, defaults={"enabled": True})
         with self.settings(FEATURES={'ENABLE_DISCUSSION_SERVICE': True}):
             assert self.discussion_tab_present(self.staff_user)
             assert self.discussion_tab_present(self.enrolled_user)

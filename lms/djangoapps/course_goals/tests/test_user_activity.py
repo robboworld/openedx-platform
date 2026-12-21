@@ -20,6 +20,7 @@ from common.djangoapps.student.models import CourseEnrollment
 from common.djangoapps.student.tests.factories import UserFactory
 from common.djangoapps.util.testing import UrlResetMixin
 from lms.djangoapps.course_goals.models import UserActivity
+from openedx.core.djangoapps.discussions.models import DiscussionsConfiguration
 from openedx.features.course_experience import ENABLE_COURSE_GOALS
 
 User = get_user_model()
@@ -166,6 +167,8 @@ class UserActivityTests(UrlResetMixin, ModuleStoreTestCase):
     )
     @patch('lms.djangoapps.discussion.rest_api.api.get_course_commentable_counts', Mock(return_value={}))
     def test_mobile_app_user_activity_calls(self, url):
+        if url.startswith("/api/discussion/"):
+            DiscussionsConfiguration.objects.update_or_create(context_key=self.course.id, defaults={"enabled": True})
         url = url.replace('{COURSE_ID}', str(self.course.id))
         with patch.object(UserActivity, 'record_user_activity') as record_user_activity_mock:
             with patch.dict("django.conf.settings.FEATURES", {"ENABLE_DISCUSSION_SERVICE": True}):
