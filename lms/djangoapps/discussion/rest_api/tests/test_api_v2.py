@@ -3215,8 +3215,15 @@ class GetThreadListTest(
             **expected_last_query_params,
         )
 
+    def test_flagged_denied_for_student(self):
+        with pytest.raises(PermissionDenied):
+            get_thread_list(self.request, self.course.id, page=1, page_size=10, flagged=True)
+
     @ddt.data(True, False, None)
     def test_flagged(self, flagged_boolean):
+        if flagged_boolean:
+            _assign_role_to_user(self.user, self.course.id, role=FORUM_ROLE_MODERATOR)
+
         expected_result = make_paginated_api_response(
             results=[], count=0, num_pages=0, next_link=None, previous_link=None
         )

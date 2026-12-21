@@ -57,7 +57,8 @@ class Command(BaseCommand):
         reason = f'robbo-restore:{batch}' if restore else f'robbo-disable:{batch}'
         for config in targets:
             config.enabled = bool(restore)
-            config._change_reason = reason  # django-simple-history
+            # django-simple-history reads this attribute when saving the revision.
+            config._change_reason = reason  # pylint: disable=protected-access
             config.save(update_fields=['enabled', 'modified'])
 
         if DiscussionsConfiguration.history.filter(history_change_reason=reason).count() != len(targets):

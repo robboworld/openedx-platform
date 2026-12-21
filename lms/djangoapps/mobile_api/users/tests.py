@@ -251,6 +251,7 @@ class TestUserEnrollmentApi(UrlResetMixin, MobileAPITestCase, MobileAuthUserTest
     @patch.dict(settings.FEATURES, {"ENABLE_DISCUSSION_SERVICE": True, 'ENABLE_MKTG_SITE': True})
     def test_discussion_url(self, api_version):
         self.login_and_enroll()
+        DiscussionsConfiguration.objects.update_or_create(context_key=self.course.id, defaults={"enabled": True})
 
         response = self.api_response(api_version=api_version)
         courses = response.data['enrollments'] if api_version == API_V2 else response.data
