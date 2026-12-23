@@ -27,22 +27,17 @@ CMD = [sys.executable, '-m', 'pytest', '-p', 'no:randomly', '--ds=lms.envs.test'
 
 def verify_guard(directory):
     """Prove the test catches a simulated policy regression in a separate pytest process."""
-    plugin = Path(directory) / 'ci_guard_probe.py'
-    plugin.write_text(
-        "from unittest.mock import patch\n"
-        "def pytest_runtest_setup(item):\n"
-        "    change = patch('openedx.core.djangoapps.enrollments.views.activation_required', return_value=False)\n"
-        "    change.start()\n"
-        "    item.addfinalizer(change.stop)\n", encoding='utf-8')
-    env = dict(os.environ, PYTHONPATH=directory + os.pathsep + os.getenv('PYTHONPATH', ''))
+    env = dict(os.environ, PYTHONPATH=str(Path(__file__).resolve().parent) + os.pathsep +
+               os.getenv('PYTHONPATH', ''), ROBBO_PROBE_DIR=directory)
     report = Path(directory) / 'probe.xml'
-    probe = subprocess.run([*CMD, '-p', 'ci_guard_probe', f'--junitxml={report}', INACTIVE],
+    probe = subprocess.run([*CMD, '-p', 'guard_probe', f'--junitxml={report}', INACTIVE],
                            env=env, stdout=subprocess.DEVNULL, check=False)
     if probe.returncode != 1 or not report.exists():
         raise SystemExit('Activation guard probe failed to detect a regression')
-    failed = ElementTree.parse(report).find('.//testcase/failure')
-    if failed is None or '403' not in (failed.get('message', '') + str(failed.text)):
-        raise SystemExit('Probe failed for an unexpected reason')
+    cases = ElementTree.parse(report).findall('.//testcase')
+    if (len(cases) != 1 or cases[0].find('failure') is None or cases[0].find('error') is not None
+            or not (Path(directory) / 'detected').exists()):
+        raise SystemExit('Expected the enrollment test to reject HTTP 200 instead of 403')
     print('Activation guard regression detected as expected')
 
 
