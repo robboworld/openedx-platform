@@ -53,7 +53,7 @@ jobs:
           SHA256: ${{ matrix.sha256 }}
         run: |
           archive="shellcheck-v0.9.0.$PLATFORM.x86_64.tar.xz"
-          curl --retry 3 -fsSL "https://github.com/koalaman/shellcheck/releases/download/v0.9.0/$archive" -o "$archive"
+          python3 "$GITHUB_WORKSPACE/.github/actions/npm-ci/retry.py" curl --connect-timeout 15 --max-time 120 -fsSL "https://github.com/koalaman/shellcheck/releases/download/v0.9.0/$archive" -o "$archive"
           echo "$SHA256  $archive" | shasum -a 256 -c -
           tar -xJf "$archive" shellcheck-v0.9.0/shellcheck
 
@@ -63,3 +63,11 @@ jobs:
           "$RUNNER_TEMP/shellcheck-v0.9.0/shellcheck" --version
           find . -name '*.sh' ! -path './node_modules/*' -print0 |
             xargs -0 "$RUNNER_TEMP/shellcheck-v0.9.0/shellcheck"
+
+  required:
+    name: ROBBO shell
+    needs: shellcheck
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "${{ needs.shellcheck.result }}" = success

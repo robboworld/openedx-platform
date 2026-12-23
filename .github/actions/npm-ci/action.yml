@@ -1,0 +1,25 @@
+# Copyright (C) 2026 Robbo <https://robbo.ru>
+# SPDX-License-Identifier: AGPL-3.0-only
+# Part of the Robbo Open edX distribution. See NOTICE at repository root.
+name: ROBBO npm dependencies
+description: Restore only the npm download cache for trusted runs and install from the lockfile
+runs:
+  using: composite
+  steps:
+    - id: node
+      shell: bash
+      run: echo "version=$(node -v)-$(npm -v)" >> "$GITHUB_OUTPUT"
+    - name: Restore npm downloads
+      if: github.event_name != 'pull_request'
+      id: packages
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ~/.npm/_cacache
+        key: npm-v2-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.version }}-${{ hashFiles('package-lock.json', '.npmrc', '.nvmrc') }}
+    - name: Install npm packages
+      shell: bash
+      env:
+        CACHE_HIT: ${{ steps.packages.outputs.cache-hit }}
+      run: |
+        echo "npm cache hit: ${CACHE_HIT:-false}" >> "$GITHUB_STEP_SUMMARY"
+        python3 "$GITHUB_ACTION_PATH/retry.py" npm ci --prefer-offline --no-audit --no-fund

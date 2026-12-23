@@ -48,13 +48,16 @@ jobs:
     steps:
       - name: Checkout repo
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Setup Python ${{ matrix.python-version }}
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
+          cache: ${{ github.event_name != 'pull_request' && 'pip' || '' }}
           cache-dependency-path: |
+            setup.py
             requirements/pip.txt
             requirements/pip-tools.txt
             requirements/edx/base.txt
@@ -62,8 +65,7 @@ jobs:
 
       - name: Install system Packages
         run: |
-          sudo apt-get update
-          sudo apt-get install -y libmysqlclient-dev pkg-config libxmlsec1-dev
+          python3 .github/scripts/install_system.py
 
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
@@ -71,33 +73,33 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Setup npm
-        run: npm i -g npm@${{ matrix.npm-version }}
+        run: python3 .github/actions/npm-ci/retry.py npm i -g npm@${{ matrix.npm-version }}
 
       - name: Install Limited Python Deps for Build
         run: |
-          pip install -r requirements/edx/assets.txt
+          python3 .github/actions/npm-ci/retry.py pip install -r requirements/edx/assets.txt
 
       - name: Add node_modules bin to $Path
         run: echo "$GITHUB_WORKSPACE/node_modules/.bin" >> "$GITHUB_PATH"
 
+      - name: Install npm packages
+        uses: ./.github/actions/npm-ci
       - name: Check Dev Assets Build
         env:
           COMPREHENSIVE_THEMES_DIR: ./themes
         run: |
-          npm clean-install --dev
           npm run build-dev
 
       - name: Check Prod Assets Build
         env:
           COMPREHENSIVE_THEMES_DIR: ./themes
         run: |
-          npm clean-install
           npm run build
 
       - name: Install Full Python Deps for Collection
         run: |
           # Use the same pinned build tools as the other workflows (loremipsum needs pkg_resources).
-          make base-requirements
+          python3 .github/actions/npm-ci/retry.py make base-requirements
           bash .github/scripts/check-mysqlclient.sh
 
       - name: Check Assets Collection
@@ -108,3 +110,11 @@ jobs:
         run: |
           ./manage.py lms collectstatic --noinput
           ./manage.py cms collectstatic --noinput
+
+  required:
+    name: ROBBO assets
+    needs: static_assets_check
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "${{ needs.static_assets_check.result }}" = success

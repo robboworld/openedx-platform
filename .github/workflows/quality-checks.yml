@@ -32,17 +32,19 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
+          persist-credentials: false
           fetch-depth: 2
 
       - name: Install Required System Packages
-        run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev pkg-config libxmlsec1-dev
+        run: python3 .github/scripts/install_system.py
 
       - name: Setup Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
+          cache: ${{ github.event_name != 'pull_request' && 'pip' || '' }}
           cache-dependency-path: |
+            setup.py
             requirements/pip.txt
             requirements/pip-tools.txt
             requirements/edx/testing.txt
@@ -67,25 +69,25 @@ jobs:
           node-version: ${{ matrix.node-version }}
 
       - name: Setup npm
-        run: npm i -g npm@8.5.x
+        run: python3 .github/actions/npm-ci/retry.py npm i -g npm@8.5.x
 
       - name: Install Required Python Dependencies
         env:
           PIP_SRC: ${{ runner.temp }}
         run: |
-          make test-requirements
+          python3 .github/actions/npm-ci/retry.py make test-requirements
           bash .github/scripts/check-mysqlclient.sh
 
       - name: Install npm
         env:
           PIP_SRC: ${{ runner.temp }}
-        run: npm ci
+        uses: ./.github/actions/npm-ci
 
       - name: Install python packages
         env:
           PIP_SRC: ${{ runner.temp }}
         run: |
-            pip install -e .
+            python3 .github/actions/npm-ci/retry.py pip install -e .
 
       - name: Check Python style
         env:
@@ -112,3 +114,11 @@ jobs:
             test_root/log/**/*.log
             *.log
           overwrite: true
+
+  required:
+    name: ROBBO quality
+    needs: run_tests
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "${{ needs.run_tests.result }}" = success
