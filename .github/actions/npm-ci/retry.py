@@ -10,7 +10,9 @@ import sys
 import time
 
 # Only dependency installation commands are eligible, even if a test says "503".
+APT_FETCH = ('sudo', 'timeout', '-k', '10s', '150s', 'apt-get')
 ALLOWED = (
+    APT_FETCH,
     ('npm', 'ci'), ('npm', 'clean-install'), ('npm', 'i', '-g'),
     ('pip', 'install'), ('python', '-m', 'pip', 'install'), ('pip-sync',),
     ('docker', 'pull'), ('sudo', 'apt-get'), ('wget',), ('curl',),
@@ -56,6 +58,8 @@ def run(args):
         if not result.returncode:
             print(result.stdout)
             return 0
+        if result.returncode == 124 and tuple(args[:len(APT_FETCH)]) == APT_FETCH:
+            result.stdout += '\nAPT download timed out after 150 seconds'
         delay = decision(args, result.stdout, attempt)
         if delay is None or attempt == 3:
             print(result.stdout)

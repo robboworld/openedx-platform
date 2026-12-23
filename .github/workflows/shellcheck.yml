@@ -33,13 +33,12 @@ jobs:
         include:
           - os: ubuntu
             runner: ubuntu-24.04
-            platform: linux
-            sha256: 700324c6dd0ebea0117591c6cc9d7350d9c7c5c287acbad7630fa17b1d4d9e2f
-          # The pinned Darwin build is x86_64. Avoid the overloaded macOS arm64 pool.
+            platform: linux.x86_64
+            sha256: 8c3be12b05d5c177a04c29e3c78ce89ac86f1595681cab149b65b97c4e227198
           - os: macos
-            runner: macos-15-intel
-            platform: darwin
-            sha256: 7d3730694707605d6e60cec4efcb79a0632d61babc035aa16cda1b897536acf5
+            runner: macos-15
+            platform: darwin.aarch64
+            sha256: 56affdd8de5527894dca6dc3d7e0a99a873b0f004d7aabc30ae407d3f48b0a79
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -52,17 +51,17 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
           SHA256: ${{ matrix.sha256 }}
         run: |
-          archive="shellcheck-v0.9.0.$PLATFORM.x86_64.tar.xz"
-          python3 "$GITHUB_WORKSPACE/.github/actions/npm-ci/retry.py" curl --connect-timeout 15 --max-time 120 -fsSL "https://github.com/koalaman/shellcheck/releases/download/v0.9.0/$archive" -o "$archive"
+          archive="shellcheck-v0.11.0.$PLATFORM.tar.xz"
+          python3 "$GITHUB_WORKSPACE/.github/actions/npm-ci/retry.py" curl --connect-timeout 15 --max-time 120 -fsSL "https://github.com/koalaman/shellcheck/releases/download/v0.11.0/$archive" -o "$archive"
           echo "$SHA256  $archive" | shasum -a 256 -c -
-          tar -xJf "$archive" shellcheck-v0.9.0/shellcheck
+          tar -xJf "$archive" shellcheck-v0.11.0/shellcheck
 
       - name: Check shell scripts
         shell: bash
         run: |
-          "$RUNNER_TEMP/shellcheck-v0.9.0/shellcheck" --version
+          "$RUNNER_TEMP/shellcheck-v0.11.0/shellcheck" --version
           find . -name '*.sh' ! -path './node_modules/*' -print0 |
-            xargs -0 "$RUNNER_TEMP/shellcheck-v0.9.0/shellcheck"
+            xargs -0 "$RUNNER_TEMP/shellcheck-v0.11.0/shellcheck"
 
   required:
     name: ROBBO shell
