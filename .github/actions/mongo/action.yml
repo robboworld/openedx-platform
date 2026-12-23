@@ -1,0 +1,42 @@
+# Copyright (C) 2026 Robbo <https://robbo.ru>
+# SPDX-License-Identifier: AGPL-3.0-only
+# Part of the Robbo Open edX distribution. See NOTICE at repository root.
+name: Isolated test MongoDB
+description: Cache only the pinned public Linux amd64 MongoDB 7.0.28 image
+runs:
+  using: composite
+  steps:
+    - name: Restore MongoDB layers
+      if: github.event_name != 'pull_request'
+      id: layers
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ${{ runner.temp }}/ci-mongo.tar
+        key: mongo-v2-${{ runner.os }}-${{ runner.arch }}-d3d7c7fbbbb18f61baac3f8d13f0834c28a0e000cae444691def321d568abe47
+    - name: Start MongoDB
+      shell: bash
+      env:
+        CACHE_HIT: ${{ steps.layers.outputs.cache-hit }}
+      run: |
+        echo "MongoDB cache hit: ${CACHE_HIT:-false}" >> "$GITHUB_STEP_SUMMARY"
+        image=mongo@sha256:d3d7c7fbbbb18f61baac3f8d13f0834c28a0e000cae444691def321d568abe47
+        if [[ "$CACHE_HIT" == true ]]; then
+          docker load -i "$RUNNER_TEMP/ci-mongo.tar"
+        else
+          python3 "$GITHUB_ACTION_PATH/../npm-ci/retry.py" docker pull "$image"
+          docker tag "$image" ci-mongo:7.0.28
+          if [[ "$GITHUB_EVENT_NAME" != pull_request ]]; then
+            docker save -o "$RUNNER_TEMP/ci-mongo.tar" ci-mongo:7.0.28
+          fi
+        fi
+        id=$(docker image inspect ci-mongo:7.0.28 --format '{{.Id}}')
+        case "$id" in
+          sha256:d626061330ce6cccc8ffdf61bdfcd3f929080070a90e16a0f3cc460393c7d7d4|sha256:d3d7c7fbbbb18f61baac3f8d13f0834c28a0e000cae444691def321d568abe47) ;;
+          *) echo "::error::Unexpected MongoDB image"; exit 1 ;;
+        esac
+        docker run --rm -d --name ci-mongo -p 127.0.0.1:27017:27017 --tmpfs /data/db ci-mongo:7.0.28
+        for n in {1..30}; do
+          if docker exec ci-mongo mongosh --quiet --eval 'db.adminCommand({ping:1})' >/dev/null 2>&1; then exit 0; fi
+          sleep 2
+        done
+        exit 1

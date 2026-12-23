@@ -31,44 +31,46 @@ jobs:
 
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Setup Node
         uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ matrix.node-version }}
-          cache: 'npm'
 
       - name: Setup npm
-        run: npm i -g npm@10.7.x
+        run: python3 .github/actions/npm-ci/retry.py npm i -g npm@10.7.x
 
       - name: Install Firefox 123.0
         run: |
-          sudo apt-get purge firefox
-          wget "https://ftp.mozilla.org/pub/firefox/releases/123.0/linux-x86_64/en-US/firefox-123.0.tar.bz2"
+          python3 .github/actions/npm-ci/retry.py sudo apt-get purge firefox
+          python3 .github/actions/npm-ci/retry.py wget --timeout=30 --tries=1 "https://ftp.mozilla.org/pub/firefox/releases/123.0/linux-x86_64/en-US/firefox-123.0.tar.bz2"
           tar -xjf firefox-123.0.tar.bz2
           sudo mv firefox /opt/firefox
           sudo ln -s /opt/firefox/firefox /usr/bin/firefox
 
       - name: Install Required System Packages
-        run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev pkg-config libxmlsec1-dev ubuntu-restricted-extras xvfb
+        run: python3 .github/scripts/install_system.py ubuntu-restricted-extras xvfb
 
       - name: Setup Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
+          cache: ${{ github.event_name != 'pull_request' && 'pip' || '' }}
           cache-dependency-path: |
+            setup.py
             requirements/pip.txt
             requirements/pip-tools.txt
             requirements/edx/base.txt
 
       - name: Install Required Python Dependencies
         run: |
-          make base-requirements
+          python3 .github/actions/npm-ci/retry.py make base-requirements
           bash .github/scripts/check-mysqlclient.sh
 
       - name: Install npm
-        run: npm ci
+        uses: ./.github/actions/npm-ci
 
       - name: Run JS Tests
         run: |
@@ -84,3 +86,11 @@ jobs:
             test_root/log/*.log
             **/TEST-*.xml
           overwrite: true
+
+  required:
+    name: ROBBO JS
+    needs: run_tests
+    if: always()
+    runs-on: ubuntu-24.04
+    steps:
+      - run: test "${{ needs.run_tests.result }}" = success

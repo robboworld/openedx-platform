@@ -46,16 +46,19 @@ jobs:
     steps:
       - name: Check out repo
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
 
       - name: Install required system packages
-        run: sudo apt-get update && sudo apt-get install -y libmysqlclient-dev pkg-config libxmlsec1-dev
+        run: python3 .github/scripts/install_system.py
 
       - name: Set up Python
         uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: 3.11
-          cache: pip
+          cache: ${{ github.event_name != 'pull_request' && 'pip' || '' }}
           cache-dependency-path: |
+            setup.py
             requirements/pip.txt
             requirements/pip-tools.txt
             requirements/edx/development.txt
@@ -65,11 +68,11 @@ jobs:
           # dev-requirements is needed because the linter will otherwise
           # trip over some dev-only things like django-debug-toolbar
           # (import debug_toolbar) that aren't in testing.txt.
-          make dev-requirements
+          python3 .github/actions/npm-ci/retry.py make dev-requirements
           bash .github/scripts/check-mysqlclient.sh
           # Tutor installs this optional SDK when building the payments plugin.
           if [ "${{ matrix.module-name }}" = "lms-robbo" ]; then
-            python -m pip install 'yookassa==3.14.0'
+            python3 .github/actions/npm-ci/retry.py python -m pip install 'yookassa==3.14.0'
           fi
           # After all requirements are installed, check that they're consistent with each other
           pip check
