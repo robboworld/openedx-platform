@@ -18,7 +18,7 @@ from edx_django_utils.plugins import get_plugin_url_patterns
 from common.djangoapps.student import views as student_views
 from common.djangoapps.util import views as util_views
 from lms.djangoapps.branding import views as branding_views
-from lms.djangoapps.courseware import robbo_card_preview, robbo_course_interest
+from lms.djangoapps.courseware import robbo_card_preview, robbo_course_interest, robbo_practice, robbo_resume_lesson
 from lms.djangoapps.robbo_errors import handlers as robbo_errors_handlers
 from lms.djangoapps.learner_home import robbo_card_preview as learner_home_robbo_card_preview
 from lms.djangoapps.courseware.masquerade import MasqueradeView
@@ -382,6 +382,11 @@ urlpatterns += [
     path('', include('lms.djangoapps.robbo_groups.urls', namespace='robbo_groups')),
     path('', include('lms.djangoapps.robbo_changelog.urls', namespace='robbo_changelog')),
     path('', include('lms.djangoapps.robbo_notifications.urls', namespace='robbo_notifications')),
+    path('api/robbo/v1/resume-lesson/', robbo_resume_lesson.status, name='robbo_resume_lesson'),
+    path('api/robbo/v1/resume-lesson/continue/', robbo_resume_lesson.continue_lesson, name='robbo_resume_continue'),
+    path('api/robbo/v1/resume-lesson/widget.js', robbo_resume_lesson.widget, name='robbo_resume_widget'),
+    path('practice/', robbo_practice.practice, name='robbo_practice'),
+    path('api/robbo/v1/practice/widget.js', robbo_practice.widget, name='robbo_practice_widget'),
     path('', include('lms.djangoapps.robbo_lk_accounts.urls', namespace='robbo_lk_accounts')),
     path('', include('lms.djangoapps.robbo_ora.urls', namespace='robbo_ora')),
     path('', include('lms.djangoapps.robbo_gradebook.urls', namespace='robbo_gradebook')),
