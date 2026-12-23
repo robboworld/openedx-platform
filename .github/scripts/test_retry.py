@@ -27,6 +27,14 @@ class RetryTest(unittest.TestCase):
         self.simulate(['503 Service Unavailable', ''], [2], 'docker pull mongo')
         self.simulate(['HTTP 502'] * 3, [2, 4], 'pip install test')
 
+    def test_apt_deadline(self):
+        results = [subprocess.CompletedProcess([], code, '') for code in (124, 0)]
+        with patch.object(retry.subprocess, 'run', side_effect=results) as run, \
+                patch.object(retry.time, 'sleep') as sleep, patch('builtins.print'):
+            self.assertEqual(retry.run([*retry.APT_FETCH, 'update']), 0)
+            self.assertEqual(run.call_count, 2)
+            sleep.assert_called_once_with(2)
+
     def test_non_retryable(self):
         for error in ('HTTP 401', '403 Forbidden', 'EINTEGRITY', 'Hash Sum mismatch',
                       'HTTP 429\nRetry-After: 3600', '404 Not Found', 'invalid signature'):
