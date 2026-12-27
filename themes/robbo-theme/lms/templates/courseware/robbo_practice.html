@@ -1,0 +1,73 @@
+<%page expression_filter="h"/>
+<%inherit file="../main.html"/>
+<%block name="pagetitle">Повторение пройденного</%block>
+<%block name="headextra">
+<style>
+  .robbo-practice { max-width: 46rem; margin: 0 auto; padding: 2rem 1rem 3rem; }
+  .robbo-practice__card { padding: clamp(1rem, 3vw, 2rem); background: #fff; border: 1px solid #d5e5d9;
+    border-radius: 1rem; color: #202b25; box-shadow: 0 2px 12px rgba(0,0,0,.06); }
+  .robbo-practice__course { color: #56665c; margin: 0 0 .75rem; }
+  .robbo-practice fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  .robbo-practice legend { font-size: 1.25rem; font-weight: 600; margin-bottom: 1.25rem; }
+  .robbo-practice__choice { display: flex; align-items: center; gap: .75rem; margin: .6rem 0;
+    min-height: 44px; padding: .8rem 1rem; box-sizing: border-box; border: 1px solid #d5e5d9;
+    border-radius: .65rem; cursor: pointer; overflow-wrap: anywhere; }
+  .robbo-practice__choice:hover { border-color: #00873a; }
+  .robbo-practice__choice input { flex-shrink: 0; accent-color: #00873a; }
+  .robbo-practice__choice:has(input:checked) { border-color: #00873a; background: #eef9f0; }
+  .robbo-practice__actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; margin-top: 1.25rem; }
+  .robbo-practice .robbo-practice__submit { display: inline-flex; align-items: center; justify-content: center;
+    box-sizing: border-box; min-height: 44px; padding: .65rem 1.25rem; border: 0; border-radius: 999px;
+    background: #00873a; color: #fff; font-family: inherit;
+    font-size: 1rem; font-weight: 600; line-height: 1.35; cursor: pointer; text-shadow: none; }
+  .robbo-practice .robbo-practice__submit:hover { background: #00752f; color: #fff; }
+  .robbo-practice .robbo-practice__submit:focus-visible { outline: 3px solid #202b25; outline-offset: 3px; }
+  .robbo-practice__feedback { padding: .9rem 1rem; border-radius: .6rem; margin-top: 1rem; background: #eef9f0; }
+  .robbo-practice__feedback--wrong { background: #fff4e4; }
+  .robbo-practice__feedback p { margin: .4rem 0 0; }
+  .robbo-practice__back { display: inline-block; margin-bottom: 1rem; }
+  @media (max-width: 480px) { .robbo-practice { padding: 1.25rem .75rem 2rem; } }
+</style>
+</%block>
+<main class="robbo-practice" id="main">
+  <a class="robbo-practice__back" href="${dashboard_url}">← Мои курсы</a>
+  <h1>Повторение пройденного</h1>
+  <section class="robbo-practice__card">
+  % if question:
+    <p class="robbo-practice__course">${question['course']}</p>
+    <form method="post">
+      <input type="hidden" name="csrfmiddlewaretoken" value="${csrf_token}">
+      <input type="hidden" name="question" value="${question['key']}">
+      <input type="hidden" name="version" value="${question['version']}">
+      <fieldset>
+        <legend>${question['prompt']}</legend>
+        % for index, choice in enumerate(question['choices']):
+          <label class="robbo-practice__choice">
+            <input type="radio" name="answer" value="${index}" required ${'checked' if answer == index else ''} ${'disabled' if answer is not None else ''}>
+            <span>${choice}</span>
+          </label>
+        % endfor
+      </fieldset>
+      % if answer is not None:
+        <div class="robbo-practice__feedback ${'' if is_correct else 'robbo-practice__feedback--wrong'}" role="status">
+          <strong>${'Верно!' if is_correct else 'Пока не получилось'}</strong>
+          % if not is_correct:
+            <p>Правильный ответ: ${correct_text}</p>
+          % endif
+        </div>
+      % endif
+      <div class="robbo-practice__actions">
+        % if answer is None:
+          <button type="submit" class="robbo-practice__submit" name="action" value="answer">Проверить ответ</button>
+        % else:
+          <button type="submit" class="robbo-practice__submit" name="action" value="next">Следующее задание</button>
+        % endif
+      </div>
+    </form>
+  % else:
+    <h2>Пока нечего повторять</h2>
+    <p>Выполни несколько заданий в своих курсах. После этого они появятся здесь.</p>
+    <a href="${dashboard_url}">Перейти к моим курсам</a>
+  % endif
+  </section>
+</main>

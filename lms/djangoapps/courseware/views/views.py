@@ -97,6 +97,7 @@ from lms.djangoapps.courseware.masquerade import is_masquerading_as_specific_stu
 from lms.djangoapps.courseware.model_data import FieldDataCache
 from lms.djangoapps.courseware.models import BaseStudentModuleHistory, StudentModule
 from lms.djangoapps.courseware.permissions import MASQUERADE_AS_STUDENT, VIEW_COURSE_HOME, VIEW_COURSEWARE
+from lms.djangoapps.courseware.robbo_resume_lesson import remember_lesson
 from lms.djangoapps.courseware.toggles import (
     course_is_invitation_only,
     courseware_mfe_search_is_enabled,
@@ -1797,7 +1798,11 @@ def render_xblock(request, usage_key_string, check_if_enrolled=True, disable_sta
                 **optimization_flags,
             })
 
-            return render_to_response('courseware/courseware-chromeless.html', context, request=request)
+            response = render_to_response('courseware/courseware-chromeless.html', context, request=request)
+            if (request.method == 'GET' and requested_view == 'student_view'
+                    and not is_preview and _course_masquerade is None and response.status_code == 200):
+                remember_lesson(request.user, block)
+            return response
 
 
 def get_optimization_flags_for_content(block, fragment):
