@@ -7,7 +7,7 @@
 
 import json
 from pathlib import Path
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db import DatabaseError, transaction
@@ -40,6 +40,18 @@ ERRORS = {
 }
 
 
+def _caddy_request_id(request):
+    """The Tutor proxy overwrites both headers and adds its UUID to every response."""
+    if request.headers.get('X-Forwarded-Port') not in ('80', '443'):
+        return None
+    raw = request.headers.get('X-Request-ID', '')
+    try:
+        trace = UUID(raw)
+    except ValueError:
+        return None
+    return trace if str(trace) == raw else None
+
+
 @method_decorator(transaction.non_atomic_requests, name='dispatch')
 class HiringView(APIView):
     authentication_classes = (HiringAuthentication,)
@@ -68,7 +80,8 @@ class HiringView(APIView):
         return super().handle_exception(exc)
 
     def finalize_response(self, request, response, *args, **kwargs):
-        trace = uuid4()
+        proxy_id = _caddy_request_id(request)
+        trace = proxy_id or uuid4()
         try:
             with transaction.atomic():
                 RequestAudit.objects.create(
@@ -80,7 +93,8 @@ class HiringView(APIView):
             response = Response(status=503)
         if response.status_code >= 400:
             response.data = {'code': ERRORS.get(response.status_code, 'error'), 'request_id': str(trace)}
-        response['X-Request-ID'] = str(trace)
+        if proxy_id is None:
+            response['X-Request-ID'] = str(trace)
         response['Cache-Control'] = 'no-store'
         return super().finalize_response(request, response, *args, **kwargs)
 

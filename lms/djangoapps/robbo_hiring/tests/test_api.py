@@ -12,7 +12,7 @@ from io import StringIO
 from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlencode
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 from completion.models import BlockCompletion
 from django.conf import settings
@@ -127,6 +127,39 @@ class HiringAPITests(TestCase):
         ).exists())
         links = self.api.get(f'{ROOT}courses/{self.key}/groups/').json()['results']
         self.assertEqual(links, [{'group': 'Казань', 'join_url': f'https://lms.example.org/join/{self.link.code}'}])
+
+    def test_proxy_supplies_the_only_request_id_for_success_and_error(self):
+        for client, port, status in ((self.api, '443', 200), (APIClient(), '80', 401)):
+            with self.subTest(status=status):
+                trace = str(uuid4())
+                response = client.get(
+                    ROOT + 'courses/', HTTP_X_FORWARDED_PORT=port, HTTP_X_REQUEST_ID=trace,
+                )
+                self.assertEqual(response.status_code, status)
+                # Caddy writes this header on the way out, including on 401.
+                self.assertNotIn('X-Request-ID', response.headers)
+                self.assertTrue(RequestAudit.objects.filter(request_id=trace, status=status).exists())
+                if status == 401:
+                    self.assertEqual(response.json(), {'code': 'invalid_token', 'request_id': trace})
+
+    def test_direct_and_malformed_requests_get_a_fresh_audited_uuid(self):
+        supplied = str(uuid4())
+        seen = set()
+        for headers in (
+            {}, {'HTTP_X_REQUEST_ID': supplied}, {'HTTP_X_FORWARDED_PORT': '443'},
+            {'HTTP_X_FORWARDED_PORT': '443', 'HTTP_X_REQUEST_ID': 'deadbeef'},
+            {'HTTP_X_FORWARDED_PORT': '443', 'HTTP_X_REQUEST_ID': supplied + ', ' + supplied},
+        ):
+            with self.subTest(headers=headers):
+                response = APIClient().get(ROOT + 'courses/', **headers)
+                self.assertEqual(response.status_code, 401)
+                trace = response['X-Request-ID']
+                self.assertEqual(str(UUID(trace)), trace)
+                self.assertNotEqual(trace, supplied)
+                self.assertNotIn(trace, seen)
+                seen.add(trace)
+                self.assertEqual(response.json()['request_id'], trace)
+                self.assertTrue(RequestAudit.objects.filter(request_id=trace, status=401).exists())
 
     def test_register_and_read(self):
         self.assertEqual(self.post().status_code, 201)
