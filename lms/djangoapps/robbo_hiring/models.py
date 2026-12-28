@@ -18,7 +18,11 @@ INVITE = 'robbo_hiring:invite'
 
 
 class HiringClient(models.Model):
-    """The switch is authoritative even for an already issued JWT."""
+    """
+    The switch is authoritative even for an already issued JWT.
+
+    .. no_pii:
+    """
 
     application = models.OneToOneField('oauth2_provider.Application', on_delete=models.CASCADE)
     enabled = models.BooleanField('Доступ разрешён', default=False)
@@ -32,7 +36,13 @@ class HiringClient(models.Model):
 
 
 class HiringCourse(models.Model):
-    """Only explicitly configured working runs can be exported."""
+    """
+    Only explicitly configured working runs can be exported.
+
+    .. pii: A link to the staff member responsible for reviewing discrepancies.
+    .. pii_types: id
+    .. pii_retirement: retained
+    """
 
     class Kind(models.TextChoices):
         WORKING = 'working', 'Рабочий'
@@ -64,7 +74,13 @@ class HiringCourse(models.Model):
 
 
 class Invitation(models.Model):
-    """An opaque HR identifier is bound to at most one learner per run."""
+    """
+    An opaque HR identifier is bound to at most one learner per run.
+
+    .. pii: Applicant email, HR identifier, learner reference, city group and enrollment history.
+    .. pii_types: email_address, id, location, other
+    .. pii_retirement: retained
+    """
 
     class Reason(models.TextChoices):
         WAIT = 'waiting', 'Запись или подтверждение почты не найдены за 24 часа'
@@ -77,7 +93,7 @@ class Invitation(models.Model):
     candidate_id = models.CharField(max_length=100)
     email = models.EmailField()
     group_id = models.PositiveBigIntegerField()
-    group = models.CharField(max_length=255)
+    group = models.CharField(max_length=255, db_column='cohort_name')
     invited_at = models.DateTimeField()
     registered_at = models.DateTimeField(default=timezone.now)
     learner = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, null=True, related_name='+')
@@ -103,7 +119,13 @@ class Invitation(models.Model):
 
 
 class Change(models.Model):
-    """Append-only. The primary key is the cursor, independent of event timestamps."""
+    """
+    Append-only. The primary key is the cursor, independent of event timestamps.
+
+    .. pii: Enrollment changes linked to an invitation.
+    .. pii_types: id, other
+    .. pii_retirement: retained
+    """
 
     class Kind(models.TextChoices):
         ENROLLED = 'enrolled', 'Записан'
@@ -116,7 +138,11 @@ class Change(models.Model):
 
 
 class RequestAudit(models.Model):
-    """No bearer credentials, request bodies, candidate IDs or raw query strings."""
+    """
+    No bearer credentials, request bodies, candidate IDs or raw query strings.
+
+    .. no_pii:
+    """
 
     timestamp = models.DateTimeField(auto_now_add=True, db_index=True)
     request_id = models.UUIDField(unique=True)

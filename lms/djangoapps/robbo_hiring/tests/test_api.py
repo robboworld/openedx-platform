@@ -335,7 +335,6 @@ class HiringAPITests(TestCase):
             self.assertGreater(int(limited['Retry-After']), 0)
             self.assertEqual(self.post().status_code, 201)
 
-
     def test_pagination_for_three_hundred_and_uninvited_learner(self):
         names = [f'person-{n:03}' for n in range(300)]
         Invitation.objects.bulk_create([
@@ -421,7 +420,6 @@ class HiringAPITests(TestCase):
             validate('Members', self.api.get(self.members).json())
         validate('Changes', self.changes().json())
 
-
     def test_assignment_then_withdrawal_before_first_poll(self):
         self.post()
         learner = self.user('applicant')
@@ -456,7 +454,6 @@ class HiringAPITests(TestCase):
         RestrictedApplication.objects.create(application=self.app)
         USER.objects.filter(pk=self.service.pk).update(is_superuser=True)
         self.assertEqual(self.api.get(self.members).status_code, 403)
-
 
     def test_coordinator_sees_only_assigned_discrepancies(self):
         manager = self.user('coordinator', is_staff=True)

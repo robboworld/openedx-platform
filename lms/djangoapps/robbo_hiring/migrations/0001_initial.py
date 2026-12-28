@@ -67,7 +67,7 @@ class Migration(migrations.Migration):
                 ('candidate_id', models.CharField(max_length=100)),
                 ('email', models.EmailField(max_length=254)),
                 ('group_id', models.PositiveBigIntegerField()),
-                ('group', models.CharField(max_length=255)),
+                ('group', models.CharField(db_column='cohort_name', max_length=255)),
                 ('invited_at', models.DateTimeField()),
                 ('registered_at', models.DateTimeField(default=django.utils.timezone.now)),
                 ('is_active', models.BooleanField(null=True)),
