@@ -380,6 +380,7 @@ urlpatterns += [
     path('', include('lms.djangoapps.robbo_lk_handoff.urls', namespace='robbo_lk_handoff')),
     path('', include('lms.djangoapps.robbo_certificates.urls', namespace='robbo_certificates')),
     path('', include('lms.djangoapps.robbo_groups.urls', namespace='robbo_groups')),
+    path('api/robbo/v1/hiring/', include('lms.djangoapps.robbo_hiring.urls')),
     path('', include('lms.djangoapps.robbo_changelog.urls', namespace='robbo_changelog')),
     path('', include('lms.djangoapps.robbo_notifications.urls', namespace='robbo_notifications')),
     path('', include('lms.djangoapps.robbo_lk_accounts.urls', namespace='robbo_lk_accounts')),

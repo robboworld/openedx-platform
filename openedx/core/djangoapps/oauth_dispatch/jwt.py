@@ -1,4 +1,7 @@
-"""Utilities for working with ID tokens."""
+"""Utilities for working with ID tokens.
+
+Modifications Copyright (C) 2026 Robbo. See NOTICE at repository root.
+"""
 
 
 import json
@@ -82,6 +85,13 @@ def create_jwt_token_dict(token_dict, oauth_adapter, use_asymmetric_key=None):
     set_custom_attribute('create_jwt_grant_type', grant_type)
     scopes = _get_updated_scopes(token_dict['scope'].split(' '), grant_type)
 
+    # A service account may own multiple clients. Bind hiring grants to the
+    # issuing application so that an individual integration can be revoked.
+    claims = {}
+    hiring_scopes = {'robbo_hiring:read', 'robbo_hiring:invite'}
+    if grant_type == Application.GRANT_CLIENT_CREDENTIALS and hiring_scopes.intersection(scopes):
+        claims['additional_claims'] = {'robbo_hiring_app': client.pk}
+
     jwt_access_token = _create_jwt(
         access_token.user,
         scopes=scopes,
@@ -90,6 +100,7 @@ def create_jwt_token_dict(token_dict, oauth_adapter, use_asymmetric_key=None):
         is_restricted=oauth_adapter.is_client_restricted(client),
         filters=oauth_adapter.get_authorization_filters(client),
         grant_type=grant_type,
+        **claims,
     )
 
     jwt_token_dict = token_dict.copy()

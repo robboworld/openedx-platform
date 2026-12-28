@@ -85,6 +85,7 @@
       "lms/djangoapps/robbo_errors/",
       "lms/djangoapps/robbo_gradebook/",
       "lms/djangoapps/robbo_groups/",
+      "lms/djangoapps/robbo_hiring/",
       "lms/djangoapps/robbo_lang/",
       "lms/djangoapps/robbo_lk_accounts/",
       "lms/djangoapps/robbo_lk_handoff/",

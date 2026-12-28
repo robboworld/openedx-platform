@@ -1278,6 +1278,8 @@ OAUTH2_PROVIDER = {
     'SCOPES': dict(OAUTH2_DEFAULT_SCOPES, **{
         'certificates:read': _('Retrieve your course certificates'),
         'grades:read': _('Retrieve your grades for your enrolled courses'),
+        'robbo_hiring:read': _('Чтение результатов приглашённых кандидатов РОББО'),
+        'robbo_hiring:invite': _('Регистрация приглашений кандидатов РОББО'),
         'tpa:read': _('Retrieve your third-party authentication username mapping'),
         # user_id is added in code as a default scope for JWT cookies and all password grant_type JWTs
         'user_id': _('Know your user identifier'),
@@ -3258,6 +3260,7 @@ INSTALLED_APPS = [
     'lms.djangoapps.robbo_certificates.apps.RobboCertificatesConfig',
     'lms.djangoapps.robbo_paid_content.apps.RobboPaidContentConfig',
     'lms.djangoapps.robbo_groups.apps.RobboGroupsConfig',
+    'lms.djangoapps.robbo_hiring.apps.RobboHiringConfig',
     'lms.djangoapps.robbo_errors.apps.RobboErrorsConfig',
     'lms.djangoapps.robbo_unenroll.apps.RobboUnenrollConfig',
     'lms.djangoapps.robbo_course_history.apps.RobboCourseHistoryConfig',
