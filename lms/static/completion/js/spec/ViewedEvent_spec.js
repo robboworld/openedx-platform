@@ -1,3 +1,6 @@
+// Modifications Copyright (C) 2026 Robbo. See NOTICE at repository root.
+/* global jasmine, spyOn */
+
 import { ElementViewing, ViewedEventTracker } from '../ViewedEvent';
 
 describe('ViewedTracker', () => {
@@ -48,6 +51,90 @@ describe('ElementViewing', () => {
     afterEach(() => {
         // eslint-disable-next-line no-undef
         jasmine.clock().uninstall();
+    });
+
+    it('sums visible intervals across multiple scrolls without counting time off screen', () => {
+        jasmine.clock().mockDate(new Date(1000));
+        const notify = jasmine.createSpy('completed');
+        const viewing = new ElementViewing({}, 5000, notify);
+        viewing.markTopSeen();
+        viewing.markBottomSeen();
+        for (let i = 0; i < 2; i++) {
+            viewing.handleVisible();
+            jasmine.clock().tick(2000);
+            viewing.handleNotVisible();
+            jasmine.clock().tick(6000);
+            expect(notify).not.toHaveBeenCalled();
+        }
+        viewing.handleVisible();
+        jasmine.clock().tick(999);
+        expect(notify).not.toHaveBeenCalled();
+        jasmine.clock().tick(1);
+        expect(notify.calls.count()).toBe(1);
+        viewing.handleNotVisible();
+        viewing.handleVisible();
+        jasmine.clock().tick(5000);
+        expect(notify.calls.count()).toBe(1);
+    });
+
+    it('keeps timing a tall block while the viewport is between its edges', () => {
+        jasmine.clock().mockDate(new Date(1000));
+        const tracker = new ViewedEventTracker();
+        const notify = jasmine.createSpy('completed');
+        tracker.addHandler(notify);
+        tracker.addElement({ getBoundingClientRect: () => ({ top: 0, bottom: 2000 }) }, 5000);
+        const move = topPosition => tracker.handleVisibilityMessage({
+            source: window.parent,
+            data: { type: 'unit.visibilityStatus', data: { topPosition, viewportHeight: 600 } },
+        });
+        move(0);
+        jasmine.clock().tick(1000);
+        move(-700);
+        jasmine.clock().tick(5000);
+        expect(notify).not.toHaveBeenCalled();
+        move(-1400);
+        expect(notify.calls.count()).toBe(1);
+    });
+
+    it('checks the remaining delay when the browser timer fires slightly early', () => {
+        const notify = jasmine.createSpy('completed');
+        const viewing = new ElementViewing({}, 5000, notify);
+        spyOn(Date, 'now').and.returnValue(1000);
+        viewing.markTopSeen();
+        viewing.markBottomSeen();
+        viewing.handleVisible();
+        Date.now.and.returnValue(5999);
+        jasmine.clock().tick(5000);
+        expect(notify).not.toHaveBeenCalled();
+        Date.now.and.returnValue(6000);
+        jasmine.clock().tick(1);
+        expect(notify.calls.count()).toBe(1);
+    });
+
+    it('does not lose a completion when the clock crosses the threshold during the callback', () => {
+        const notify = jasmine.createSpy('completed');
+        const viewing = new ElementViewing({}, 5000, notify);
+        spyOn(Date, 'now').and.returnValue(1000);
+        viewing.markTopSeen();
+        viewing.markBottomSeen();
+        viewing.handleVisible();
+        Date.now.and.returnValues(5999, 6000, 6000);
+        jasmine.clock().tick(5001);
+        expect(notify.calls.count()).toBe(1);
+    });
+
+    it('ignores a collapsed block and counts a block exactly fitting the viewport', () => {
+        jasmine.clock().mockDate(new Date(1000));
+        const tracker = new ViewedEventTracker();
+        const notify = jasmine.createSpy('completed');
+        tracker.addHandler(notify);
+        tracker.addElement({ getBoundingClientRect: () => ({ top: 10, bottom: 10 }) }, 5000);
+        const visible = { getBoundingClientRect: () => ({ top: 0, bottom: 600 }) };
+        tracker.addElement(visible, 5000);
+        tracker.updateVisible(0, 600);
+        jasmine.clock().tick(5000);
+        expect(notify.calls.count()).toBe(1);
+        expect(notify).toHaveBeenCalledWith(visible, { elementHasBeenViewed: true });
     });
 
     it('calls checkIfViewed when enough time has elapsed', () => {

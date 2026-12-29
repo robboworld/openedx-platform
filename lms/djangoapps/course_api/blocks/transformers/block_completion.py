@@ -1,5 +1,7 @@
 """
 Block Completion Transformer
+
+Modifications Copyright (C) 2026 Robbo. See NOTICE at repository root.
 """
 
 
@@ -7,6 +9,13 @@ from completion.models import BlockCompletion
 from xblock.completable import XBlockCompletionMode as CompletionMode
 
 from openedx.core.djangoapps.content.block_structure.transformer import BlockStructureTransformer
+
+
+def _without_revision(key):
+    """Keep the course run and usage identity when comparing a tree key with a saved completion."""
+    if getattr(key, 'branch', None) or getattr(key, 'version_guid', None):
+        return key.for_branch(None).version_agnostic()
+    return key
 
 
 class BlockCompletionTransformer(BlockStructureTransformer):
@@ -67,9 +76,10 @@ class BlockCompletionTransformer(BlockStructureTransformer):
         :param block_key: A opaque_keys.edx.locator.BlockUsageLocator object
         :param block_structure: A BlockStructureBlockData object
         """
-        if block_key in complete_course_blocks:
+        completion_key = _without_revision(block_key)
+        if completion_key in complete_course_blocks:
             block_structure.override_xblock_field(block_key, self.COMPLETE, True)
-            if str(block_key) == str(latest_complete_block_key):
+            if completion_key == latest_complete_block_key:
                 block_structure.override_xblock_field(block_key, self.RESUME_BLOCK, True)
         elif block_structure.get_xblock_field(block_key, 'completion_mode') == CompletionMode.AGGREGATOR:
             children = block_structure.get_children(block_key)
@@ -108,33 +118,32 @@ class BlockCompletionTransformer(BlockStructureTransformer):
 
             return completion_mode in (CompletionMode.AGGREGATOR, CompletionMode.EXCLUDED)
 
+        course_key = _without_revision(usage_info.course_key)
         completions = BlockCompletion.objects.filter(
             user=usage_info.user,
-            context_key=usage_info.course_key,
+            context_key=course_key,
         ).values_list(
             'block_key',
             'completion',
         )
 
         completions_dict = {
-            block.map_into_course(usage_info.course_key): completion
+            block.map_into_course(course_key): completion
             for block, completion in completions
         }
 
         for block_key in block_structure.topological_traversal():
             if _is_block_an_aggregator_or_excluded(block_key):
                 completion_value = None
-            elif block_key in completions_dict:
-                completion_value = completions_dict[block_key]
             else:
-                completion_value = 0.0
+                completion_value = completions_dict.get(_without_revision(block_key), 0.0)
 
             block_structure.set_transformer_block_field(
                 block_key, self, self.COMPLETION, completion_value
             )
 
         complete_blocks = completions.filter(completion=1.0)
-        latest_complete_key = complete_blocks.latest()[0] if complete_blocks else None
+        latest_complete_key = complete_blocks.latest()[0].map_into_course(course_key) if complete_blocks else None
         if latest_complete_key:
             complete_keys = {key for key, completion in completions_dict.items() if completion == 1.0}
             for block_key in block_structure.post_order_traversal():

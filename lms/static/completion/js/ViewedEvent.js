@@ -1,3 +1,5 @@
+// Modifications Copyright (C) 2026 Robbo. See NOTICE at repository root.
+
 /** Ensure that a function is only run once every `wait` milliseconds */
 // eslint-disable-next-line max-classes-per-file
 function throttle(fn, wait) {
@@ -28,6 +30,7 @@ export class ElementViewing {
         this.bottomSeen = false;
         this.seenForMs = 0;
         this.becameVisibleAt = undefined;
+        this.checkTimer = undefined;
         this.hasBeenViewed = false;
     }
 
@@ -40,24 +43,32 @@ export class ElementViewing {
    * (may be called even when already on screen though)
    */
     handleVisible() {
-        if (!this.becameVisibleAt) {
+        if (!this.hasBeenViewed && this.becameVisibleAt === undefined) {
             this.becameVisibleAt = Date.now();
-            // We're now visible; after viewedAfterMs, if the top and bottom have been
-            // seen, this block will count as viewed.
-            setTimeout(
-                () => {
-                    this.checkIfViewed();
-                },
-                this.viewedAfterMs - this.seenForMs,
-            );
+            this.scheduleCheck(this.viewedAfterMs - this.seenForMs);
         }
     }
 
+    scheduleCheck(delay) {
+        this.checkTimer = setTimeout(() => {
+            this.checkTimer = undefined;
+            // Read the remainder first: the clock can cross the threshold during this callback.
+            const remaining = this.viewedAfterMs - this.getTotalTimeSeen();
+            this.checkIfViewed();
+            if (!this.hasBeenViewed && this.becameVisibleAt !== undefined && remaining > 0) {
+                this.scheduleCheck(remaining);
+            }
+        }, Math.max(0, delay));
+    }
+
     handleNotVisible() {
-        if (this.becameVisibleAt) {
-            this.seenForMs = Date.now() - this.becameVisibleAt;
+        if (this.becameVisibleAt !== undefined) {
+            clearTimeout(this.checkTimer);
+            this.checkTimer = undefined;
+            this.seenForMs += Date.now() - this.becameVisibleAt;
+            this.becameVisibleAt = undefined;
+            this.checkIfViewed();
         }
-        this.becameVisibleAt = undefined;
     }
 
     markTopSeen() {
@@ -73,7 +84,7 @@ export class ElementViewing {
     }
 
     getTotalTimeSeen() {
-        if (this.becameVisibleAt) {
+        if (this.becameVisibleAt !== undefined) {
             return this.seenForMs + (Date.now() - this.becameVisibleAt);
         }
         return this.seenForMs;
@@ -89,6 +100,8 @@ export class ElementViewing {
             return;
         }
         if (this.areViewedCriteriaMet()) {
+            clearTimeout(this.checkTimer);
+            this.checkTimer = undefined;
             this.hasBeenViewed = true;
             // Report to the tracker that we have been viewed
             this.callback(this.el, { elementHasBeenViewed: this.hasBeenViewed });
@@ -143,32 +156,27 @@ export class ViewedEventTracker {
    *
    *  Also marks when an elements top or bottom has been seen.
    * */
-    updateVisible() {
+    updateVisible(topPosition = 0, viewportHeight = window.innerHeight) {
         this.elementViewings.forEach((elv) => {
             if (elv.hasBeenViewed) {
                 return;
             }
 
-            const now = Date.now(); // Use the same "now" for all calculations
             const rect = elv.getBoundingRect();
-            let visible = false;
-
-            if (rect.top > 0 && rect.top < window.innerHeight) {
-                elv.markTopSeen(now);
-                visible = true;
-            }
-            if (rect.bottom > 0 && rect.bottom < window.innerHeight) {
-                elv.markBottomSeen(now);
-                visible = true;
-            }
-            if (rect.top < 0 && rect.bottom > window.innerHeight) {
-                visible = true;
+            const top = rect.top + topPosition;
+            const bottom = rect.bottom + topPosition;
+            if (bottom <= top || bottom <= 0 || top >= viewportHeight) {
+                elv.handleNotVisible();
+                return;
             }
 
-            if (visible) {
-                elv.handleVisible(now);
-            } else {
-                elv.handleNotVisible(now);
+            // A tall block can fill the viewport with neither edge currently on screen.
+            elv.handleVisible();
+            if (top >= 0) {
+                elv.markTopSeen();
+            }
+            if (bottom <= viewportHeight) {
+                elv.markBottomSeen();
             }
         });
     }
@@ -190,33 +198,12 @@ export class ViewedEventTracker {
 
     /** Handle a unit.visibilityStatus message from the Learning MFE. */
     handleVisibilityMessage(event) {
-        if (event.data.type === 'unit.visibilityStatus') {
-          const { topPosition, viewportHeight } = event.data.data;
-
-          this.elementViewings.forEach((elv) => {
-              const rect = elv.getBoundingRect();
-              let visible = false;
-
-              // Convert iframe-relative rect coordinates to be relative to the parent's viewport.
-              const elTopPosition = rect.top + topPosition;
-              const elBottomPosition = rect.bottom + topPosition;
-
-              // Check if the element is visible in the parent's viewport.
-              if (elTopPosition < viewportHeight && elTopPosition >= 0) {
-                  elv.markTopSeen();
-                  visible = true;
-              }
-              if (elBottomPosition <= viewportHeight && elBottomPosition > 0) {
-                  elv.markBottomSeen();
-                  visible = true;
-              }
-
-              if (visible) {
-                  elv.handleVisible();
-              } else {
-                  elv.handleNotVisible();
-              }
-          });
-      }
+        if (event.source !== window.parent || !event.data || event.data.type !== 'unit.visibilityStatus') {
+            return;
+        }
+        const { topPosition, viewportHeight } = event.data.data || {};
+        if (Number.isFinite(topPosition) && Number.isFinite(viewportHeight) && viewportHeight > 0) {
+            this.updateVisible(topPosition, viewportHeight);
+        }
     }
 }

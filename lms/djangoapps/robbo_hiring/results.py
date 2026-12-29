@@ -5,16 +5,17 @@
 
 """Batch reads of persisted LMS data. Never recalculate grades from an API request."""
 
+from math import floor
+
 from completion.models import BlockCompletion
 from django.conf import settings
 from django.db.models import Max
 from django.urls import reverse
-from xblock.completable import XBlockCompletionMode
 
 from lms.djangoapps.certificates.data import CertificateStatuses
 from lms.djangoapps.certificates.models import CertificateInvalidation, GeneratedCertificate
 from lms.djangoapps.certificates.utils import has_html_certificates_enabled
-from lms.djangoapps.course_blocks.api import get_course_blocks
+from lms.djangoapps.courseware.courses import get_course_blocks_completion_summary
 from lms.djangoapps.courseware.models import StudentModule
 from lms.djangoapps.grades.models import PersistentCourseGrade
 
@@ -25,15 +26,14 @@ def absolute_url(path):
 
 
 def completion_percent(user, course):
-    """Only completable blocks in this learner's course tree count towards the denominator."""
-    blocks = get_course_blocks(user, course.location, allow_start_dates_in_future=True, include_completion=True)
-    total = done = 0
-    for key in blocks.get_block_keys():
-        if blocks.get_xblock_field(key, 'completion_mode') == XBlockCompletionMode.COMPLETABLE:
-            total += 1
-            if blocks.get_xblock_field(key, 'complete'):
-                done += 1
-    return round(100 * done / total, 2) if total else None
+    """Match the learner's Progress tab, including locked units and the empty course."""
+    summary = get_course_blocks_completion_summary(course.id, user)
+    complete = summary['complete_count']
+    if not complete:
+        return 0
+    total = complete + summary['incomplete_count'] + summary['locked_count']
+    # CompletionDonutChart uses (complete / total * 100).toFixed(0), including 12.5 -> 13.
+    return floor(complete / total * 100 + 0.5)
 
 
 def _certificate(certificate, revoked, allow_links):

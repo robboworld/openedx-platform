@@ -33,8 +33,12 @@ from xblock.completable import XBlockCompletionMode
 
 from common.djangoapps.student.models import CourseAccessRole, CourseEnrollment, UserProfile
 from lms.djangoapps.certificates.models import GeneratedCertificate
+from lms.djangoapps.course_api.blocks.transformers.block_completion import BlockCompletionTransformer
+from lms.djangoapps.course_blocks.usage_info import CourseUsageInfo
 from lms.djangoapps.grades.models import PersistentCourseGrade
 from lms.djangoapps.robbo_groups.models import GroupInvite
+from openedx.core.djangoapps.content.block_structure.factory import BlockStructureFactory
+from openedx.core.djangoapps.content.block_structure.tests.helpers import MockModulestoreFactory
 from openedx.core.djangoapps.content.course_overviews.models import CourseOverview
 from openedx.core.djangoapps.course_groups.models import CohortMembership, CourseUserGroup
 from openedx.core.djangoapps.oauth_dispatch.models import ApplicationAccess, RestrictedApplication
@@ -400,13 +404,8 @@ class HiringAPITests(TestCase):
             self.assertCountEqual(seen, names)
         self.assertEqual(Change.objects.count(), 300)
 
-    @patch('lms.djangoapps.robbo_hiring.results.get_course_blocks')
-    def test_completion_and_activity(self, blocks):
-        modes = [XBlockCompletionMode.AGGREGATOR, XBlockCompletionMode.COMPLETABLE,
-                 XBlockCompletionMode.COMPLETABLE, XBlockCompletionMode.EXCLUDED]
-        tree = blocks.return_value
-        tree.get_block_keys.return_value = range(len(modes))
-        tree.get_xblock_field.side_effect = lambda key, field: modes[key] if field == 'completion_mode' else key == 1
+    @patch('lms.djangoapps.robbo_hiring.results.get_course_blocks_completion_summary')
+    def test_completion_and_activity(self, summary):
         self.post()
         learner = self.user('applicant')
         self.enroll(learner)
@@ -414,11 +413,92 @@ class HiringAPITests(TestCase):
             user=learner, context_key=self.key, block_key=self.key.make_usage_key('video', 'one'),
             block_type='video', completion=1.0,
         )])
+        summary.return_value = {'complete_count': 1, 'incomplete_count': 1, 'locked_count': 1}
         result = self.api.get(self.members).json()['results'][0]
-        self.assertEqual(result['completion_percent'], 50)
+        self.assertEqual(result['completion_percent'], 33)
         self.assertIsNotNone(result['last_activity_at'])
-        tree.get_block_keys.return_value = []
-        self.assertIsNone(completion_percent(learner, CourseOverview.objects.get(pk=self.key)))
+        summary.assert_called_once_with(self.key, learner)
+
+    @patch('lms.djangoapps.robbo_hiring.results.get_course_blocks_completion_summary')
+    def test_completion_matches_progress_tab_rounding(self, summary):
+        learner = self.user('applicant')
+        course = CourseOverview.objects.get(pk=self.key)
+        for complete, incomplete, locked, expected in [
+            (0, 0, 0, 0), (0, 3, 0, 0), (0, 0, 4, 0), (1, 7, 0, 13),
+            (2, 0, 1, 67), (12, 6, 0, 67), (5, 0, 0, 100),
+        ]:
+            with self.subTest(complete=complete, incomplete=incomplete, locked=locked):
+                summary.return_value = {
+                    'complete_count': complete, 'incomplete_count': incomplete, 'locked_count': locked,
+                }
+                self.assertEqual(completion_percent(learner, course), expected)
+
+    @patch('lms.djangoapps.courseware.courses.get_course_blocks')
+    def test_completion_with_pending_open_assessments(self, blocks):
+        """The LMS counts 12 of 18 units, even though 58 of 64 individual items are done."""
+        self.post()
+        learner = self.user('applicant')
+        self.enroll(learner)
+        root = self.key.make_usage_key('course', 'course')
+        keys = [root, self.key.make_usage_key('chapter', 'ch'), self.key.make_usage_key('sequential', 'seq')]
+        children = [[1], [2], []]
+        units = [['html'], ['html']] + [['kinescope'], ['problem'] * 10, ['openassessment']] * 5
+        units.append(['html', 'openassessment'])
+        completed = []
+        for index, kinds in enumerate(units):
+            children[2].append(len(keys))
+            keys.append(self.key.make_usage_key('vertical', str(index)))
+            children.append(list(range(len(keys), len(keys) + len(kinds))))
+            for kind in kinds:
+                key = self.key.make_usage_key(kind, str(len(keys)))
+                keys.append(key)
+                children.append([])
+                if kind != 'openassessment':
+                    completed.append(BlockCompletion(
+                        user=learner, context_key=self.key, block_key=key, block_type=kind, completion=1.0,
+                    ))
+        BlockCompletion.objects.bulk_create(completed)
+        store = MockModulestoreFactory.create(children, keys.__getitem__)
+        tree = BlockStructureFactory.create_from_modulestore(root, store)
+        for key, child_ids in zip(keys, children):
+            if child_ids:
+                tree.override_xblock_field(key, 'completion_mode', XBlockCompletionMode.AGGREGATOR)
+        BlockCompletionTransformer().transform(CourseUsageInfo(self.key, learner), tree)
+        blocks.return_value = tree
+        with patch('lms.djangoapps.courseware.courses.modulestore') as modulestore:
+            modulestore.return_value.make_course_usage_key.return_value = root
+            result = self.api.get(self.members).json()['results'][0]
+        self.assertEqual(result['completion_percent'], 67)
+        self.assertIsNone(result['grade_percent'])
+        blocks.assert_called_once_with(learner, root, allow_start_dates_in_future=True, include_completion=True)
+
+    def test_completion_matches_versioned_material_only_in_its_own_run(self):
+        learner = self.user('applicant')
+        other = self.user('other')
+        root = self.key.make_usage_key('course', 'course')
+        material = self.key.make_usage_key('html', 'intro')
+        revision = self.key.for_branch('published').replace(version_guid='0123456789abcdef01234567')
+        versioned = material.map_into_course(revision)
+        foreign = material.map_into_course(revision.replace(run='other'))
+        partial = revision.make_usage_key('video', 'partial')
+        keys = [root, versioned, foreign, partial]
+        store = MockModulestoreFactory.create([[1, 2, 3], [], [], []], keys.__getitem__)
+        tree = BlockStructureFactory.create_from_modulestore(root, store)
+        BlockCompletion.objects.bulk_create([
+            BlockCompletion(user=learner, context_key=self.key, block_key=material, block_type='html', completion=1.0),
+            BlockCompletion(user=learner, context_key=self.key, block_key=partial.map_into_course(self.key),
+                            block_type='video', completion=0.5),
+            BlockCompletion(user=other, context_key=self.key, block_key=partial.map_into_course(self.key),
+                            block_type='video', completion=1.0),
+        ])
+        BlockCompletionTransformer().transform(CourseUsageInfo(self.key, learner), tree)
+        self.assertEqual(BlockCompletionTransformer.get_block_completion(tree, versioned), 1.0)
+        self.assertTrue(tree.get_xblock_field(versioned, 'complete'))
+        self.assertTrue(tree.get_xblock_field(versioned, 'resume_block'))
+        self.assertEqual(BlockCompletionTransformer.get_block_completion(tree, foreign), 0.0)
+        self.assertFalse(tree.get_xblock_field(foreign, 'complete'))
+        self.assertEqual(BlockCompletionTransformer.get_block_completion(tree, partial), 0.5)
+        self.assertFalse(tree.get_xblock_field(partial, 'complete'))
 
     def test_swagger_and_response_contract(self):
         schema = json.loads(Path(__file__).parents[1].joinpath('openapi.json').read_text(encoding='utf-8'))
@@ -449,7 +529,7 @@ class HiringAPITests(TestCase):
         validate('Groups', self.api.get(f'{ROOT}courses/{self.key}/groups/').json())
         validate('Error', self.post(candidate_id='another').json())
         self.enroll(self.user('applicant'))
-        with patch('lms.djangoapps.robbo_hiring.views.completion_percent', return_value=None):
+        with patch('lms.djangoapps.robbo_hiring.views.completion_percent', return_value=67):
             validate('Members', self.api.get(self.members).json())
         validate('Changes', self.changes().json())
 
@@ -470,15 +550,18 @@ class HiringAPITests(TestCase):
 
     def test_organisational_role_and_duplicate_email_are_private(self):
         self.post()
-        user = self.user('applicant')
+        user = self.user('Applicant')
         self.enroll(user)
         role = CourseAccessRole.objects.create(user=user, org=self.key.org, course_id=None, role='staff')
         self.assertEqual(self.changes().json()['results'], [])
         self.assertEqual(Invitation.objects.get().review, 'staff')
         role.delete()
         second = self.user('applicant-other')
-        USER.objects.filter(pk=second.pk).update(email='APPLICANT@example.org')
-        self.assertEqual(self.changes().json()['results'], [])
+        # MySQL's case-insensitive unique email index prevents persisting this ambiguous match.
+        second.email = user.email.upper()
+        with patch('lms.djangoapps.robbo_hiring.sync._users', return_value={user.email.lower(): [user, second]}):
+            self.assertEqual(self.changes().json()['results'], [])
+            self.assertEqual(self.api.get(self.members).json()['results'], [])
         self.assertEqual(Invitation.objects.get().review, 'email')
 
     def test_ordinary_application_and_global_staff_cannot_read(self):
